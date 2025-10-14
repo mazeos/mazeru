@@ -54,8 +54,27 @@ export const FunnelNode = ({ data, id }: NodeProps<FunnelNodeData>) => {
         </div>
       </div>
 
-      <Handle type="target" position={Position.Left} className="!bg-conversion" />
-      <Handle type="source" position={Position.Right} className="!bg-conversion" />
+      <Handle type="target" position={Position.Left} className="!bg-conversion !w-3 !h-3" />
+      <Handle 
+        type="source" 
+        position={Position.Right} 
+        id="converted"
+        className="!bg-green-500 !w-3 !h-3"
+        style={{ top: '40%' }}
+      />
+      <Handle 
+        type="source" 
+        position={Position.Right} 
+        id="not-converted"
+        className="!bg-red-500 !w-3 !h-3"
+        style={{ top: '60%' }}
+      />
+      <div className="absolute -right-16 top-[38%] text-xs text-green-500 font-medium">
+        ✓
+      </div>
+      <div className="absolute -right-16 top-[58%] text-xs text-red-500 font-medium">
+        ✗
+      </div>
     </Card>
   );
 };

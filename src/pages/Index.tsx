@@ -28,13 +28,23 @@ const Index = () => {
       if (node.data.type === 'funnel') {
         node.data.leadsIn = (node.data.leadsIn || 0) + incomingLeads;
         const conversionRate = node.data.conversionRate || 0;
-        const leadsOut = Math.round((node.data.leadsIn * conversionRate) / 100);
-        node.data.leadsOut = leadsOut;
+        const converted = Math.round((node.data.leadsIn * conversionRate) / 100);
+        const notConverted = node.data.leadsIn - converted;
+        
+        node.data.leadsOut = converted;
+        node.data.leadsNotConverted = notConverted;
 
-        // Find connected nodes
+        // Find connected nodes and propagate based on conversion
         const outgoingEdges = edges.filter(e => e.source === nodeId);
         outgoingEdges.forEach(edge => {
-          propagateLeads(edge.target, leadsOut);
+          if (edge.sourceHandle === 'converted') {
+            propagateLeads(edge.target, converted);
+          } else if (edge.sourceHandle === 'not-converted') {
+            propagateLeads(edge.target, notConverted);
+          } else {
+            // Fallback for old connections without sourceHandle
+            propagateLeads(edge.target, converted);
+          }
         });
       }
     };

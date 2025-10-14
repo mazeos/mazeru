@@ -10,6 +10,7 @@ import ReactFlow, {
   Edge,
   Node,
   NodeTypes,
+  MarkerType,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { TrafficNode } from './nodes/TrafficNode';
@@ -36,7 +37,34 @@ export const FlowCanvas = ({ onSimulate }: FlowCanvasProps) => {
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
 
   const onConnect = useCallback(
-    (params: Connection) => setEdges((eds) => addEdge(params, eds)),
+    (params: Connection) => {
+      const isConverted = params.sourceHandle === 'converted';
+      const newEdge = {
+        ...params,
+        animated: false,
+        style: { 
+          strokeWidth: 3,
+          stroke: isConverted ? 'rgb(34, 197, 94)' : 'rgb(239, 68, 68)'
+        },
+        markerEnd: {
+          type: MarkerType.ArrowClosed,
+          color: isConverted ? 'rgb(34, 197, 94)' : 'rgb(239, 68, 68)',
+          width: 20,
+          height: 20,
+        },
+        label: isConverted ? 'Convertidos' : 'No convertidos',
+        labelStyle: { 
+          fill: isConverted ? 'rgb(34, 197, 94)' : 'rgb(239, 68, 68)',
+          fontWeight: 600,
+          fontSize: 12,
+        },
+        labelBgStyle: {
+          fill: 'hsl(var(--background))',
+          fillOpacity: 0.9,
+        },
+      };
+      setEdges((eds) => addEdge(newEdge, eds));
+    },
     [setEdges]
   );
 
@@ -103,8 +131,28 @@ export const FlowCanvas = ({ onSimulate }: FlowCanvasProps) => {
       return;
     }
 
-    onSimulate(nodes, edges);
-    toast.success('Simulación completada');
+    // Animate edges during simulation
+    setEdges((eds) =>
+      eds.map((edge) => ({
+        ...edge,
+        animated: true,
+      }))
+    );
+
+    setTimeout(() => {
+      onSimulate(nodes, edges);
+      toast.success('Simulación completada');
+      
+      // Stop animation after simulation
+      setTimeout(() => {
+        setEdges((eds) =>
+          eds.map((edge) => ({
+            ...edge,
+            animated: false,
+          }))
+        );
+      }, 2000);
+    }, 100);
   };
 
   return (

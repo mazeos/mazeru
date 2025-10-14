@@ -84,7 +84,7 @@ export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
         </div>
       </div>
 
-      <Handle type="source" position={Position.Right} className="!bg-traffic" />
+      <Handle type="source" position={Position.Right} className="!bg-traffic !w-3 !h-3" />
     </Card>
   );
 };
