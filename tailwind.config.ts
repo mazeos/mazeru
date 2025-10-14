@@ -47,6 +47,14 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        traffic: {
+          DEFAULT: "hsl(var(--traffic))",
+          foreground: "hsl(var(--traffic-foreground))",
+        },
+        conversion: {
+          DEFAULT: "hsl(var(--conversion))",
+          foreground: "hsl(var(--conversion-foreground))",
+        },
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",

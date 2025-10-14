@@ -1,11 +1,81 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { useState } from 'react';
+import { FlowCanvas } from '@/components/FlowCanvas';
+import { Sidebar } from '@/components/Sidebar';
+import { SimulationResults } from '@/components/SimulationResults';
+import { Node, Edge } from 'reactflow';
+import { BarChart3 } from 'lucide-react';
 
 const Index = () => {
+  const [simulationData, setSimulationData] = useState<{ nodes: Node[]; edges: Edge[] } | null>(null);
+
+  const handleSimulate = (nodes: Node[], edges: Edge[]) => {
+    // Calculate leads flow through the funnel
+    const nodeMap = new Map(nodes.map(n => [n.id, { ...n }]));
+    
+    // First, calculate traffic node leads
+    nodes.forEach(node => {
+      if (node.data.type === 'traffic' && node.data.impressions && node.data.ctr) {
+        const leads = Math.round((node.data.impressions * node.data.ctr) / 100);
+        nodeMap.get(node.id)!.data.leads = leads;
+      }
+    });
+
+    // Then propagate leads through connected funnel nodes
+    const propagateLeads = (nodeId: string, incomingLeads: number) => {
+      const node = nodeMap.get(nodeId);
+      if (!node) return;
+
+      if (node.data.type === 'funnel') {
+        node.data.leadsIn = (node.data.leadsIn || 0) + incomingLeads;
+        const conversionRate = node.data.conversionRate || 0;
+        const leadsOut = Math.round((node.data.leadsIn * conversionRate) / 100);
+        node.data.leadsOut = leadsOut;
+
+        // Find connected nodes
+        const outgoingEdges = edges.filter(e => e.source === nodeId);
+        outgoingEdges.forEach(edge => {
+          propagateLeads(edge.target, leadsOut);
+        });
+      }
+    };
+
+    // Start propagation from traffic nodes
+    edges.forEach(edge => {
+      const sourceNode = nodeMap.get(edge.source);
+      if (sourceNode?.data.type === 'traffic' && sourceNode.data.leads) {
+        propagateLeads(edge.target, sourceNode.data.leads);
+      }
+    });
+
+    setSimulationData({ nodes: Array.from(nodeMap.values()), edges });
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
+    <div className="flex h-screen w-full overflow-hidden bg-background">
+      <Sidebar />
+      
+      <div className="flex-1 flex flex-col overflow-hidden">
+        <header className="h-16 border-b border-border bg-card px-6 flex items-center">
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-primary/10">
+              <BarChart3 className="h-6 w-6 text-primary" />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold">Simulador de Tráfico Digital</h1>
+              <p className="text-sm text-muted-foreground">Diseña y simula tu embudo de conversión</p>
+            </div>
+          </div>
+        </header>
+
+        <div className="flex-1 overflow-hidden">
+          <FlowCanvas onSimulate={handleSimulate} />
+        </div>
+
+        {simulationData && (
+          <div className="h-64 border-t border-border overflow-y-auto bg-card">
+            <SimulationResults nodes={simulationData.nodes} edges={simulationData.edges} />
+          </div>
+        )}
       </div>
     </div>
   );
