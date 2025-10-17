@@ -7,7 +7,7 @@ import {
   DollarSign, 
   Eye, 
   MousePointer, 
-  Facebook, 
+  Instagram, 
   Search, 
   Users, 
   Share2, 
@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 
 const iconMap = {
-  'meta-ads': Facebook,
+  'meta-ads': Instagram,
   'google-ads': Search,
   'affiliates': Users,
   'referrals': Share2,
