@@ -36,6 +36,14 @@ const Index = () => {
         node.data.leadsOut = converted;
         node.data.leadsNotConverted = notConverted;
 
+        // Calculate revenue for sale nodes
+        if (node.data.elementType === 'sale' && node.data.productId) {
+          const product = products.find(p => p.id === node.data.productId);
+          if (product) {
+            node.data.revenue = converted * product.price;
+          }
+        }
+
         // Find connected nodes and propagate based on conversion
         const outgoingEdges = edges.filter(e => e.source === nodeId);
         outgoingEdges.forEach(edge => {

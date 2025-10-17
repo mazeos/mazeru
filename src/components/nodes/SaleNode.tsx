@@ -33,21 +33,20 @@ export const SaleNode = ({ data, id }: SaleNodeProps) => {
   const notConvertedPercentage = 100 - convertedPercentage;
   
   const selectedProduct = data.products?.find(p => p.id === data.productId);
-  const revenue = selectedProduct && data.leadsOut 
-    ? data.leadsOut * selectedProduct.price 
-    : 0;
+  const sales = data.leadsOut || 0;
+  const revenue = selectedProduct ? sales * selectedProduct.price : 0;
 
   return (
     <Card className="min-w-[280px] bg-card shadow-xl border-2 border-green-500 relative">
       {/* Top metrics */}
-      <div className="absolute -top-12 right-0 flex flex-col gap-1">
+      <div className="absolute -top-20 right-0 flex flex-col gap-1">
         <div className="bg-card border border-border rounded px-3 py-1 flex items-center gap-2 shadow-md">
           <DollarSign className="h-4 w-4 text-green-500" />
           <span className="font-bold text-lg">${revenue.toLocaleString()}</span>
         </div>
         <div className="bg-card border border-border rounded px-3 py-1 flex items-center gap-2 shadow-md">
           <CheckCircle2 className="h-4 w-4 text-green-500" />
-          <span className="font-bold text-lg">{data.leadsOut || 0}</span>
+          <span className="font-bold text-lg">{sales}</span>
         </div>
         <div className="bg-card border border-border rounded px-3 py-1 flex items-center gap-2 shadow-md">
           <Users className="h-4 w-4 text-primary" />

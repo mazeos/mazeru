@@ -22,7 +22,8 @@ export const SimulationResults = ({ nodes, edges }: SimulationResultsProps) => {
   const calculateResults = () => {
     let totalInvestment = 0;
     let totalLeads = 0;
-    let finalLeads = 0;
+    let totalRevenue = 0;
+    let totalSales = 0;
 
     const trafficNodes = nodes.filter(n => n.data.type === 'traffic');
     
@@ -40,27 +41,25 @@ export const SimulationResults = ({ nodes, edges }: SimulationResultsProps) => {
       totalLeads += data.leads || 0;
     });
 
-    // Calculate final leads by finding end nodes (nodes without outgoing edges)
-    const nodesWithOutgoing = new Set(edges.map(e => e.source));
-    const endNodes = nodes.filter(n => !nodesWithOutgoing.has(n.id));
-    
-    endNodes.forEach(node => {
-      if (node.data.type === 'funnel' && node.data.leadsOut) {
-        finalLeads += node.data.leadsOut;
-      } else if (node.data.type === 'traffic' && node.data.leads) {
-        finalLeads += node.data.leads;
-      }
+    // Calculate sales and revenue from sale nodes
+    const saleNodes = nodes.filter(n => n.data.type === 'funnel' && n.data.elementType === 'sale');
+    saleNodes.forEach(node => {
+      totalSales += node.data.leadsOut || 0;
+      totalRevenue += node.data.revenue || 0;
     });
 
-    const cpl = totalLeads > 0 ? (totalInvestment / totalLeads).toFixed(2) : '0.00';
-    const conversionRate = totalLeads > 0 ? ((finalLeads / totalLeads) * 100).toFixed(2) : '0.00';
+    const roas = totalInvestment > 0 ? (totalRevenue / totalInvestment) : 0;
+    const cpa = totalSales > 0 ? (totalInvestment / totalSales) : 0;
+    const conversionRate = totalLeads > 0 ? ((totalSales / totalLeads) * 100) : 0;
 
     return {
       totalInvestment: totalInvestment.toFixed(2),
       totalLeads,
-      finalLeads,
-      cpl,
-      conversionRate,
+      totalSales,
+      totalRevenue: totalRevenue.toFixed(2),
+      roas: roas.toFixed(2),
+      cpa: cpa.toFixed(2),
+      conversionRate: conversionRate.toFixed(2),
     };
   };
 
@@ -69,22 +68,27 @@ export const SimulationResults = ({ nodes, edges }: SimulationResultsProps) => {
   const funnelNodes = nodes.filter(n => n.data.type === 'funnel' && n.data.elementType !== 'sale');
   const saleNodes = nodes.filter(n => n.data.type === 'funnel' && n.data.elementType === 'sale');
   
-  // Calculate product revenues
-  const productRevenues: { [key: string]: { name: string; revenue: number } } = {};
+  // Calculate product revenues grouped by product
+  const productRevenues: { [key: string]: { name: string; price: number; sales: number; revenue: number } } = {};
   saleNodes.forEach(node => {
-    if (node.data.productId && node.data.leadsOut) {
-      const revenue = (node.data.leadsOut || 0) * (node.data.revenue || 0);
+    if (node.data.productId) {
+      const sales = node.data.leadsOut || 0;
+      const revenue = node.data.revenue || 0;
+      
       if (!productRevenues[node.data.productId]) {
+        // Find product details from the products array passed to the node
+        const product = node.data.products?.find((p: any) => p.id === node.data.productId);
         productRevenues[node.data.productId] = {
-          name: node.data.label,
+          name: product?.name || 'Producto',
+          price: product?.price || 0,
+          sales: 0,
           revenue: 0
         };
       }
+      productRevenues[node.data.productId].sales += sales;
       productRevenues[node.data.productId].revenue += revenue;
     }
   });
-  
-  const totalRevenue = Object.values(productRevenues).reduce((sum, p) => sum + p.revenue, 0);
 
   return (
     <div className="h-full flex flex-col bg-muted/30">
@@ -171,7 +175,7 @@ export const SimulationResults = ({ nodes, edges }: SimulationResultsProps) => {
         </div>
 
         {/* Products Revenue Section */}
-        {saleNodes.length > 0 && (
+        {saleNodes.length > 0 && Object.keys(productRevenues).length > 0 && (
           <div className="bg-card rounded-lg border border-border">
             <button
               onClick={() => toggleSection('products')}
@@ -187,17 +191,22 @@ export const SimulationResults = ({ nodes, edges }: SimulationResultsProps) => {
             </button>
             
             {openSections.products && (
-              <div className="p-3 space-y-2 border-t border-border">
+              <div className="p-3 space-y-3 border-t border-border">
                 <p className="text-xs text-muted-foreground mb-2">Facturación Mensual</p>
                 {Object.entries(productRevenues).map(([id, data]) => (
-                  <div key={id} className="flex justify-between text-sm py-1">
-                    <span className="text-muted-foreground">{data.name}</span>
-                    <span className="font-semibold">${data.revenue.toLocaleString()}</span>
+                  <div key={id} className="space-y-1 pb-2 border-b border-border/50 last:border-0">
+                    <div className="flex justify-between items-center">
+                      <span className="font-medium text-sm">{data.name}</span>
+                      <span className="font-bold text-green-500">${data.revenue.toLocaleString()}</span>
+                    </div>
+                    <div className="flex justify-between text-xs text-muted-foreground">
+                      <span>{data.sales} ventas × ${data.price}</span>
+                    </div>
                   </div>
                 ))}
-                <div className="flex justify-between text-sm pt-2 border-t border-border mt-2">
+                <div className="flex justify-between text-sm pt-2 border-t border-border">
                   <span className="font-semibold text-yellow-500">Total</span>
-                  <span className="font-bold text-yellow-500">${totalRevenue.toLocaleString()}</span>
+                  <span className="font-bold text-yellow-500">${results.totalRevenue}</span>
                 </div>
               </div>
             )}
@@ -216,7 +225,7 @@ export const SimulationResults = ({ nodes, edges }: SimulationResultsProps) => {
             </div>
           </button>
           
-          {openSections.summary && (
+            {openSections.summary && (
             <div className="p-3 space-y-3 border-t border-border">
               <div className="space-y-2">
                 <div className="flex items-center gap-2 p-2 bg-primary/5 rounded">
@@ -230,27 +239,39 @@ export const SimulationResults = ({ nodes, edges }: SimulationResultsProps) => {
                 <div className="flex items-center gap-2 p-2 bg-secondary/5 rounded">
                   <Users className="h-4 w-4 text-secondary" />
                   <div className="flex-1">
-                    <p className="text-xs text-muted-foreground">Leads Iniciales</p>
+                    <p className="text-xs text-muted-foreground">Leads Totales</p>
                     <p className="text-lg font-bold text-secondary">{results.totalLeads}</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 p-2 bg-green-500/5 rounded">
+                  <ShoppingCart className="h-4 w-4 text-green-500" />
+                  <div className="flex-1">
+                    <p className="text-xs text-muted-foreground">Ventas Totales</p>
+                    <p className="text-lg font-bold text-green-500">{results.totalSales}</p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2 p-2 bg-green-500/5 rounded">
                   <TrendingUp className="h-4 w-4 text-green-500" />
                   <div className="flex-1">
-                    <p className="text-xs text-muted-foreground">Leads Finales</p>
-                    <p className="text-lg font-bold text-green-500">{results.finalLeads}</p>
+                    <p className="text-xs text-muted-foreground">Facturación Total</p>
+                    <p className="text-lg font-bold text-green-500">${results.totalRevenue}</p>
                   </div>
                 </div>
               </div>
 
               <div className="pt-2 border-t border-border space-y-2">
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Costo por Lead (CPL)</span>
-                  <span className="font-bold">${results.cpl}</span>
+                  <span className="text-muted-foreground">ROAS</span>
+                  <span className="font-bold text-green-500">{results.roas}x</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Conversión Global</span>
+                  <span className="text-muted-foreground">CPA (Costo por Adquisición)</span>
+                  <span className="font-bold">${results.cpa}</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Tasa de Conversión</span>
                   <span className="font-bold">{results.conversionRate}%</span>
                 </div>
               </div>
