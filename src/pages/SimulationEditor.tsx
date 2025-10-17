@@ -130,7 +130,15 @@ const SimulationEditor = () => {
 
   const handleSimulate = (simNodes: Node[], simEdges: Edge[]) => {
     // Calculate leads flow through the funnel
-    const nodeMap = new Map(simNodes.map(n => [n.id, { ...n }]));
+    const nodeMap = new Map(simNodes.map(n => [n.id, { 
+      ...n, 
+      data: { 
+        ...n.data, 
+        leadsIn: 0, 
+        leadsOut: 0, 
+        leadsNotConverted: 0 
+      } 
+    }]));
     
     // First, calculate traffic node leads
     simNodes.forEach(node => {
@@ -146,10 +154,11 @@ const SimulationEditor = () => {
       if (!node) return;
 
       if (node.data.type === 'funnel') {
-        node.data.leadsIn = (node.data.leadsIn || 0) + incomingLeads;
+        // Set incoming leads (don't accumulate, replace)
+        node.data.leadsIn = incomingLeads;
         const conversionRate = node.data.conversionRate || 0;
-        const converted = Math.round((node.data.leadsIn * conversionRate) / 100);
-        const notConverted = node.data.leadsIn - converted;
+        const converted = Math.round((incomingLeads * conversionRate) / 100);
+        const notConverted = incomingLeads - converted;
         
         node.data.leadsOut = converted;
         node.data.leadsNotConverted = notConverted;
