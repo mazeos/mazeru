@@ -277,9 +277,11 @@ const SimulationEditor = () => {
 
           <div className="w-80 border-l border-border overflow-y-auto bg-card">
             <SimulationResults 
-              nodes={simulationData?.nodes || []} 
-              edges={simulationData?.edges || []}
-              onSimulate={handleSimulate}
+              nodes={simulationData?.nodes || nodes} 
+              edges={simulationData?.edges || edges}
+              onSimulate={() => handleSimulate(nodes, edges)}
+              currentNodes={nodes}
+              currentEdges={edges}
             />
           </div>
         </div>

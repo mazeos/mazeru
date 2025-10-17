@@ -8,10 +8,12 @@ import { formatNumber } from '@/lib/utils';
 interface SimulationResultsProps {
   nodes: Node[];
   edges: Edge[];
-  onSimulate: (nodes: Node[], edges: Edge[]) => void;
+  onSimulate: () => void;
+  currentNodes?: Node[];
+  currentEdges?: Edge[];
 }
 
-export const SimulationResults = ({ nodes, edges, onSimulate }: SimulationResultsProps) => {
+export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, currentEdges }: SimulationResultsProps) => {
   const [openSections, setOpenSections] = useState({
     traffic: true,
     funnel: true,
@@ -72,6 +74,8 @@ export const SimulationResults = ({ nodes, edges, onSimulate }: SimulationResult
   const funnelNodes = nodes.filter(n => n.data.type === 'funnel' && n.data.elementType !== 'sale');
   const saleNodes = nodes.filter(n => n.data.type === 'funnel' && n.data.elementType === 'sale');
   
+  const hasData = (currentNodes || nodes).length > 0;
+  
   // Calculate product revenues grouped by product
   const productRevenues: { [key: string]: { name: string; price: number; sales: number; revenue: number } } = {};
   saleNodes.forEach(node => {
@@ -93,8 +97,6 @@ export const SimulationResults = ({ nodes, edges, onSimulate }: SimulationResult
       productRevenues[node.data.productId].revenue += revenue;
     }
   });
-
-  const hasData = nodes.length > 0;
 
   return (
     <div className="h-full flex flex-col bg-muted/30">
@@ -295,7 +297,7 @@ export const SimulationResults = ({ nodes, edges, onSimulate }: SimulationResult
       {/* Fixed Simulate Button */}
       <div className="p-4 border-t border-border bg-card">
         <Button 
-          onClick={() => onSimulate(nodes, edges)} 
+          onClick={onSimulate} 
           className="w-full gap-2"
           size="lg"
           disabled={!hasData}
