@@ -57,6 +57,16 @@ export const FlowCanvas = ({
   const drawingCanvasRef = useRef<HTMLCanvasElement>(null);
   const fabricCanvasRef = useRef<FabricCanvas | null>(null);
   const laserTimeoutRef = useRef<NodeJS.Timeout>();
+  const updateTimeoutRef = useRef<NodeJS.Timeout>();
+
+  // Sync with external node updates (e.g., from simulation)
+  useEffect(() => {
+    setNodes(providedInitialNodes);
+  }, [providedInitialNodes, setNodes]);
+
+  useEffect(() => {
+    setEdges(providedInitialEdges);
+  }, [providedInitialEdges, setEdges]);
 
   // Initialize Fabric canvas for drawing
   useEffect(() => {
@@ -178,24 +188,28 @@ export const FlowCanvas = ({
     }
   }, [activeTool]);
 
-  // Update parent when nodes/edges change - but debounce to avoid loops
+  // Update parent when nodes/edges change - debounce to avoid rapid updates
   useEffect(() => {
     if (onNodesChangeCallback) {
-      const timeoutId = setTimeout(() => {
+      if (updateTimeoutRef.current) {
+        clearTimeout(updateTimeoutRef.current);
+      }
+      updateTimeoutRef.current = setTimeout(() => {
         onNodesChangeCallback(nodes);
-      }, 0);
-      return () => clearTimeout(timeoutId);
+      }, 100);
     }
-  }, [nodes]);
+    return () => {
+      if (updateTimeoutRef.current) {
+        clearTimeout(updateTimeoutRef.current);
+      }
+    };
+  }, [nodes, onNodesChangeCallback]);
 
   useEffect(() => {
     if (onEdgesChangeCallback) {
-      const timeoutId = setTimeout(() => {
-        onEdgesChangeCallback(edges);
-      }, 0);
-      return () => clearTimeout(timeoutId);
+      onEdgesChangeCallback(edges);
     }
-  }, [edges]);
+  }, [edges, onEdgesChangeCallback]);
 
   const onConnect = useCallback(
     (params: Connection) => {
