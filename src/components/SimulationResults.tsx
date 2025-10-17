@@ -18,6 +18,7 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
     traffic: true,
     funnel: true,
     products: true,
+    adspend: true,
     summary: true,
   });
 
@@ -75,6 +76,23 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
   const saleNodes = nodes.filter(n => n.data.type === 'funnel' && n.data.elementType === 'sale');
   
   const hasData = (currentNodes || nodes).length > 0;
+  
+  // Calculate adspend breakdown by source
+  const adspendBySource: { [key: string]: { label: string; investment: number; impressions: number; cpm: number } } = {};
+  trafficNodes.forEach(node => {
+    const data = node.data;
+    const isAds = data.sourceType === 'meta-ads' || data.sourceType === 'google-ads';
+    
+    if (isAds && data.cpm && data.impressions) {
+      const investment = (data.impressions * data.cpm) / 1000;
+      adspendBySource[node.id] = {
+        label: data.label,
+        investment,
+        impressions: data.impressions,
+        cpm: data.cpm
+      };
+    }
+  });
   
   // Calculate product revenues grouped by product
   const productRevenues: { [key: string]: { name: string; price: number; sales: number; revenue: number } } = {};
@@ -219,6 +237,46 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
                     <div className="flex justify-between text-sm pt-2 border-t border-border">
                       <span className="font-semibold text-yellow-500">Total</span>
                       <span className="font-bold text-yellow-500">${formatNumber(parseFloat(results.totalRevenue), 2)}</span>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Adspend Breakdown Section */}
+            {Object.keys(adspendBySource).length > 0 && (
+              <div className="bg-card rounded-lg border border-border">
+                <button
+                  onClick={() => toggleSection('adspend')}
+                  className="w-full p-3 flex items-center justify-between hover:bg-muted/50 transition-colors rounded-t-lg"
+                >
+                  <div className="flex items-center gap-2">
+                    <ChevronDown className={`h-4 w-4 transition-transform ${openSections.adspend ? '' : '-rotate-90'}`} />
+                    <span className="font-semibold text-sm">Desglose de Adspend</span>
+                  </div>
+                  <span className="text-xs bg-primary/10 text-primary px-2 py-1 rounded">
+                    {Object.keys(adspendBySource).length}
+                  </span>
+                </button>
+                
+                {openSections.adspend && (
+                  <div className="p-3 space-y-3 border-t border-border">
+                    <p className="text-xs text-muted-foreground mb-2">Inversión por Fuente</p>
+                    {Object.entries(adspendBySource).map(([id, data]) => (
+                      <div key={id} className="space-y-1 pb-2 border-b border-border/50 last:border-0">
+                        <div className="flex justify-between items-center">
+                          <span className="font-medium text-sm">{data.label}</span>
+                          <span className="font-bold text-primary">${formatNumber(data.investment, 2)}</span>
+                        </div>
+                        <div className="flex justify-between text-xs text-muted-foreground">
+                          <span>CPM: ${formatNumber(data.cpm, 2)}</span>
+                          <span>{formatNumber(data.impressions)} impresiones</span>
+                        </div>
+                      </div>
+                    ))}
+                    <div className="flex justify-between text-sm pt-2 border-t border-border">
+                      <span className="font-semibold text-yellow-500">Total Adspend</span>
+                      <span className="font-bold text-yellow-500">${formatNumber(parseFloat(results.totalInvestment), 2)}</span>
                     </div>
                   </div>
                 )}
