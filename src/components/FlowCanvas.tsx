@@ -60,10 +60,22 @@ export const FlowCanvas = ({
 
   // Initialize Fabric canvas for drawing
   useEffect(() => {
-    if (!drawingCanvasRef.current || !isDrawingMode) return;
+    if (!isDrawingMode) {
+      // Clean up fabric canvas when drawing mode is disabled
+      if (fabricCanvasRef.current) {
+        fabricCanvasRef.current.dispose();
+        fabricCanvasRef.current = null;
+      }
+      return;
+    }
+
+    if (!drawingCanvasRef.current) return;
 
     const container = drawingCanvasRef.current.parentElement;
     if (!container) return;
+
+    // Prevent double initialization
+    if (fabricCanvasRef.current) return;
 
     const fabricCanvas = new FabricCanvas(drawingCanvasRef.current, {
       width: container.clientWidth,
@@ -80,8 +92,14 @@ export const FlowCanvas = ({
     fabricCanvasRef.current = fabricCanvas;
 
     return () => {
-      fabricCanvas.dispose();
-      fabricCanvasRef.current = null;
+      if (fabricCanvasRef.current) {
+        try {
+          fabricCanvasRef.current.dispose();
+        } catch (e) {
+          console.warn('Error disposing fabric canvas:', e);
+        }
+        fabricCanvasRef.current = null;
+      }
     };
   }, [isDrawingMode]);
 
@@ -287,13 +305,12 @@ export const FlowCanvas = ({
         <MiniMap />
       </ReactFlow>
       
-      {/* Drawing layer */}
+      {/* Drawing layer - use key to force remount */}
       {isDrawingMode && (
-        <>
+        <div key="drawing-layer" className="absolute inset-0 pointer-events-none z-10">
           <canvas
             ref={drawingCanvasRef}
-            className="absolute inset-0 pointer-events-auto z-10"
-            style={{ width: '100%', height: '100%' }}
+            className="w-full h-full pointer-events-auto"
           />
           <DrawingToolbar
             activeTool={activeTool}
@@ -301,7 +318,7 @@ export const FlowCanvas = ({
             onClear={handleClearDrawing}
             isDrawingMode={isDrawingMode}
           />
-        </>
+        </div>
       )}
     </div>
   );
