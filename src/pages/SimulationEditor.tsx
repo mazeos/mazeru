@@ -129,9 +129,6 @@ const SimulationEditor = () => {
   }, [nodes, edges]);
 
   const handleSimulate = (simNodes: Node[], simEdges: Edge[]) => {
-    // Show toast feedback
-    toast.info('Calculando simulación...');
-    
     // Calculate leads flow through the funnel
     const nodeMap = new Map(simNodes.map(n => [n.id, { 
       ...n, 
@@ -201,8 +198,6 @@ const SimulationEditor = () => {
     // Update both simulationData AND the actual nodes to show results in canvas
     setSimulationData({ nodes: calculatedNodes, edges: simEdges });
     setNodes(calculatedNodes);
-    
-    toast.success('Simulación completada');
     
     // Update last_simulated_at
     supabase
