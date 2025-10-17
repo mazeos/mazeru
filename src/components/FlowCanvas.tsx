@@ -57,16 +57,15 @@ export const FlowCanvas = ({
   const drawingCanvasRef = useRef<HTMLCanvasElement>(null);
   const fabricCanvasRef = useRef<FabricCanvas | null>(null);
   const laserTimeoutRef = useRef<NodeJS.Timeout>();
+  const prevNodesRef = useRef(providedInitialNodes);
 
-  // Sync nodes when providedInitialNodes changes (e.g., after simulation)
+  // Sync nodes only when providedInitialNodes reference actually changes
   useEffect(() => {
-    setNodes(providedInitialNodes);
+    if (prevNodesRef.current !== providedInitialNodes) {
+      setNodes(providedInitialNodes);
+      prevNodesRef.current = providedInitialNodes;
+    }
   }, [providedInitialNodes, setNodes]);
-
-  // Sync edges when providedInitialEdges changes
-  useEffect(() => {
-    setEdges(providedInitialEdges);
-  }, [providedInitialEdges, setEdges]);
 
   // Initialize Fabric canvas for drawing
   useEffect(() => {
