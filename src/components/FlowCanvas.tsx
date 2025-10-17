@@ -16,9 +16,6 @@ import 'reactflow/dist/style.css';
 import { TrafficNode } from './nodes/TrafficNode';
 import { FunnelNode } from './nodes/FunnelNode';
 import { SaleNode } from './nodes/SaleNode';
-import { Button } from './ui/button';
-import { Play } from 'lucide-react';
-import { toast } from 'sonner';
 import { NodeData } from '@/types/flow';
 import { Product } from '@/types/product';
 
@@ -142,55 +139,8 @@ export const FlowCanvas = ({ onSimulate, products }: FlowCanvasProps) => {
     [setNodes, products]
   );
 
-  const handleSimulate = () => {
-    if (nodes.length === 0) {
-      toast.error('Agrega elementos al tablero primero');
-      return;
-    }
-
-    const trafficNodes = nodes.filter(n => n.data.type === 'traffic');
-    const hasIncompleteTraffic = trafficNodes.some(n => {
-      const data = n.data as any;
-      return !data.cpm || !data.impressions || !data.ctr;
-    });
-
-    if (hasIncompleteTraffic) {
-      toast.error('Completa todos los datos de tráfico antes de simular');
-      return;
-    }
-
-    // Animate edges during simulation
-    setEdges((eds) =>
-      eds.map((edge) => ({
-        ...edge,
-        animated: true,
-      }))
-    );
-
-    setTimeout(() => {
-      onSimulate(nodes, edges);
-      toast.success('Simulación completada');
-      
-      // Stop animation after simulation
-      setTimeout(() => {
-        setEdges((eds) =>
-          eds.map((edge) => ({
-            ...edge,
-            animated: false,
-          }))
-        );
-      }, 2000);
-    }, 100);
-  };
-
   return (
     <div className="relative w-full h-full">
-      <div className="absolute top-4 right-4 z-10">
-        <Button onClick={handleSimulate} className="gap-2">
-          <Play className="h-4 w-4" />
-          Simular
-        </Button>
-      </div>
       <ReactFlow
         nodes={nodes}
         edges={edges}

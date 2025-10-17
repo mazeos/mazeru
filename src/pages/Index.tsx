@@ -10,6 +10,7 @@ const Index = () => {
   const [simulationData, setSimulationData] = useState<{ nodes: Node[]; edges: Edge[] } | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
 
+
   const handleSimulate = (nodes: Node[], edges: Edge[]) => {
     // Calculate leads flow through the funnel
     const nodeMap = new Map(nodes.map(n => [n.id, { ...n }]));
@@ -92,11 +93,13 @@ const Index = () => {
             <FlowCanvas onSimulate={handleSimulate} products={products} />
           </div>
 
-          {simulationData && (
-            <div className="w-80 border-l border-border overflow-y-auto bg-card">
-              <SimulationResults nodes={simulationData.nodes} edges={simulationData.edges} />
-            </div>
-          )}
+          <div className="w-80 border-l border-border overflow-y-auto bg-card">
+            <SimulationResults 
+              nodes={simulationData?.nodes || []} 
+              edges={simulationData?.edges || []}
+              onSimulate={handleSimulate}
+            />
+          </div>
         </div>
       </div>
     </div>
