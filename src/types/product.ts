@@ -5,6 +5,11 @@ export interface Product {
   name: string;
   price: number;
   priceType: ProductType;
+  price_type?: string; // DB field
   refundRate: number;
+  refund_rate?: number; // DB field
   cost: number;
+  client_id?: string; // DB field
+  user_id?: string; // DB field
+  created_at?: string; // DB field
 }

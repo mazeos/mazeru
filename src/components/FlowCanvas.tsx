@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useState, useEffect } from 'react';
 import ReactFlow, {
   Background,
   Controls,
@@ -31,11 +31,35 @@ const initialEdges: Edge[] = [];
 interface FlowCanvasProps {
   onSimulate: (nodes: Node[], edges: Edge[]) => void;
   products: Product[];
+  initialNodes?: Node[];
+  initialEdges?: Edge[];
+  onNodesChange?: (nodes: Node[]) => void;
+  onEdgesChange?: (edges: Edge[]) => void;
 }
 
-export const FlowCanvas = ({ onSimulate, products }: FlowCanvasProps) => {
-  const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
-  const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
+export const FlowCanvas = ({ 
+  onSimulate, 
+  products, 
+  initialNodes: providedInitialNodes = [],
+  initialEdges: providedInitialEdges = [],
+  onNodesChange: onNodesChangeCallback,
+  onEdgesChange: onEdgesChangeCallback
+}: FlowCanvasProps) => {
+  const [nodes, setNodes, onNodesChangeInternal] = useNodesState(providedInitialNodes);
+  const [edges, setEdges, onEdgesChangeInternal] = useEdgesState(providedInitialEdges);
+
+  // Update parent when nodes/edges change
+  useEffect(() => {
+    if (onNodesChangeCallback) {
+      onNodesChangeCallback(nodes);
+    }
+  }, [nodes, onNodesChangeCallback]);
+
+  useEffect(() => {
+    if (onEdgesChangeCallback) {
+      onEdgesChangeCallback(edges);
+    }
+  }, [edges, onEdgesChangeCallback]);
 
   const onConnect = useCallback(
     (params: Connection) => {
@@ -144,8 +168,8 @@ export const FlowCanvas = ({ onSimulate, products }: FlowCanvasProps) => {
       <ReactFlow
         nodes={nodes}
         edges={edges}
-        onNodesChange={onNodesChange}
-        onEdgesChange={onEdgesChange}
+        onNodesChange={onNodesChangeInternal}
+        onEdgesChange={onEdgesChangeInternal}
         onConnect={onConnect}
         onDrop={onDrop}
         onDragOver={onDragOver}

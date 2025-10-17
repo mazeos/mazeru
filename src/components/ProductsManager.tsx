@@ -17,17 +17,51 @@ import {
   TableHeader,
   TableRow,
 } from './ui/table';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface ProductsManagerProps {
   open: boolean;
   onClose: () => void;
   products: Product[];
   onProductsChange: (products: Product[]) => void;
+  clientId?: string;
 }
 
-export const ProductsManager = ({ open, onClose, products, onProductsChange }: ProductsManagerProps) => {
+export const ProductsManager = ({ open, onClose, products, onProductsChange, clientId }: ProductsManagerProps) => {
   const [productDialogOpen, setProductDialogOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | undefined>();
+  const { user } = useAuth();
+
+  const fetchProducts = async () => {
+    if (!clientId) return;
+    
+    try {
+      const { data, error } = await supabase
+        .from('products')
+        .select('*')
+        .eq('client_id', clientId);
+
+      if (error) throw error;
+
+      const mappedProducts: Product[] = data.map(p => ({
+        id: p.id,
+        name: p.name,
+        price: p.price,
+        priceType: p.price_type as 'one-time' | 'subscription',
+        refundRate: p.refund_rate,
+        cost: p.cost,
+        client_id: p.client_id,
+        user_id: p.user_id,
+        created_at: p.created_at
+      }));
+
+      onProductsChange(mappedProducts);
+    } catch (error: any) {
+      toast.error('Error al cargar productos: ' + error.message);
+    }
+  };
 
   const handleAddProduct = () => {
     setEditingProduct(undefined);
@@ -39,24 +73,85 @@ export const ProductsManager = ({ open, onClose, products, onProductsChange }: P
     setProductDialogOpen(true);
   };
 
-  const handleDuplicateProduct = (product: Product) => {
-    const newProduct: Product = {
-      ...product,
-      id: `product-${Date.now()}`,
-      name: `${product.name} (Copia)`,
-    };
-    onProductsChange([...products, newProduct]);
+  const handleDuplicateProduct = async (product: Product) => {
+    if (!clientId || !user) return;
+
+    try {
+      const { error } = await supabase
+        .from('products')
+        .insert([{
+          name: `${product.name} (Copia)`,
+          price: product.price,
+          price_type: product.priceType,
+          refund_rate: product.refundRate,
+          cost: product.cost,
+          client_id: clientId,
+          user_id: user.id
+        }]);
+
+      if (error) throw error;
+      toast.success('Producto duplicado');
+      fetchProducts();
+    } catch (error: any) {
+      toast.error('Error al duplicar: ' + error.message);
+    }
   };
 
-  const handleDeleteProduct = (productId: string) => {
-    onProductsChange(products.filter(p => p.id !== productId));
+  const handleDeleteProduct = async (productId: string) => {
+    try {
+      const { error } = await supabase
+        .from('products')
+        .delete()
+        .eq('id', productId);
+
+      if (error) throw error;
+      toast.success('Producto eliminado');
+      fetchProducts();
+    } catch (error: any) {
+      toast.error('Error al eliminar: ' + error.message);
+    }
   };
 
-  const handleSaveProduct = (product: Product) => {
-    if (editingProduct) {
-      onProductsChange(products.map(p => p.id === product.id ? product : p));
-    } else {
-      onProductsChange([...products, product]);
+  const handleSaveProduct = async (product: Product) => {
+    if (!clientId || !user) return;
+
+    try {
+      if (editingProduct) {
+        const { error } = await supabase
+          .from('products')
+          .update({
+            name: product.name,
+            price: product.price,
+            price_type: product.priceType,
+            refund_rate: product.refundRate,
+            cost: product.cost
+          })
+          .eq('id', product.id);
+
+        if (error) throw error;
+        toast.success('Producto actualizado');
+      } else {
+        const { error } = await supabase
+          .from('products')
+          .insert([{
+            name: product.name,
+            price: product.price,
+            price_type: product.priceType,
+            refund_rate: product.refundRate,
+            cost: product.cost,
+            client_id: clientId,
+            user_id: user.id
+          }]);
+
+        if (error) throw error;
+        toast.success('Producto creado');
+      }
+
+      setProductDialogOpen(false);
+      setEditingProduct(undefined);
+      fetchProducts();
+    } catch (error: any) {
+      toast.error('Error: ' + error.message);
     }
   };
 
