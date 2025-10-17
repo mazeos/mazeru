@@ -118,10 +118,13 @@ export const FlowCanvas = ({
       canvas.isDrawingMode = true;
       const eraser = new PencilBrush(canvas);
       eraser.width = 20;
-      eraser.color = 'rgba(0,0,0,1)';
       canvas.freeDrawingBrush = eraser;
       
-      // Listen to path creation to set eraser mode
+      // Set the context to eraser mode
+      const ctx = canvas.getContext();
+      ctx.globalCompositeOperation = 'destination-out';
+      
+      // Listen to path creation to maintain eraser mode
       const handleEraserPath = (e: any) => {
         const path = e.path;
         if (path) {
@@ -133,6 +136,8 @@ export const FlowCanvas = ({
       canvas.on('path:created', handleEraserPath);
       
       return () => {
+        const ctx = canvas.getContext();
+        ctx.globalCompositeOperation = 'source-over';
         canvas.off('path:created', handleEraserPath);
       };
     } else if (activeTool === 'laser') {
