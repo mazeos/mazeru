@@ -1,4 +1,4 @@
-import { useCallback, useState, useEffect } from 'react';
+import { useCallback, useState, useEffect, useRef } from 'react';
 import ReactFlow, {
   Background,
   Controls,
@@ -13,11 +13,13 @@ import ReactFlow, {
   MarkerType,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
+import { Canvas as FabricCanvas, PencilBrush, Circle } from 'fabric';
 import { TrafficNode } from './nodes/TrafficNode';
 import { FunnelNode } from './nodes/FunnelNode';
 import { SaleNode } from './nodes/SaleNode';
 import { NodeData } from '@/types/flow';
 import { Product } from '@/types/product';
+import { DrawingToolbar, DrawingTool } from './DrawingToolbar';
 
 const nodeTypes: NodeTypes = {
   traffic: TrafficNode,
@@ -35,6 +37,8 @@ interface FlowCanvasProps {
   initialEdges?: Edge[];
   onNodesChange?: (nodes: Node[]) => void;
   onEdgesChange?: (edges: Edge[]) => void;
+  isDrawingMode?: boolean;
+  onDrawingModeChange?: (mode: boolean) => void;
 }
 
 export const FlowCanvas = ({ 
@@ -43,10 +47,106 @@ export const FlowCanvas = ({
   initialNodes: providedInitialNodes = [],
   initialEdges: providedInitialEdges = [],
   onNodesChange: onNodesChangeCallback,
-  onEdgesChange: onEdgesChangeCallback
+  onEdgesChange: onEdgesChangeCallback,
+  isDrawingMode = false,
+  onDrawingModeChange
 }: FlowCanvasProps) => {
   const [nodes, setNodes, onNodesChangeInternal] = useNodesState(providedInitialNodes);
   const [edges, setEdges, onEdgesChangeInternal] = useEdgesState(providedInitialEdges);
+  const [activeTool, setActiveTool] = useState<DrawingTool>('draw');
+  const drawingCanvasRef = useRef<HTMLCanvasElement>(null);
+  const fabricCanvasRef = useRef<FabricCanvas | null>(null);
+  const laserTimeoutRef = useRef<NodeJS.Timeout>();
+
+  // Initialize Fabric canvas for drawing
+  useEffect(() => {
+    if (!drawingCanvasRef.current || !isDrawingMode) return;
+
+    const container = drawingCanvasRef.current.parentElement;
+    if (!container) return;
+
+    const fabricCanvas = new FabricCanvas(drawingCanvasRef.current, {
+      width: container.clientWidth,
+      height: container.clientHeight,
+      isDrawingMode: true,
+      selection: false,
+    });
+
+    const brush = new PencilBrush(fabricCanvas);
+    brush.color = 'hsl(var(--primary))';
+    brush.width = 3;
+    fabricCanvas.freeDrawingBrush = brush;
+
+    fabricCanvasRef.current = fabricCanvas;
+
+    return () => {
+      fabricCanvas.dispose();
+      fabricCanvasRef.current = null;
+    };
+  }, [isDrawingMode]);
+
+  // Handle tool changes
+  useEffect(() => {
+    if (!fabricCanvasRef.current) return;
+    const canvas = fabricCanvasRef.current;
+
+    if (activeTool === 'draw') {
+      canvas.isDrawingMode = true;
+      const brush = new PencilBrush(canvas);
+      brush.color = 'hsl(var(--primary))';
+      brush.width = 3;
+      canvas.freeDrawingBrush = brush;
+    } else if (activeTool === 'erase') {
+      canvas.isDrawingMode = true;
+      // Simple erase by drawing white
+      const brush = new PencilBrush(canvas);
+      brush.color = 'rgba(255, 255, 255, 1)';
+      brush.width = 20;
+      canvas.freeDrawingBrush = brush;
+    } else if (activeTool === 'laser') {
+      canvas.isDrawingMode = false;
+      canvas.selection = false;
+      
+      // Laser pointer effect
+      const handleMouseMove = (e: any) => {
+        const pointer = canvas.getPointer(e.e);
+        
+        // Clear previous laser timeout
+        if (laserTimeoutRef.current) {
+          clearTimeout(laserTimeoutRef.current);
+        }
+
+        // Create temporary laser dot
+        const circle = new Circle({
+          left: pointer.x - 8,
+          top: pointer.y - 8,
+          radius: 8,
+          fill: 'rgba(255, 0, 0, 0.6)',
+          selectable: false,
+          evented: false,
+        });
+        
+        canvas.add(circle);
+        
+        // Remove after 500ms
+        laserTimeoutRef.current = setTimeout(() => {
+          canvas.remove(circle);
+          canvas.renderAll();
+        }, 500);
+        
+        canvas.renderAll();
+      };
+
+      canvas.on('mouse:move', handleMouseMove);
+
+      return () => {
+        canvas.off('mouse:move', handleMouseMove);
+        if (laserTimeoutRef.current) {
+          clearTimeout(laserTimeoutRef.current);
+        }
+      };
+    }
+  }, [activeTool]);
 
   // Update parent when nodes/edges change
   useEffect(() => {
@@ -163,6 +263,12 @@ export const FlowCanvas = ({
     [setNodes, products]
   );
 
+  const handleClearDrawing = () => {
+    if (fabricCanvasRef.current) {
+      fabricCanvasRef.current.clear();
+    }
+  };
+
   return (
     <div className="relative w-full h-full">
       <ReactFlow
@@ -180,6 +286,23 @@ export const FlowCanvas = ({
         <Controls />
         <MiniMap />
       </ReactFlow>
+      
+      {/* Drawing layer */}
+      {isDrawingMode && (
+        <>
+          <canvas
+            ref={drawingCanvasRef}
+            className="absolute inset-0 pointer-events-auto z-10"
+            style={{ width: '100%', height: '100%' }}
+          />
+          <DrawingToolbar
+            activeTool={activeTool}
+            onToolChange={setActiveTool}
+            onClear={handleClearDrawing}
+            isDrawingMode={isDrawingMode}
+          />
+        </>
+      )}
     </div>
   );
 };

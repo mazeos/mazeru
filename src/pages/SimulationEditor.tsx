@@ -5,7 +5,7 @@ import { Sidebar } from '@/components/Sidebar';
 import { SimulationResults } from '@/components/SimulationResults';
 import { ProductsManager } from '@/components/ProductsManager';
 import { Node, Edge } from 'reactflow';
-import { BarChart3, Package, PanelLeftClose, PanelLeftOpen, ArrowLeft, Save } from 'lucide-react';
+import { BarChart3, Package, PanelLeftClose, PanelLeftOpen, ArrowLeft, Save, Presentation } from 'lucide-react';
 import { Product } from '@/types/product';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
@@ -21,6 +21,7 @@ const SimulationEditor = () => {
   const [products, setProducts] = useState<Product[]>([]);
   const [productsManagerOpen, setProductsManagerOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [isDrawingMode, setIsDrawingMode] = useState(false);
   const [nodes, setNodes] = useState<Node[]>([]);
   const [edges, setEdges] = useState<Edge[]>([]);
   const [simulation, setSimulation] = useState<any>(null);
@@ -253,14 +254,25 @@ const SimulationEditor = () => {
             </div>
           </div>
           
-          <Button
-            variant="outline"
-            onClick={() => setProductsManagerOpen(true)}
-            className="gap-2"
-          >
-            <Package className="h-4 w-4" />
-            Gestionar Productos
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              variant={isDrawingMode ? "default" : "outline"}
+              onClick={() => setIsDrawingMode(!isDrawingMode)}
+              className="gap-2"
+            >
+              <Presentation className="h-4 w-4" />
+              {isDrawingMode ? 'Desactivar' : 'Activar'} Pizarra
+            </Button>
+            
+            <Button
+              variant="outline"
+              onClick={() => setProductsManagerOpen(true)}
+              className="gap-2"
+            >
+              <Package className="h-4 w-4" />
+              Gestionar Productos
+            </Button>
+          </div>
         </header>
 
         <div className="flex-1 flex overflow-hidden">
@@ -272,6 +284,8 @@ const SimulationEditor = () => {
               initialEdges={edges}
               onNodesChange={setNodes}
               onEdgesChange={setEdges}
+              isDrawingMode={isDrawingMode}
+              onDrawingModeChange={setIsDrawingMode}
             />
           </div>
 
