@@ -118,15 +118,20 @@ export const FlowCanvas = ({
       canvas.isDrawingMode = true;
       const eraser = new PencilBrush(canvas);
       eraser.width = 20;
-      eraser.color = 'rgba(239, 68, 68, 0.5)'; // Rojo traslúcido para visualizar
+      eraser.color = 'rgba(255, 255, 255, 1)'; // Blanco opaco
       canvas.freeDrawingBrush = eraser;
       
       // Listen to path creation to set eraser mode
       const handleEraserPath = (e: any) => {
         const path = e.path;
         if (path) {
-          path.globalCompositeOperation = 'destination-out';
-          path.opacity = 1; // Opacidad completa para borrar todo de una vez
+          // Configurar para borrar completamente
+          path.set({
+            globalCompositeOperation: 'destination-out',
+            stroke: 'rgba(0, 0, 0, 1)', // Negro completamente opaco
+            strokeWidth: 20,
+            opacity: 1
+          });
           canvas.renderAll();
         }
       };
