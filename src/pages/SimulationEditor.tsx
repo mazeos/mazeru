@@ -196,7 +196,12 @@ const SimulationEditor = () => {
       }
     });
 
-    setSimulationData({ nodes: Array.from(nodeMap.values()), edges: simEdges });
+    const calculatedNodes = Array.from(nodeMap.values());
+    
+    // Update both simulationData AND the actual nodes to show results in canvas
+    setSimulationData({ nodes: calculatedNodes, edges: simEdges });
+    setNodes(calculatedNodes);
+    
     toast.success('Simulación completada');
     
     // Update last_simulated_at
