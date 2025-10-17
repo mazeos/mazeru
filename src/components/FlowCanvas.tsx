@@ -13,7 +13,7 @@ import ReactFlow, {
   MarkerType,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
-import { Canvas as FabricCanvas, PencilBrush, Circle } from 'fabric';
+import { Canvas as FabricCanvas, PencilBrush } from 'fabric';
 import { TrafficNode } from './nodes/TrafficNode';
 import { FunnelNode } from './nodes/FunnelNode';
 import { SaleNode } from './nodes/SaleNode';
@@ -116,12 +116,25 @@ export const FlowCanvas = ({
       canvas.freeDrawingBrush = brush;
     } else if (activeTool === 'erase') {
       canvas.isDrawingMode = true;
-      // Use PencilBrush with inverted option to erase
       const eraser = new PencilBrush(canvas);
       eraser.width = 20;
-      // @ts-ignore - inverted is a valid option for erasing
-      eraser.inverted = true;
+      eraser.color = 'rgba(0,0,0,1)';
       canvas.freeDrawingBrush = eraser;
+      
+      // Listen to path creation to set eraser mode
+      const handleEraserPath = (e: any) => {
+        const path = e.path;
+        if (path) {
+          path.globalCompositeOperation = 'destination-out';
+          canvas.renderAll();
+        }
+      };
+      
+      canvas.on('path:created', handleEraserPath);
+      
+      return () => {
+        canvas.off('path:created', handleEraserPath);
+      };
     } else if (activeTool === 'laser') {
       canvas.isDrawingMode = true;
       const laserBrush = new PencilBrush(canvas);
