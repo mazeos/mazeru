@@ -3,7 +3,26 @@ import { Card } from '../ui/card';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { TrafficNodeData } from '@/types/flow';
-import { DollarSign, Eye, MousePointer } from 'lucide-react';
+import { 
+  DollarSign, 
+  Eye, 
+  MousePointer, 
+  Facebook, 
+  Search, 
+  Users, 
+  Share2, 
+  TrendingUp,
+  MessageCircle
+} from 'lucide-react';
+
+const iconMap = {
+  'meta-ads': Facebook,
+  'google-ads': Search,
+  'affiliates': Users,
+  'referrals': Share2,
+  'organic': TrendingUp,
+  'word-of-mouth': MessageCircle,
+};
 
 export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
   const isAdsSource = data.sourceType === 'meta-ads' || data.sourceType === 'google-ads';
@@ -28,76 +47,73 @@ export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
     (data as any)[field] = numValue;
   };
 
+
+  const Icon = iconMap[data.sourceType];
+  const leads = calculateLeads();
+  const investment = calculateInvestment();
+
   return (
-    <Card className="min-w-[280px] bg-card shadow-lg border-2 border-traffic">
-      <div className="bg-traffic text-traffic-foreground p-3 rounded-t-lg">
-        <h3 className="font-semibold text-sm">{data.label}</h3>
+    <Card className="min-w-[280px] bg-card shadow-xl border-2 border-traffic relative">
+      {/* Top metrics */}
+      <div className="absolute -top-12 right-0 flex flex-col gap-1">
+        {isAdsSource && (
+          <div className="bg-card border border-border rounded px-3 py-1 flex items-center gap-2 shadow-md">
+            <DollarSign className="h-4 w-4 text-primary" />
+            <span className="font-bold text-lg">${investment}</span>
+          </div>
+        )}
+        <div className="bg-card border border-border rounded px-3 py-1 flex items-center gap-2 shadow-md">
+          <Users className="h-4 w-4 text-secondary" />
+          <span className="font-bold text-lg">{leads}</span>
+        </div>
       </div>
-      
-      <div className="p-4 space-y-3">
-        {isAdsSource ? (
-          <>
-            <div className="space-y-2">
-              <Label className="text-xs flex items-center gap-1">
-                <DollarSign className="h-3 w-3" />
-                CPM ($)
-              </Label>
-              <Input
-                type="number"
-                placeholder="0"
-                defaultValue={data.cpm}
-                onChange={(e) => handleInputChange('cpm', e.target.value)}
-                className="h-8 text-sm"
-              />
-            </div>
 
-            <div className="space-y-2">
-              <Label className="text-xs flex items-center gap-1">
-                <Eye className="h-3 w-3" />
-                Impresiones
-              </Label>
-              <Input
-                type="number"
-                placeholder="0"
-                defaultValue={data.impressions}
-                onChange={(e) => handleInputChange('impressions', e.target.value)}
-                className="h-8 text-sm"
-              />
-            </div>
+      {/* Main content */}
+      <div className="p-6 flex flex-col items-center justify-center min-h-[200px]">
+        <div className="mb-4">
+          {Icon && <Icon className="h-20 w-20 text-traffic" />}
+        </div>
 
-            <div className="space-y-2">
-              <Label className="text-xs flex items-center gap-1">
-                <MousePointer className="h-3 w-3" />
-                CTR (%)
-              </Label>
-              <Input
-                type="number"
-                step="0.1"
-                placeholder="0"
-                defaultValue={data.ctr}
-                onChange={(e) => handleInputChange('ctr', e.target.value)}
-                className="h-8 text-sm"
-              />
-            </div>
-
-            <div className="pt-2 border-t border-border space-y-1">
-              <div className="flex justify-between text-xs">
-                <span className="text-muted-foreground">Inversión:</span>
-                <span className="font-semibold">${calculateInvestment()}</span>
+        <div className="w-full space-y-2">
+          {isAdsSource ? (
+            <>
+              <div className="space-y-1">
+                <Label className="text-xs text-muted-foreground">CPM ($)</Label>
+                <Input
+                  type="number"
+                  placeholder="0"
+                  defaultValue={data.cpm}
+                  onChange={(e) => handleInputChange('cpm', e.target.value)}
+                  className="h-8 text-sm"
+                />
               </div>
-              <div className="flex justify-between text-xs">
-                <span className="text-muted-foreground">Leads:</span>
-                <span className="font-semibold text-secondary">{calculateLeads()}</span>
+
+              <div className="space-y-1">
+                <Label className="text-xs text-muted-foreground">Impresiones</Label>
+                <Input
+                  type="number"
+                  placeholder="0"
+                  defaultValue={data.impressions}
+                  onChange={(e) => handleInputChange('impressions', e.target.value)}
+                  className="h-8 text-sm"
+                />
               </div>
-            </div>
-          </>
-        ) : (
-          <>
-            <div className="space-y-2">
-              <Label className="text-xs flex items-center gap-1">
-                <Eye className="h-3 w-3" />
-                Cantidad de Leads
-              </Label>
+
+              <div className="space-y-1">
+                <Label className="text-xs text-muted-foreground">CTR (%)</Label>
+                <Input
+                  type="number"
+                  step="0.1"
+                  placeholder="0"
+                  defaultValue={data.ctr}
+                  onChange={(e) => handleInputChange('ctr', e.target.value)}
+                  className="h-8 text-sm"
+                />
+              </div>
+            </>
+          ) : (
+            <div className="space-y-1">
+              <Label className="text-xs text-muted-foreground">Cantidad de Leads</Label>
               <Input
                 type="number"
                 placeholder="0"
@@ -106,18 +122,16 @@ export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
                 className="h-8 text-sm"
               />
             </div>
-
-            <div className="pt-2 border-t border-border">
-              <div className="flex justify-between text-xs">
-                <span className="text-muted-foreground">Leads:</span>
-                <span className="font-semibold text-secondary">{calculateLeads()}</span>
-              </div>
-            </div>
-          </>
-        )}
+          )}
+        </div>
       </div>
 
-      <Handle type="source" position={Position.Right} className="!bg-traffic !w-3 !h-3" />
+      {/* Bottom label */}
+      <div className="bg-traffic text-traffic-foreground p-3 rounded-b-lg">
+        <h3 className="font-bold text-sm text-center uppercase tracking-wide">{data.label}</h3>
+      </div>
+
+      <Handle type="source" position={Position.Right} className="!bg-traffic !w-4 !h-4" />
     </Card>
   );
 };

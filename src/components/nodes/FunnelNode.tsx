@@ -3,30 +3,58 @@ import { Card } from '../ui/card';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { FunnelNodeData } from '@/types/flow';
-import { Percent, ArrowRight } from 'lucide-react';
+import { 
+  UserCheck, 
+  Video, 
+  MessageCircle, 
+  Phone, 
+  Calendar as CalendarIcon,
+  UserPlus,
+  Users,
+  CheckCircle2
+} from 'lucide-react';
+
+const iconMap = {
+  'registration': UserPlus,
+  'vsl': Video,
+  'instagram-dm': MessageCircle,
+  'whatsapp': Phone,
+  'calendar': CalendarIcon,
+};
 
 export const FunnelNode = ({ data, id }: NodeProps<FunnelNodeData>) => {
-  const calculateLeadsOut = () => {
-    if (!data.leadsIn || !data.conversionRate) return 0;
-    return Math.round((data.leadsIn * data.conversionRate) / 100);
-  };
+  const Icon = iconMap[data.elementType];
 
   const handleInputChange = (field: keyof FunnelNodeData, value: string) => {
     const numValue = parseFloat(value) || 0;
-    // In a real app, this would update the node data through React Flow's state
     (data as any)[field] = numValue;
   };
 
+  const convertedPercentage = data.conversionRate || 0;
+  const notConvertedPercentage = 100 - convertedPercentage;
+
   return (
-    <Card className="min-w-[280px] bg-card shadow-lg border-2 border-conversion">
-      <div className="bg-conversion text-conversion-foreground p-3 rounded-t-lg">
-        <h3 className="font-semibold text-sm">{data.label}</h3>
+    <Card className="min-w-[280px] bg-card shadow-xl border-2 border-conversion relative">
+      {/* Top metrics */}
+      <div className="absolute -top-12 right-0 flex flex-col gap-1">
+        <div className="bg-card border border-border rounded px-3 py-1 flex items-center gap-2 shadow-md">
+          <CheckCircle2 className="h-4 w-4 text-green-500" />
+          <span className="font-bold text-lg">{data.leadsOut || 0}</span>
+        </div>
+        <div className="bg-card border border-border rounded px-3 py-1 flex items-center gap-2 shadow-md">
+          <Users className="h-4 w-4 text-primary" />
+          <span className="font-bold text-lg">{data.leadsIn || 0}</span>
+        </div>
       </div>
-      
-      <div className="p-4 space-y-3">
-        <div className="space-y-2">
-          <Label className="text-xs flex items-center gap-1">
-            <Percent className="h-3 w-3" />
+
+      {/* Main content */}
+      <div className="p-6 flex flex-col items-center justify-center min-h-[200px]">
+        <div className="mb-4">
+          {Icon && <Icon className="h-20 w-20 text-conversion" />}
+        </div>
+
+        <div className="w-full mb-3">
+          <Label className="text-xs text-muted-foreground mb-1 block text-center">
             Tasa de Conversión (%)
           </Label>
           <Input
@@ -35,45 +63,47 @@ export const FunnelNode = ({ data, id }: NodeProps<FunnelNodeData>) => {
             placeholder="0"
             defaultValue={data.conversionRate}
             onChange={(e) => handleInputChange('conversionRate', e.target.value)}
-            className="h-8 text-sm"
+            className="h-9 text-sm text-center font-semibold"
           />
-        </div>
-
-        <div className="pt-2 border-t border-border space-y-2">
-          <div className="flex justify-between text-xs">
-            <span className="text-muted-foreground">Leads entrantes:</span>
-            <span className="font-semibold">{data.leadsIn || 0}</span>
-          </div>
-          <div className="flex items-center justify-center">
-            <ArrowRight className="h-4 w-4 text-muted-foreground" />
-          </div>
-          <div className="flex justify-between text-xs">
-            <span className="text-muted-foreground">Leads salientes:</span>
-            <span className="font-semibold text-conversion">{calculateLeadsOut()}</span>
-          </div>
         </div>
       </div>
 
-      <Handle type="target" position={Position.Left} className="!bg-conversion !w-3 !h-3" />
+      {/* Bottom label */}
+      <div className="bg-muted text-foreground p-3 rounded-b-lg">
+        <h3 className="font-bold text-sm text-center uppercase tracking-wide">{data.label}</h3>
+      </div>
+
+      {/* Handles and conversion badges */}
+      <Handle type="target" position={Position.Left} className="!bg-primary !w-4 !h-4" />
+      
+      {/* Converted handle with badge */}
       <Handle 
         type="source" 
         position={Position.Right} 
         id="converted"
-        className="!bg-green-500 !w-3 !h-3"
+        className="!bg-green-500 !w-4 !h-4"
         style={{ top: '40%' }}
       />
+      <div className="absolute -right-16 top-[37%] flex items-center gap-1">
+        <div className="bg-green-500 text-white rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm">
+          Y
+        </div>
+        <span className="font-bold text-sm">{convertedPercentage}%</span>
+      </div>
+
+      {/* Not converted handle with badge */}
       <Handle 
         type="source" 
         position={Position.Right} 
         id="not-converted"
-        className="!bg-red-500 !w-3 !h-3"
+        className="!bg-red-500 !w-4 !h-4"
         style={{ top: '60%' }}
       />
-      <div className="absolute -right-16 top-[38%] text-xs text-green-500 font-medium">
-        ✓
-      </div>
-      <div className="absolute -right-16 top-[58%] text-xs text-red-500 font-medium">
-        ✗
+      <div className="absolute -right-16 top-[57%] flex items-center gap-1">
+        <div className="bg-red-500 text-white rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm">
+          N
+        </div>
+        <span className="font-bold text-sm">{notConvertedPercentage}%</span>
       </div>
     </Card>
   );
