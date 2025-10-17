@@ -52,7 +52,9 @@ export const FlowCanvas = ({ onSimulate }: FlowCanvasProps) => {
             ? 'hsl(var(--primary))' 
             : isConverted 
               ? 'rgb(34, 197, 94)' 
-              : 'rgb(239, 68, 68)'
+              : isNotConverted
+                ? 'rgb(239, 68, 68)'
+                : 'hsl(var(--primary))'
         },
         markerEnd: {
           type: MarkerType.ArrowClosed,
@@ -60,13 +62,15 @@ export const FlowCanvas = ({ onSimulate }: FlowCanvasProps) => {
             ? 'hsl(var(--primary))' 
             : isConverted 
               ? 'rgb(34, 197, 94)' 
-              : 'rgb(239, 68, 68)',
+              : isNotConverted
+                ? 'rgb(239, 68, 68)'
+                : 'hsl(var(--primary))',
           width: 20,
           height: 20,
         },
-        label: isTrafficSource ? '' : isConverted ? 'Convertidos' : 'No convertidos',
+        label: isTrafficSource ? '' : isConverted ? 'Convertidos' : isNotConverted ? 'No convertidos' : '',
         labelStyle: isTrafficSource ? {} : { 
-          fill: isConverted ? 'rgb(34, 197, 94)' : 'rgb(239, 68, 68)',
+          fill: isConverted ? 'rgb(34, 197, 94)' : isNotConverted ? 'rgb(239, 68, 68)' : 'hsl(var(--primary))',
           fontWeight: 600,
           fontSize: 12,
         },
