@@ -245,19 +245,19 @@ const SimulationEditor = () => {
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => navigate(`/client/${client?.id}`)}
+              onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
               className="h-9 w-9"
             >
-              <ArrowLeft className="h-5 w-5" />
+              {sidebarCollapsed ? <PanelLeftOpen className="h-5 w-5" /> : <PanelLeftClose className="h-5 w-5" />}
             </Button>
             
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+              onClick={() => navigate(`/client/${client?.id}`)}
               className="h-9 w-9"
             >
-              {sidebarCollapsed ? <PanelLeftOpen className="h-5 w-5" /> : <PanelLeftClose className="h-5 w-5" />}
+              <ArrowLeft className="h-5 w-5" />
             </Button>
             
             <div className="p-2 rounded-lg bg-primary/10">
