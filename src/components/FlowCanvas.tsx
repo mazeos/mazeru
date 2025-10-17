@@ -111,7 +111,7 @@ export const FlowCanvas = ({
     if (activeTool === 'draw') {
       canvas.isDrawingMode = true;
       const brush = new PencilBrush(canvas);
-      brush.color = 'hsl(var(--primary))';
+      brush.color = 'rgba(0, 0, 0, 0.8)'; // Negro semi-transparente para visualizar
       brush.width = 3;
       canvas.freeDrawingBrush = brush;
     } else if (activeTool === 'erase') {
