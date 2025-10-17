@@ -126,6 +126,7 @@ export const FlowCanvas = ({
         const path = e.path;
         if (path) {
           path.globalCompositeOperation = 'destination-out';
+          path.opacity = 1; // Opacidad completa para borrar todo de una vez
           canvas.renderAll();
         }
       };
