@@ -3,6 +3,7 @@ import { ChevronDown, DollarSign, Users, TrendingUp, ShoppingCart } from 'lucide
 import { useState } from 'react';
 import { Button } from './ui/button';
 import { Play } from 'lucide-react';
+import { formatNumber } from '@/lib/utils';
 
 interface SimulationResultsProps {
   nodes: Node[];
@@ -130,12 +131,12 @@ export const SimulationResults = ({ nodes, edges, onSimulate }: SimulationResult
                   {trafficNodes.map(node => (
                     <div key={node.id} className="flex justify-between text-sm py-1">
                       <span className="text-muted-foreground">{node.data.label}</span>
-                      <span className="font-semibold">{node.data.leads || 0}</span>
+                      <span className="font-semibold">{formatNumber(node.data.leads || 0)}</span>
                     </div>
                   ))}
                   <div className="flex justify-between text-sm pt-2 border-t border-border mt-2">
                     <span className="font-semibold text-yellow-500">Total</span>
-                    <span className="font-bold text-yellow-500">{results.totalLeads}</span>
+                    <span className="font-bold text-yellow-500">{formatNumber(results.totalLeads)}</span>
                   </div>
                 </div>
               )}
@@ -163,15 +164,15 @@ export const SimulationResults = ({ nodes, edges, onSimulate }: SimulationResult
                       <p className="text-sm font-medium">{node.data.label}</p>
                       <div className="flex justify-between text-xs">
                         <span className="text-muted-foreground">Leads Entrantes</span>
-                        <span className="font-semibold">{node.data.leadsIn || 0}</span>
+                        <span className="font-semibold">{formatNumber(node.data.leadsIn || 0)}</span>
                       </div>
                       <div className="flex justify-between text-xs">
                         <span className="text-green-500">Convertidos</span>
-                        <span className="font-semibold text-green-500">{node.data.leadsOut || 0}</span>
+                        <span className="font-semibold text-green-500">{formatNumber(node.data.leadsOut || 0)}</span>
                       </div>
                       <div className="flex justify-between text-xs">
                         <span className="text-red-500">No convertidos</span>
-                        <span className="font-semibold text-red-500">{node.data.leadsNotConverted || 0}</span>
+                        <span className="font-semibold text-red-500">{formatNumber(node.data.leadsNotConverted || 0)}</span>
                       </div>
                       <div className="flex justify-between text-xs pt-1 border-t border-border/50">
                         <span className="text-muted-foreground">Tasa conversión</span>
@@ -206,16 +207,16 @@ export const SimulationResults = ({ nodes, edges, onSimulate }: SimulationResult
                       <div key={id} className="space-y-1 pb-2 border-b border-border/50 last:border-0">
                         <div className="flex justify-between items-center">
                           <span className="font-medium text-sm">{data.name}</span>
-                          <span className="font-bold text-green-500">${data.revenue.toLocaleString()}</span>
+                          <span className="font-bold text-green-500">${formatNumber(data.revenue, 2)}</span>
                         </div>
                         <div className="flex justify-between text-xs text-muted-foreground">
-                          <span>{data.sales} ventas × ${data.price}</span>
+                          <span>{formatNumber(data.sales)} ventas × ${formatNumber(data.price, 2)}</span>
                         </div>
                       </div>
                     ))}
                     <div className="flex justify-between text-sm pt-2 border-t border-border">
                       <span className="font-semibold text-yellow-500">Total</span>
-                      <span className="font-bold text-yellow-500">${results.totalRevenue}</span>
+                      <span className="font-bold text-yellow-500">${formatNumber(parseFloat(results.totalRevenue), 2)}</span>
                     </div>
                   </div>
                 )}
@@ -241,7 +242,7 @@ export const SimulationResults = ({ nodes, edges, onSimulate }: SimulationResult
                       <DollarSign className="h-4 w-4 text-primary" />
                       <div className="flex-1">
                         <p className="text-xs text-muted-foreground">Inversión Total</p>
-                        <p className="text-lg font-bold text-primary">${results.totalInvestment}</p>
+                        <p className="text-lg font-bold text-primary">${formatNumber(parseFloat(results.totalInvestment), 2)}</p>
                       </div>
                     </div>
 
@@ -249,7 +250,7 @@ export const SimulationResults = ({ nodes, edges, onSimulate }: SimulationResult
                       <Users className="h-4 w-4 text-secondary" />
                       <div className="flex-1">
                         <p className="text-xs text-muted-foreground">Leads Totales</p>
-                        <p className="text-lg font-bold text-secondary">{results.totalLeads}</p>
+                        <p className="text-lg font-bold text-secondary">{formatNumber(results.totalLeads)}</p>
                       </div>
                     </div>
 
@@ -257,7 +258,7 @@ export const SimulationResults = ({ nodes, edges, onSimulate }: SimulationResult
                       <ShoppingCart className="h-4 w-4 text-green-500" />
                       <div className="flex-1">
                         <p className="text-xs text-muted-foreground">Ventas Totales</p>
-                        <p className="text-lg font-bold text-green-500">{results.totalSales}</p>
+                        <p className="text-lg font-bold text-green-500">{formatNumber(results.totalSales)}</p>
                       </div>
                     </div>
 
@@ -265,7 +266,7 @@ export const SimulationResults = ({ nodes, edges, onSimulate }: SimulationResult
                       <TrendingUp className="h-4 w-4 text-green-500" />
                       <div className="flex-1">
                         <p className="text-xs text-muted-foreground">Facturación Total</p>
-                        <p className="text-lg font-bold text-green-500">${results.totalRevenue}</p>
+                        <p className="text-lg font-bold text-green-500">${formatNumber(parseFloat(results.totalRevenue), 2)}</p>
                       </div>
                     </div>
                   </div>
@@ -273,15 +274,15 @@ export const SimulationResults = ({ nodes, edges, onSimulate }: SimulationResult
                   <div className="pt-2 border-t border-border space-y-2">
                     <div className="flex justify-between text-sm">
                       <span className="text-muted-foreground">ROAS</span>
-                      <span className="font-bold text-green-500">{results.roas}x</span>
+                      <span className="font-bold text-green-500">{formatNumber(parseFloat(results.roas), 2)}x</span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-muted-foreground">CPA (Costo por Adquisición)</span>
-                      <span className="font-bold">${results.cpa}</span>
+                      <span className="font-bold">${formatNumber(parseFloat(results.cpa), 2)}</span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-muted-foreground">Tasa de Conversión</span>
-                      <span className="font-bold">{results.conversionRate}%</span>
+                      <span className="font-bold">{formatNumber(parseFloat(results.conversionRate), 2)}%</span>
                     </div>
                   </div>
                 </div>

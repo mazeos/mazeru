@@ -20,6 +20,7 @@ import {
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
+import { formatNumber } from '@/lib/utils';
 
 interface ProductsManagerProps {
   open: boolean;
@@ -181,7 +182,7 @@ export const ProductsManager = ({ open, onClose, products, onProductsChange, cli
                       <TableCell>
                         {product.priceType === 'one-time' ? 'Pago Único' : 'Suscripción'}
                       </TableCell>
-                      <TableCell>${product.price.toLocaleString()}</TableCell>
+                      <TableCell>${formatNumber(product.price, 2)}</TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-2">
                           <Button

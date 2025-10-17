@@ -3,6 +3,7 @@ import { Card } from '../ui/card';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { TrafficNodeData } from '@/types/flow';
+import { formatNumber } from '@/lib/utils';
 import { 
   DollarSign, 
   Eye, 
@@ -38,7 +39,7 @@ export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
   const calculateInvestment = () => {
     if (!isAdsSource) return 0;
     if (!data.impressions || !data.cpm) return 0;
-    return ((data.impressions * data.cpm) / 1000).toFixed(2);
+    return (data.impressions * data.cpm) / 1000;
   };
 
   const handleInputChange = (field: keyof TrafficNodeData, value: string) => {
@@ -59,12 +60,12 @@ export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
         {isAdsSource && (
           <div className="bg-card border border-border rounded px-3 py-1 flex items-center gap-2 shadow-md">
             <DollarSign className="h-4 w-4 text-primary" />
-            <span className="font-bold text-lg">${investment}</span>
+            <span className="font-bold text-lg">${formatNumber(investment, 2)}</span>
           </div>
         )}
         <div className="bg-card border border-border rounded px-3 py-1 flex items-center gap-2 shadow-md">
           <Users className="h-4 w-4 text-secondary" />
-          <span className="font-bold text-lg">{leads}</span>
+          <span className="font-bold text-lg">{formatNumber(leads)}</span>
         </div>
       </div>
 

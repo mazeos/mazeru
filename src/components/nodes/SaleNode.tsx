@@ -4,6 +4,7 @@ import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { FunnelNodeData } from '@/types/flow';
 import { Product } from '@/types/product';
+import { formatNumber } from '@/lib/utils';
 import { DollarSign, Users, CheckCircle2, ShoppingCart } from 'lucide-react';
 import {
   Select,
@@ -42,15 +43,15 @@ export const SaleNode = ({ data, id }: SaleNodeProps) => {
       <div className="absolute -top-20 right-0 flex flex-col gap-1">
         <div className="bg-card border border-border rounded px-3 py-1 flex items-center gap-2 shadow-md">
           <DollarSign className="h-4 w-4 text-green-500" />
-          <span className="font-bold text-lg">${revenue.toLocaleString()}</span>
+          <span className="font-bold text-lg">${formatNumber(revenue, 2)}</span>
         </div>
         <div className="bg-card border border-border rounded px-3 py-1 flex items-center gap-2 shadow-md">
           <CheckCircle2 className="h-4 w-4 text-green-500" />
-          <span className="font-bold text-lg">{sales}</span>
+          <span className="font-bold text-lg">{formatNumber(sales)}</span>
         </div>
         <div className="bg-card border border-border rounded px-3 py-1 flex items-center gap-2 shadow-md">
           <Users className="h-4 w-4 text-primary" />
-          <span className="font-bold text-lg">{data.leadsIn || 0}</span>
+          <span className="font-bold text-lg">{formatNumber(data.leadsIn || 0)}</span>
         </div>
       </div>
 
@@ -70,7 +71,7 @@ export const SaleNode = ({ data, id }: SaleNodeProps) => {
               <SelectContent>
                 {data.products?.map((product) => (
                   <SelectItem key={product.id} value={product.id}>
-                    {product.name} - ${product.price}
+                    {product.name} - ${formatNumber(product.price, 2)}
                   </SelectItem>
                 ))}
               </SelectContent>
