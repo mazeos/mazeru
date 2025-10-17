@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { Card } from './ui/card';
-import { Button } from './ui/button';
-import { Package } from 'lucide-react';
-import { ProductsManager } from './ProductsManager';
+import { ChevronDown } from 'lucide-react';
 import { Product } from '@/types/product';
 import { 
   Megaphone, 
@@ -57,13 +55,13 @@ const DraggableElement = ({ config }: { config: ElementConfig }) => {
 
   return (
     <Card
-      className="p-3 cursor-move hover:shadow-lg transition-shadow bg-card"
+      className="p-2 cursor-move hover:shadow-md transition-all bg-card hover:bg-accent/50"
       draggable
       onDragStart={onDragStart}
     >
       <div className="flex items-center gap-2">
-        <Icon className={`h-5 w-5 ${config.color}`} />
-        <span className="text-sm font-medium">{config.label}</span>
+        <Icon className={`h-4 w-4 ${config.color}`} />
+        <span className="text-xs font-medium">{config.label}</span>
       </div>
     </Card>
   );
@@ -71,66 +69,70 @@ const DraggableElement = ({ config }: { config: ElementConfig }) => {
 
 interface SidebarProps {
   products: Product[];
-  onProductsChange: (products: Product[]) => void;
 }
 
-export const Sidebar = ({ products, onProductsChange }: SidebarProps) => {
-  const [productsManagerOpen, setProductsManagerOpen] = useState(false);
+export const Sidebar = ({ products }: SidebarProps) => {
+  const [openSections, setOpenSections] = useState({
+    traffic: true,
+    funnel: true,
+  });
+
+  const toggleSection = (section: keyof typeof openSections) => {
+    setOpenSections(prev => ({ ...prev, [section]: !prev[section] }));
+  };
 
   return (
-    <>
-      <div className="w-80 bg-background border-r border-border p-4 overflow-y-auto">
-        <div className="space-y-6">
-          {/* Products Manager Button */}
-          <div className="flex justify-between items-center">
-            <h2 className="text-lg font-semibold text-primary">Configuración</h2>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setProductsManagerOpen(true)}
-              className="gap-2"
-            >
-              <Package className="h-4 w-4" />
-              Productos
-            </Button>
-          </div>
-
-          <div>
-            <h2 className="text-lg font-semibold mb-3 text-primary">Fuentes de Tráfico</h2>
-            <div className="space-y-2">
+    <div className="w-64 bg-background border-r border-border overflow-y-auto">
+      <div className="p-3 space-y-3">
+        {/* Traffic Sources Section */}
+        <div className="bg-card rounded-lg border border-border">
+          <button
+            onClick={() => toggleSection('traffic')}
+            className="w-full p-3 flex items-center justify-between hover:bg-muted/50 transition-colors rounded-t-lg"
+          >
+            <span className="font-semibold text-sm">Fuentes de Tráfico</span>
+            <ChevronDown className={`h-4 w-4 transition-transform ${openSections.traffic ? '' : '-rotate-90'}`} />
+          </button>
+          
+          {openSections.traffic && (
+            <div className="p-2 space-y-1 border-t border-border">
               {trafficSources.map((config) => (
                 <DraggableElement key={config.subtype} config={config} />
               ))}
             </div>
-          </div>
+          )}
+        </div>
 
-          <div>
-            <h2 className="text-lg font-semibold mb-3 text-secondary">Elementos del Embudo</h2>
-            <div className="space-y-2">
+        {/* Funnel Elements Section */}
+        <div className="bg-card rounded-lg border border-border">
+          <button
+            onClick={() => toggleSection('funnel')}
+            className="w-full p-3 flex items-center justify-between hover:bg-muted/50 transition-colors rounded-t-lg"
+          >
+            <span className="font-semibold text-sm">Elementos del Embudo</span>
+            <ChevronDown className={`h-4 w-4 transition-transform ${openSections.funnel ? '' : '-rotate-90'}`} />
+          </button>
+          
+          {openSections.funnel && (
+            <div className="p-2 space-y-1 border-t border-border">
               {funnelElements.map((config) => (
                 <DraggableElement key={config.subtype} config={config} />
               ))}
             </div>
-          </div>
-
-          <Card className="p-4 bg-muted">
-            <h3 className="font-medium mb-2">Instrucciones</h3>
-            <ul className="text-sm text-muted-foreground space-y-1">
-              <li>• Arrastra elementos al tablero</li>
-              <li>• Configura productos antes de agregar ventas</li>
-              <li>• Conecta elementos arrastrando desde los bordes</li>
-              <li>• Presiona "Simular" para calcular</li>
-            </ul>
-          </Card>
+          )}
         </div>
-      </div>
 
-      <ProductsManager
-        open={productsManagerOpen}
-        onClose={() => setProductsManagerOpen(false)}
-        products={products}
-        onProductsChange={onProductsChange}
-      />
-    </>
+        {/* Instructions */}
+        <Card className="p-3 bg-muted/50">
+          <h3 className="font-medium text-xs mb-2">Instrucciones</h3>
+          <ul className="text-xs text-muted-foreground space-y-1">
+            <li>• Arrastra elementos al canvas</li>
+            <li>• Configura tasas de conversión</li>
+            <li>• Conecta elementos</li>
+            <li>• Simula el flujo</li>
+          </ul>
+        </Card>
+      </div>
+    </div>
   );
 };

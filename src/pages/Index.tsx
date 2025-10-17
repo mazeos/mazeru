@@ -2,13 +2,16 @@ import { useState } from 'react';
 import { FlowCanvas } from '@/components/FlowCanvas';
 import { Sidebar } from '@/components/Sidebar';
 import { SimulationResults } from '@/components/SimulationResults';
+import { ProductsManager } from '@/components/ProductsManager';
 import { Node, Edge } from 'reactflow';
-import { BarChart3 } from 'lucide-react';
+import { BarChart3, Package } from 'lucide-react';
 import { Product } from '@/types/product';
+import { Button } from '@/components/ui/button';
 
 const Index = () => {
   const [simulationData, setSimulationData] = useState<{ nodes: Node[]; edges: Edge[] } | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
+  const [productsManagerOpen, setProductsManagerOpen] = useState(false);
 
 
   const handleSimulate = (nodes: Node[], edges: Edge[]) => {
@@ -73,10 +76,10 @@ const Index = () => {
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-background">
-      <Sidebar products={products} onProductsChange={setProducts} />
+      <Sidebar products={products} />
       
       <div className="flex-1 flex flex-col overflow-hidden">
-        <header className="h-16 border-b border-border bg-card px-6 flex items-center">
+        <header className="h-16 border-b border-border bg-card px-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg bg-primary/10">
               <BarChart3 className="h-6 w-6 text-primary" />
@@ -86,6 +89,15 @@ const Index = () => {
               <p className="text-sm text-muted-foreground">Diseña y simula tu embudo de conversión</p>
             </div>
           </div>
+          
+          <Button
+            variant="outline"
+            onClick={() => setProductsManagerOpen(true)}
+            className="gap-2"
+          >
+            <Package className="h-4 w-4" />
+            Gestionar Productos
+          </Button>
         </header>
 
         <div className="flex-1 flex overflow-hidden">
@@ -102,6 +114,13 @@ const Index = () => {
           </div>
         </div>
       </div>
+
+      <ProductsManager
+        open={productsManagerOpen}
+        onClose={() => setProductsManagerOpen(false)}
+        products={products}
+        onProductsChange={setProducts}
+      />
     </div>
   );
 };
