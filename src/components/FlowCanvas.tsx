@@ -300,7 +300,7 @@ export const FlowCanvas = ({
       
       {/* Drawing layer - use key to force remount */}
       {isDrawingMode && (
-        <div key="drawing-layer" className="absolute inset-0 pointer-events-none z-10">
+        <div key="drawing-layer" className="absolute inset-0 z-10 pointer-events-none">
           <canvas
             ref={drawingCanvasRef}
             className="w-full h-full pointer-events-auto"

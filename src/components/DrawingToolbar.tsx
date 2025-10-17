@@ -20,7 +20,7 @@ export const DrawingToolbar = ({
   if (!isDrawingMode) return null;
 
   return (
-    <div className="absolute top-4 right-4 z-10 bg-card border border-border rounded-lg shadow-lg p-2 flex items-center gap-2">
+    <div className="absolute top-4 right-4 z-50 bg-card border border-border rounded-lg shadow-lg p-2 flex items-center gap-2 pointer-events-auto">
       <Button
         variant={activeTool === 'draw' ? 'default' : 'ghost'}
         size="icon"
