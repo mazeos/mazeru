@@ -38,34 +38,46 @@ export const FlowCanvas = ({ onSimulate }: FlowCanvasProps) => {
 
   const onConnect = useCallback(
     (params: Connection) => {
+      const sourceNode = nodes.find(n => n.id === params.source);
+      const isTrafficSource = sourceNode?.data.type === 'traffic';
       const isConverted = params.sourceHandle === 'converted';
+      const isNotConverted = params.sourceHandle === 'not-converted';
+
       const newEdge = {
         ...params,
         animated: false,
         style: { 
           strokeWidth: 3,
-          stroke: isConverted ? 'rgb(34, 197, 94)' : 'rgb(239, 68, 68)'
+          stroke: isTrafficSource 
+            ? 'hsl(var(--primary))' 
+            : isConverted 
+              ? 'rgb(34, 197, 94)' 
+              : 'rgb(239, 68, 68)'
         },
         markerEnd: {
           type: MarkerType.ArrowClosed,
-          color: isConverted ? 'rgb(34, 197, 94)' : 'rgb(239, 68, 68)',
+          color: isTrafficSource 
+            ? 'hsl(var(--primary))' 
+            : isConverted 
+              ? 'rgb(34, 197, 94)' 
+              : 'rgb(239, 68, 68)',
           width: 20,
           height: 20,
         },
-        label: isConverted ? 'Convertidos' : 'No convertidos',
-        labelStyle: { 
+        label: isTrafficSource ? '' : isConverted ? 'Convertidos' : 'No convertidos',
+        labelStyle: isTrafficSource ? {} : { 
           fill: isConverted ? 'rgb(34, 197, 94)' : 'rgb(239, 68, 68)',
           fontWeight: 600,
           fontSize: 12,
         },
-        labelBgStyle: {
+        labelBgStyle: isTrafficSource ? {} : {
           fill: 'hsl(var(--background))',
           fillOpacity: 0.9,
         },
       };
       setEdges((eds) => addEdge(newEdge, eds));
     },
-    [setEdges]
+    [setEdges, nodes]
   );
 
   const onDragOver = useCallback((event: React.DragEvent) => {

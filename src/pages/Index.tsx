@@ -77,15 +77,17 @@ const Index = () => {
           </div>
         </header>
 
-        <div className="flex-1 overflow-hidden">
-          <FlowCanvas onSimulate={handleSimulate} />
-        </div>
-
-        {simulationData && (
-          <div className="h-64 border-t border-border overflow-y-auto bg-card">
-            <SimulationResults nodes={simulationData.nodes} edges={simulationData.edges} />
+        <div className="flex-1 flex overflow-hidden">
+          <div className="flex-1 overflow-hidden">
+            <FlowCanvas onSimulate={handleSimulate} />
           </div>
-        )}
+
+          {simulationData && (
+            <div className="w-80 border-l border-border overflow-y-auto bg-card">
+              <SimulationResults nodes={simulationData.nodes} edges={simulationData.edges} />
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
