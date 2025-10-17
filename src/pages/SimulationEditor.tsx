@@ -108,6 +108,15 @@ const SimulationEditor = () => {
     }
   }, [simulationId, user]);
 
+  // Memoized callbacks to prevent re-renders
+  const handleNodesChange = useCallback((newNodes: Node[]) => {
+    setNodes(newNodes);
+  }, []);
+
+  const handleEdgesChange = useCallback((newEdges: Edge[]) => {
+    setEdges(newEdges);
+  }, []);
+
   // Debounced auto-save
   useEffect(() => {
     if (autoSaveTimeout) {
@@ -295,8 +304,8 @@ const SimulationEditor = () => {
               products={products}
               initialNodes={nodes}
               initialEdges={edges}
-              onNodesChange={setNodes}
-              onEdgesChange={setEdges}
+              onNodesChange={handleNodesChange}
+              onEdgesChange={handleEdgesChange}
               isDrawingMode={isDrawingMode}
               onDrawingModeChange={setIsDrawingMode}
             />
