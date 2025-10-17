@@ -4,7 +4,7 @@ import { Sidebar } from '@/components/Sidebar';
 import { SimulationResults } from '@/components/SimulationResults';
 import { ProductsManager } from '@/components/ProductsManager';
 import { Node, Edge } from 'reactflow';
-import { BarChart3, Package } from 'lucide-react';
+import { BarChart3, Package, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { Product } from '@/types/product';
 import { Button } from '@/components/ui/button';
 
@@ -12,6 +12,7 @@ const Index = () => {
   const [simulationData, setSimulationData] = useState<{ nodes: Node[]; edges: Edge[] } | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
   const [productsManagerOpen, setProductsManagerOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
 
   const handleSimulate = (nodes: Node[], edges: Edge[]) => {
@@ -76,11 +77,20 @@ const Index = () => {
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-background">
-      <Sidebar products={products} />
+      <Sidebar products={products} collapsed={sidebarCollapsed} />
       
       <div className="flex-1 flex flex-col overflow-hidden">
         <header className="h-16 border-b border-border bg-card px-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+              className="h-9 w-9"
+            >
+              {sidebarCollapsed ? <PanelLeftOpen className="h-5 w-5" /> : <PanelLeftClose className="h-5 w-5" />}
+            </Button>
+            
             <div className="p-2 rounded-lg bg-primary/10">
               <BarChart3 className="h-6 w-6 text-primary" />
             </div>

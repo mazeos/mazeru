@@ -16,6 +16,11 @@ import {
   Calendar,
   ShoppingCart
 } from 'lucide-react';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 interface ElementConfig {
   type: 'traffic' | 'funnel';
@@ -43,7 +48,7 @@ const funnelElements: ElementConfig[] = [
   { type: 'funnel', subtype: 'sale', label: 'Venta', icon: ShoppingCart, color: 'text-green-500' },
 ];
 
-const DraggableElement = ({ config }: { config: ElementConfig }) => {
+const DraggableElement = ({ config, collapsed }: { config: ElementConfig; collapsed: boolean }) => {
   const onDragStart = (event: React.DragEvent) => {
     event.dataTransfer.setData('application/reactflow', config.type);
     event.dataTransfer.setData('subtype', config.subtype);
@@ -53,25 +58,41 @@ const DraggableElement = ({ config }: { config: ElementConfig }) => {
 
   const Icon = config.icon;
 
-  return (
+  const element = (
     <Card
       className="p-2 cursor-move hover:shadow-md transition-all bg-card hover:bg-accent/50"
       draggable
       onDragStart={onDragStart}
     >
-      <div className="flex items-center gap-2">
+      <div className={`flex items-center ${collapsed ? 'justify-center' : 'gap-2'}`}>
         <Icon className={`h-4 w-4 ${config.color}`} />
-        <span className="text-xs font-medium">{config.label}</span>
+        {!collapsed && <span className="text-xs font-medium">{config.label}</span>}
       </div>
     </Card>
   );
+
+  if (collapsed) {
+    return (
+      <Tooltip>
+        <TooltipTrigger asChild>
+          {element}
+        </TooltipTrigger>
+        <TooltipContent side="right">
+          <p>{config.label}</p>
+        </TooltipContent>
+      </Tooltip>
+    );
+  }
+
+  return element;
 };
 
 interface SidebarProps {
   products: Product[];
+  collapsed: boolean;
 }
 
-export const Sidebar = ({ products }: SidebarProps) => {
+export const Sidebar = ({ products, collapsed }: SidebarProps) => {
   const [openSections, setOpenSections] = useState({
     traffic: true,
     funnel: true,
@@ -82,22 +103,24 @@ export const Sidebar = ({ products }: SidebarProps) => {
   };
 
   return (
-    <div className="w-64 bg-background border-r border-border overflow-y-auto">
-      <div className="p-3 space-y-3">
+    <div className={`${collapsed ? 'w-16' : 'w-64'} bg-background border-r border-border overflow-y-auto transition-all duration-300`}>
+      <div className={`${collapsed ? 'p-1' : 'p-3'} space-y-3 transition-all duration-300`}>
         {/* Traffic Sources Section */}
         <div className="bg-card rounded-lg border border-border">
-          <button
-            onClick={() => toggleSection('traffic')}
-            className="w-full p-3 flex items-center justify-between hover:bg-muted/50 transition-colors rounded-t-lg"
-          >
-            <span className="font-semibold text-sm">Fuentes de Tráfico</span>
-            <ChevronDown className={`h-4 w-4 transition-transform ${openSections.traffic ? '' : '-rotate-90'}`} />
-          </button>
+          {!collapsed && (
+            <button
+              onClick={() => toggleSection('traffic')}
+              className="w-full p-3 flex items-center justify-between hover:bg-muted/50 transition-colors rounded-t-lg"
+            >
+              <span className="font-semibold text-sm">Fuentes de Tráfico</span>
+              <ChevronDown className={`h-4 w-4 transition-transform ${openSections.traffic ? '' : '-rotate-90'}`} />
+            </button>
+          )}
           
-          {openSections.traffic && (
-            <div className="p-2 space-y-1 border-t border-border">
+          {(collapsed || openSections.traffic) && (
+            <div className={`${collapsed ? 'p-1' : 'p-2 border-t border-border'} space-y-1`}>
               {trafficSources.map((config) => (
-                <DraggableElement key={config.subtype} config={config} />
+                <DraggableElement key={config.subtype} config={config} collapsed={collapsed} />
               ))}
             </div>
           )}
@@ -105,33 +128,37 @@ export const Sidebar = ({ products }: SidebarProps) => {
 
         {/* Funnel Elements Section */}
         <div className="bg-card rounded-lg border border-border">
-          <button
-            onClick={() => toggleSection('funnel')}
-            className="w-full p-3 flex items-center justify-between hover:bg-muted/50 transition-colors rounded-t-lg"
-          >
-            <span className="font-semibold text-sm">Elementos del Embudo</span>
-            <ChevronDown className={`h-4 w-4 transition-transform ${openSections.funnel ? '' : '-rotate-90'}`} />
-          </button>
+          {!collapsed && (
+            <button
+              onClick={() => toggleSection('funnel')}
+              className="w-full p-3 flex items-center justify-between hover:bg-muted/50 transition-colors rounded-t-lg"
+            >
+              <span className="font-semibold text-sm">Elementos del Embudo</span>
+              <ChevronDown className={`h-4 w-4 transition-transform ${openSections.funnel ? '' : '-rotate-90'}`} />
+            </button>
+          )}
           
-          {openSections.funnel && (
-            <div className="p-2 space-y-1 border-t border-border">
+          {(collapsed || openSections.funnel) && (
+            <div className={`${collapsed ? 'p-1' : 'p-2 border-t border-border'} space-y-1`}>
               {funnelElements.map((config) => (
-                <DraggableElement key={config.subtype} config={config} />
+                <DraggableElement key={config.subtype} config={config} collapsed={collapsed} />
               ))}
             </div>
           )}
         </div>
 
         {/* Instructions */}
-        <Card className="p-3 bg-muted/50">
-          <h3 className="font-medium text-xs mb-2">Instrucciones</h3>
-          <ul className="text-xs text-muted-foreground space-y-1">
-            <li>• Arrastra elementos al canvas</li>
-            <li>• Configura tasas de conversión</li>
-            <li>• Conecta elementos</li>
-            <li>• Simula el flujo</li>
-          </ul>
-        </Card>
+        {!collapsed && (
+          <Card className="p-3 bg-muted/50">
+            <h3 className="font-medium text-xs mb-2">Instrucciones</h3>
+            <ul className="text-xs text-muted-foreground space-y-1">
+              <li>• Arrastra elementos al canvas</li>
+              <li>• Configura tasas de conversión</li>
+              <li>• Conecta elementos</li>
+              <li>• Simula el flujo</li>
+            </ul>
+          </Card>
+        )}
       </div>
     </div>
   );
