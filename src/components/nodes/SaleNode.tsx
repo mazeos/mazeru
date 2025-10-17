@@ -7,6 +7,12 @@ import { Product } from '@/types/product';
 import { formatNumber } from '@/lib/utils';
 import { DollarSign, Users, CheckCircle2, ShoppingCart } from 'lucide-react';
 import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '../ui/tooltip';
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -98,16 +104,39 @@ export const SaleNode = ({ data, id }: SaleNodeProps) => {
       </div>
 
       {/* Handles and conversion badges */}
-      <Handle type="target" position={Position.Left} className="!bg-primary !w-4 !h-4" />
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Handle 
+              type="target" 
+              position={Position.Left} 
+              className="!bg-primary !w-4 !h-4 hover:!w-5 hover:!h-5 transition-all" 
+            />
+          </TooltipTrigger>
+          <TooltipContent side="left">
+            <p className="text-sm">Conecta desde un elemento anterior</p>
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
       
       {/* Converted handle with badge - Right side */}
-      <Handle 
-        type="source" 
-        position={Position.Right} 
-        id="converted"
-        className="!bg-green-500 !w-4 !h-4"
-        style={{ top: '50%' }}
-      />
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Handle 
+              type="source" 
+              position={Position.Right} 
+              id="converted"
+              className="!bg-green-500 !w-4 !h-4 hover:!w-5 hover:!h-5 transition-all cursor-pointer"
+              style={{ top: '50%' }}
+            />
+          </TooltipTrigger>
+          <TooltipContent side="right">
+            <p className="text-sm font-medium">Convertidos</p>
+            <p className="text-xs text-muted-foreground">Arrastra para conectar</p>
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
       <div className="absolute -right-16 top-[47%] flex items-center gap-1">
         <div className="bg-green-500 text-white rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm">
           Y
@@ -116,13 +145,23 @@ export const SaleNode = ({ data, id }: SaleNodeProps) => {
       </div>
 
       {/* Not converted handle with badge - Bottom */}
-      <Handle 
-        type="source" 
-        position={Position.Bottom} 
-        id="not-converted"
-        className="!bg-red-500 !w-4 !h-4"
-        style={{ left: '50%' }}
-      />
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Handle 
+              type="source" 
+              position={Position.Bottom} 
+              id="not-converted"
+              className="!bg-red-500 !w-4 !h-4 hover:!w-5 hover:!h-5 transition-all cursor-pointer"
+              style={{ left: '50%' }}
+            />
+          </TooltipTrigger>
+          <TooltipContent side="bottom">
+            <p className="text-sm font-medium">No convertidos</p>
+            <p className="text-xs text-muted-foreground">Arrastra para conectar</p>
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
       <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 flex items-center gap-1">
         <div className="bg-red-500 text-white rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm">
           N

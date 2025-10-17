@@ -4,6 +4,12 @@ import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { TrafficNodeData } from '@/types/flow';
 import { formatNumber } from '@/lib/utils';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '../ui/tooltip';
 import { 
   DollarSign, 
   Eye, 
@@ -132,7 +138,20 @@ export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
         <h3 className="font-bold text-sm text-center uppercase tracking-wide">{data.label}</h3>
       </div>
 
-      <Handle type="source" position={Position.Right} className="!bg-traffic !w-4 !h-4" />
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Handle 
+              type="source" 
+              position={Position.Right} 
+              className="!bg-traffic !w-4 !h-4 hover:!w-5 hover:!h-5 transition-all cursor-pointer" 
+            />
+          </TooltipTrigger>
+          <TooltipContent>
+            <p className="text-sm">Arrastra para conectar al siguiente elemento</p>
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
     </Card>
   );
 };
