@@ -1,4 +1,9 @@
+import { useState } from 'react';
 import { Card } from './ui/card';
+import { Button } from './ui/button';
+import { Package } from 'lucide-react';
+import { ProductsManager } from './ProductsManager';
+import { Product } from '@/types/product';
 import { 
   Megaphone, 
   Search, 
@@ -10,7 +15,8 @@ import {
   Video,
   Instagram,
   MessageCircle,
-  Calendar
+  Calendar,
+  ShoppingCart
 } from 'lucide-react';
 
 interface ElementConfig {
@@ -36,6 +42,7 @@ const funnelElements: ElementConfig[] = [
   { type: 'funnel', subtype: 'instagram-dm', label: 'DM Instagram', icon: Instagram, color: 'text-secondary' },
   { type: 'funnel', subtype: 'whatsapp', label: 'WhatsApp', icon: MessageCircle, color: 'text-secondary' },
   { type: 'funnel', subtype: 'calendar', label: 'Página de Calendario', icon: Calendar, color: 'text-secondary' },
+  { type: 'funnel', subtype: 'sale', label: 'Venta', icon: ShoppingCart, color: 'text-green-500' },
 ];
 
 const DraggableElement = ({ config }: { config: ElementConfig }) => {
@@ -62,38 +69,68 @@ const DraggableElement = ({ config }: { config: ElementConfig }) => {
   );
 };
 
-export const Sidebar = () => {
+interface SidebarProps {
+  products: Product[];
+  onProductsChange: (products: Product[]) => void;
+}
+
+export const Sidebar = ({ products, onProductsChange }: SidebarProps) => {
+  const [productsManagerOpen, setProductsManagerOpen] = useState(false);
+
   return (
-    <div className="w-80 bg-background border-r border-border p-4 overflow-y-auto">
-      <div className="space-y-6">
-        <div>
-          <h2 className="text-lg font-semibold mb-3 text-primary">Fuentes de Tráfico</h2>
-          <div className="space-y-2">
-            {trafficSources.map((config) => (
-              <DraggableElement key={config.subtype} config={config} />
-            ))}
+    <>
+      <div className="w-80 bg-background border-r border-border p-4 overflow-y-auto">
+        <div className="space-y-6">
+          {/* Products Manager Button */}
+          <div className="flex justify-between items-center">
+            <h2 className="text-lg font-semibold text-primary">Configuración</h2>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setProductsManagerOpen(true)}
+              className="gap-2"
+            >
+              <Package className="h-4 w-4" />
+              Productos
+            </Button>
           </div>
-        </div>
 
-        <div>
-          <h2 className="text-lg font-semibold mb-3 text-secondary">Elementos del Embudo</h2>
-          <div className="space-y-2">
-            {funnelElements.map((config) => (
-              <DraggableElement key={config.subtype} config={config} />
-            ))}
+          <div>
+            <h2 className="text-lg font-semibold mb-3 text-primary">Fuentes de Tráfico</h2>
+            <div className="space-y-2">
+              {trafficSources.map((config) => (
+                <DraggableElement key={config.subtype} config={config} />
+              ))}
+            </div>
           </div>
-        </div>
 
-        <Card className="p-4 bg-muted">
-          <h3 className="font-medium mb-2">Instrucciones</h3>
-          <ul className="text-sm text-muted-foreground space-y-1">
-            <li>• Arrastra elementos al tablero</li>
-            <li>• Haz clic para configurar</li>
-            <li>• Conecta elementos arrastrando desde los bordes</li>
-            <li>• Presiona "Simular" para calcular</li>
-          </ul>
-        </Card>
+          <div>
+            <h2 className="text-lg font-semibold mb-3 text-secondary">Elementos del Embudo</h2>
+            <div className="space-y-2">
+              {funnelElements.map((config) => (
+                <DraggableElement key={config.subtype} config={config} />
+              ))}
+            </div>
+          </div>
+
+          <Card className="p-4 bg-muted">
+            <h3 className="font-medium mb-2">Instrucciones</h3>
+            <ul className="text-sm text-muted-foreground space-y-1">
+              <li>• Arrastra elementos al tablero</li>
+              <li>• Configura productos antes de agregar ventas</li>
+              <li>• Conecta elementos arrastrando desde los bordes</li>
+              <li>• Presiona "Simular" para calcular</li>
+            </ul>
+          </Card>
+        </div>
       </div>
-    </div>
+
+      <ProductsManager
+        open={productsManagerOpen}
+        onClose={() => setProductsManagerOpen(false)}
+        products={products}
+        onProductsChange={onProductsChange}
+      />
+    </>
   );
 };

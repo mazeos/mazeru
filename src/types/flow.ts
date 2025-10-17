@@ -11,7 +11,8 @@ export type FunnelElementType =
   | 'vsl'
   | 'instagram-dm'
   | 'whatsapp'
-  | 'calendar';
+  | 'calendar'
+  | 'sale';
 
 export interface TrafficNodeData {
   type: 'traffic';
@@ -31,6 +32,9 @@ export interface FunnelNodeData {
   conversionRate?: number;
   leadsIn?: number;
   leadsOut?: number;
+  leadsNotConverted?: number;
+  productId?: string;
+  revenue?: number;
 }
 
 export type NodeData = TrafficNodeData | FunnelNodeData;

@@ -4,9 +4,11 @@ import { Sidebar } from '@/components/Sidebar';
 import { SimulationResults } from '@/components/SimulationResults';
 import { Node, Edge } from 'reactflow';
 import { BarChart3 } from 'lucide-react';
+import { Product } from '@/types/product';
 
 const Index = () => {
   const [simulationData, setSimulationData] = useState<{ nodes: Node[]; edges: Edge[] } | null>(null);
+  const [products, setProducts] = useState<Product[]>([]);
 
   const handleSimulate = (nodes: Node[], edges: Edge[]) => {
     // Calculate leads flow through the funnel
@@ -62,7 +64,7 @@ const Index = () => {
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-background">
-      <Sidebar />
+      <Sidebar products={products} onProductsChange={setProducts} />
       
       <div className="flex-1 flex flex-col overflow-hidden">
         <header className="h-16 border-b border-border bg-card px-6 flex items-center">
@@ -79,7 +81,7 @@ const Index = () => {
 
         <div className="flex-1 flex overflow-hidden">
           <div className="flex-1 overflow-hidden">
-            <FlowCanvas onSimulate={handleSimulate} />
+            <FlowCanvas onSimulate={handleSimulate} products={products} />
           </div>
 
           {simulationData && (

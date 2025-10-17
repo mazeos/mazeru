@@ -1,5 +1,5 @@
 import { Node, Edge } from 'reactflow';
-import { ChevronDown, DollarSign, Users, TrendingUp } from 'lucide-react';
+import { ChevronDown, DollarSign, Users, TrendingUp, ShoppingCart } from 'lucide-react';
 import { useState } from 'react';
 
 interface SimulationResultsProps {
@@ -11,6 +11,7 @@ export const SimulationResults = ({ nodes, edges }: SimulationResultsProps) => {
   const [openSections, setOpenSections] = useState({
     traffic: true,
     funnel: true,
+    products: true,
     summary: true,
   });
 
@@ -65,7 +66,25 @@ export const SimulationResults = ({ nodes, edges }: SimulationResultsProps) => {
 
   const results = calculateResults();
   const trafficNodes = nodes.filter(n => n.data.type === 'traffic');
-  const funnelNodes = nodes.filter(n => n.data.type === 'funnel');
+  const funnelNodes = nodes.filter(n => n.data.type === 'funnel' && n.data.elementType !== 'sale');
+  const saleNodes = nodes.filter(n => n.data.type === 'funnel' && n.data.elementType === 'sale');
+  
+  // Calculate product revenues
+  const productRevenues: { [key: string]: { name: string; revenue: number } } = {};
+  saleNodes.forEach(node => {
+    if (node.data.productId && node.data.leadsOut) {
+      const revenue = (node.data.leadsOut || 0) * (node.data.revenue || 0);
+      if (!productRevenues[node.data.productId]) {
+        productRevenues[node.data.productId] = {
+          name: node.data.label,
+          revenue: 0
+        };
+      }
+      productRevenues[node.data.productId].revenue += revenue;
+    }
+  });
+  
+  const totalRevenue = Object.values(productRevenues).reduce((sum, p) => sum + p.revenue, 0);
 
   return (
     <div className="h-full flex flex-col bg-muted/30">
@@ -150,6 +169,40 @@ export const SimulationResults = ({ nodes, edges }: SimulationResultsProps) => {
             </div>
           )}
         </div>
+
+        {/* Products Revenue Section */}
+        {saleNodes.length > 0 && (
+          <div className="bg-card rounded-lg border border-border">
+            <button
+              onClick={() => toggleSection('products')}
+              className="w-full p-3 flex items-center justify-between hover:bg-muted/50 transition-colors rounded-t-lg"
+            >
+              <div className="flex items-center gap-2">
+                <ChevronDown className={`h-4 w-4 transition-transform ${openSections.products ? '' : '-rotate-90'}`} />
+                <span className="font-semibold text-sm">Productos</span>
+              </div>
+              <span className="text-xs bg-green-500/10 text-green-500 px-2 py-1 rounded">
+                {Object.keys(productRevenues).length}
+              </span>
+            </button>
+            
+            {openSections.products && (
+              <div className="p-3 space-y-2 border-t border-border">
+                <p className="text-xs text-muted-foreground mb-2">Facturación Mensual</p>
+                {Object.entries(productRevenues).map(([id, data]) => (
+                  <div key={id} className="flex justify-between text-sm py-1">
+                    <span className="text-muted-foreground">{data.name}</span>
+                    <span className="font-semibold">${data.revenue.toLocaleString()}</span>
+                  </div>
+                ))}
+                <div className="flex justify-between text-sm pt-2 border-t border-border mt-2">
+                  <span className="font-semibold text-yellow-500">Total</span>
+                  <span className="font-bold text-yellow-500">${totalRevenue.toLocaleString()}</span>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Summary Section */}
         <div className="bg-card rounded-lg border border-border">

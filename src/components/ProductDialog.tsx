@@ -1,0 +1,137 @@
+import { useState } from 'react';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from './ui/dialog';
+import { Button } from './ui/button';
+import { Input } from './ui/input';
+import { Label } from './ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from './ui/select';
+import { Product, ProductType } from '@/types/product';
+
+interface ProductDialogProps {
+  open: boolean;
+  onClose: () => void;
+  onSave: (product: Product) => void;
+  product?: Product;
+}
+
+export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogProps) => {
+  const [formData, setFormData] = useState<Partial<Product>>(
+    product || {
+      name: '',
+      price: 0,
+      priceType: 'one-time',
+      refundRate: 0,
+      cost: 0,
+    }
+  );
+
+  const handleSave = () => {
+    if (!formData.name || formData.price === undefined) return;
+
+    const productData: Product = {
+      id: product?.id || `product-${Date.now()}`,
+      name: formData.name,
+      price: formData.price,
+      priceType: formData.priceType || 'one-time',
+      refundRate: formData.refundRate || 0,
+      cost: formData.cost || 0,
+    };
+
+    onSave(productData);
+    onClose();
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onClose}>
+      <DialogContent className="sm:max-w-[500px]">
+        <DialogHeader>
+          <DialogTitle className="text-2xl">
+            {product ? 'Editar Producto' : 'Agregar Producto'}
+          </DialogTitle>
+        </DialogHeader>
+
+        <div className="space-y-4 py-4">
+          <div className="space-y-2">
+            <Label htmlFor="name">Nombre del Producto*</Label>
+            <Input
+              id="name"
+              value={formData.name}
+              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+              placeholder="Ej: Curso de Marketing"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="price">Precio del Producto ($)*</Label>
+            <Input
+              id="price"
+              type="number"
+              value={formData.price}
+              onChange={(e) => setFormData({ ...formData, price: parseFloat(e.target.value) || 0 })}
+              placeholder="0"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="priceType">Tipo de Precio</Label>
+            <Select
+              value={formData.priceType}
+              onValueChange={(value: ProductType) => setFormData({ ...formData, priceType: value })}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="one-time">Pago Único</SelectItem>
+                <SelectItem value="subscription">Suscripción</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="refundRate">Tasa de Reembolso (%)</Label>
+            <Input
+              id="refundRate"
+              type="number"
+              step="0.1"
+              value={formData.refundRate}
+              onChange={(e) => setFormData({ ...formData, refundRate: parseFloat(e.target.value) || 0 })}
+              placeholder="0"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="cost">Costo del Producto ($)</Label>
+            <Input
+              id="cost"
+              type="number"
+              value={formData.cost}
+              onChange={(e) => setFormData({ ...formData, cost: parseFloat(e.target.value) || 0 })}
+              placeholder="0"
+            />
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            Cancelar
+          </Button>
+          <Button onClick={handleSave} disabled={!formData.name || formData.price === undefined}>
+            Guardar
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+};

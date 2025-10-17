@@ -15,14 +15,17 @@ import ReactFlow, {
 import 'reactflow/dist/style.css';
 import { TrafficNode } from './nodes/TrafficNode';
 import { FunnelNode } from './nodes/FunnelNode';
+import { SaleNode } from './nodes/SaleNode';
 import { Button } from './ui/button';
 import { Play } from 'lucide-react';
 import { toast } from 'sonner';
 import { NodeData } from '@/types/flow';
+import { Product } from '@/types/product';
 
 const nodeTypes: NodeTypes = {
   traffic: TrafficNode,
   funnel: FunnelNode,
+  sale: SaleNode,
 };
 
 const initialNodes: Node[] = [];
@@ -30,9 +33,10 @@ const initialEdges: Edge[] = [];
 
 interface FlowCanvasProps {
   onSimulate: (nodes: Node[], edges: Edge[]) => void;
+  products: Product[];
 }
 
-export const FlowCanvas = ({ onSimulate }: FlowCanvasProps) => {
+export const FlowCanvas = ({ onSimulate, products }: FlowCanvasProps) => {
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
 
@@ -106,7 +110,7 @@ export const FlowCanvas = ({ onSimulate }: FlowCanvasProps) => {
 
       const newNode: Node = {
         id: `${type}-${Date.now()}`,
-        type,
+        type: subtype === 'sale' ? 'sale' : type,
         position,
         data: type === 'traffic' 
           ? {
@@ -117,17 +121,25 @@ export const FlowCanvas = ({ onSimulate }: FlowCanvasProps) => {
               impressions: 0,
               ctr: 0,
             }
-          : {
-              type: 'funnel',
-              elementType: subtype as any,
-              label,
-              conversionRate: 0,
-            },
+          : subtype === 'sale'
+            ? {
+                type: 'funnel',
+                elementType: 'sale' as any,
+                label,
+                conversionRate: 0,
+                products,
+              }
+            : {
+                type: 'funnel',
+                elementType: subtype as any,
+                label,
+                conversionRate: 0,
+              },
       };
 
       setNodes((nds) => nds.concat(newNode));
     },
-    [setNodes]
+    [setNodes, products]
   );
 
   const handleSimulate = () => {
