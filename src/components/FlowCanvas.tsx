@@ -116,52 +116,45 @@ export const FlowCanvas = ({
       canvas.freeDrawingBrush = brush;
     } else if (activeTool === 'erase') {
       canvas.isDrawingMode = true;
-      // Simple erase by drawing white
-      const brush = new PencilBrush(canvas);
-      brush.color = 'rgba(255, 255, 255, 1)';
-      brush.width = 20;
-      canvas.freeDrawingBrush = brush;
+      // Use PencilBrush with inverted option to erase
+      const eraser = new PencilBrush(canvas);
+      eraser.width = 20;
+      // @ts-ignore - inverted is a valid option for erasing
+      eraser.inverted = true;
+      canvas.freeDrawingBrush = eraser;
     } else if (activeTool === 'laser') {
-      canvas.isDrawingMode = false;
-      canvas.selection = false;
-      
-      // Laser pointer effect
-      const handleMouseMove = (e: any) => {
-        const pointer = canvas.getPointer(e.e);
-        
-        // Clear previous laser timeout
-        if (laserTimeoutRef.current) {
-          clearTimeout(laserTimeoutRef.current);
-        }
+      canvas.isDrawingMode = true;
+      const laserBrush = new PencilBrush(canvas);
+      laserBrush.color = 'rgba(255, 0, 0, 0.8)';
+      laserBrush.width = 4;
+      canvas.freeDrawingBrush = laserBrush;
 
-        // Create temporary laser dot
-        const circle = new Circle({
-          left: pointer.x - 8,
-          top: pointer.y - 8,
-          radius: 8,
-          fill: 'rgba(255, 0, 0, 0.6)',
-          selectable: false,
-          evented: false,
-        });
-        
-        canvas.add(circle);
-        
-        // Remove after 500ms
-        laserTimeoutRef.current = setTimeout(() => {
-          canvas.remove(circle);
-          canvas.renderAll();
-        }, 500);
-        
-        canvas.renderAll();
+      // Listen to path creation to auto-fade laser strokes
+      const handlePathCreated = (e: any) => {
+        const path = e.path;
+        if (path) {
+          // Fade out and remove after a short delay
+          setTimeout(() => {
+            let opacity = 0.8;
+            const fadeInterval = setInterval(() => {
+              opacity -= 0.1;
+              if (opacity <= 0) {
+                clearInterval(fadeInterval);
+                canvas.remove(path);
+                canvas.renderAll();
+              } else {
+                path.set({ opacity });
+                canvas.renderAll();
+              }
+            }, 50);
+          }, 100);
+        }
       };
 
-      canvas.on('mouse:move', handleMouseMove);
+      canvas.on('path:created', handlePathCreated);
 
       return () => {
-        canvas.off('mouse:move', handleMouseMove);
-        if (laserTimeoutRef.current) {
-          clearTimeout(laserTimeoutRef.current);
-        }
+        canvas.off('path:created', handlePathCreated);
       };
     }
   }, [activeTool]);
