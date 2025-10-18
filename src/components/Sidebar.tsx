@@ -57,7 +57,7 @@ const trafficSources: ElementConfig[] = [
   { type: 'traffic', subtype: 'youtube-short', label: 'YouTube Short', icon: PlaySquare, color: 'text-primary' },
 ];
 
-const funnelElements: ElementConfig[] = [
+const marketingElements: ElementConfig[] = [
   { type: 'funnel', subtype: 'registration', label: 'Página de Registro', icon: FileText, color: 'text-secondary' },
   { type: 'funnel', subtype: 'vsl', label: 'Página de VSL', icon: Video, color: 'text-secondary' },
   { type: 'funnel', subtype: 'instagram-dm', label: 'DM Instagram', icon: Instagram, color: 'text-secondary' },
@@ -68,8 +68,11 @@ const funnelElements: ElementConfig[] = [
   { type: 'funnel', subtype: 'instagram-opener', label: 'Mensaje Apertura Instagram', icon: Mail, color: 'text-secondary' },
   { type: 'funnel', subtype: 'vsl-calendar', label: 'VSL + Calendario', icon: PlayCircle, color: 'text-secondary' },
   { type: 'funnel', subtype: 'form', label: 'Formulario', icon: ClipboardList, color: 'text-secondary' },
-  { type: 'funnel', subtype: 'setter-whatsapp', label: 'Setter WhatsApp', icon: Phone, color: 'text-secondary' },
-  { type: 'funnel', subtype: 'setter-ig', label: 'Setter IG', icon: Target, color: 'text-secondary' },
+];
+
+const salesElements: ElementConfig[] = [
+  { type: 'funnel', subtype: 'setter-whatsapp', label: 'Setter WhatsApp', icon: Phone, color: 'text-green-500' },
+  { type: 'funnel', subtype: 'setter-ig', label: 'Setter IG', icon: Target, color: 'text-green-500' },
   { type: 'funnel', subtype: 'closer', label: 'Closer', icon: DollarSign, color: 'text-green-500' },
   { type: 'funnel', subtype: 'checkout', label: 'Checkout', icon: ShoppingCart, color: 'text-green-500' },
 ];
@@ -121,7 +124,8 @@ interface SidebarProps {
 export const Sidebar = ({ products, collapsed }: SidebarProps) => {
   const [openSections, setOpenSections] = useState({
     traffic: true,
-    funnel: true,
+    marketing: true,
+    sales: true,
   });
 
   const toggleSection = (section: keyof typeof openSections) => {
@@ -152,21 +156,42 @@ export const Sidebar = ({ products, collapsed }: SidebarProps) => {
           )}
         </div>
 
-        {/* Funnel Elements Section */}
+        {/* Marketing Elements Section */}
         <div className="bg-card rounded-lg border border-border">
           {!collapsed && (
             <button
-              onClick={() => toggleSection('funnel')}
+              onClick={() => toggleSection('marketing')}
               className="w-full p-3 flex items-center justify-between hover:bg-muted/50 transition-colors rounded-t-lg"
             >
-              <span className="font-semibold text-sm">Elementos del Embudo</span>
-              <ChevronDown className={`h-4 w-4 transition-transform ${openSections.funnel ? '' : '-rotate-90'}`} />
+              <span className="font-semibold text-sm">Elementos de Marketing</span>
+              <ChevronDown className={`h-4 w-4 transition-transform ${openSections.marketing ? '' : '-rotate-90'}`} />
             </button>
           )}
           
-          {(collapsed || openSections.funnel) && (
+          {(collapsed || openSections.marketing) && (
             <div className={`${collapsed ? 'p-1' : 'p-2 border-t border-border'} space-y-1`}>
-              {funnelElements.map((config) => (
+              {marketingElements.map((config) => (
+                <DraggableElement key={config.subtype} config={config} collapsed={collapsed} />
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Sales Elements Section */}
+        <div className="bg-card rounded-lg border border-border">
+          {!collapsed && (
+            <button
+              onClick={() => toggleSection('sales')}
+              className="w-full p-3 flex items-center justify-between hover:bg-muted/50 transition-colors rounded-t-lg"
+            >
+              <span className="font-semibold text-sm">Elementos de Venta</span>
+              <ChevronDown className={`h-4 w-4 transition-transform ${openSections.sales ? '' : '-rotate-90'}`} />
+            </button>
+          )}
+          
+          {(collapsed || openSections.sales) && (
+            <div className={`${collapsed ? 'p-1' : 'p-2 border-t border-border'} space-y-1`}>
+              {salesElements.map((config) => (
                 <DraggableElement key={config.subtype} config={config} collapsed={collapsed} />
               ))}
             </div>
