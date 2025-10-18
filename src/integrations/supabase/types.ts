@@ -46,66 +46,36 @@ export type Database = {
       }
       products: {
         Row: {
-          acquisition_cost: number | null
           client_id: string
           cost: number | null
           created_at: string | null
-          duration_months: number | null
-          has_recurring: boolean | null
           id: string
-          implementation_fee: number | null
-          implementation_months: number | null
-          installments: number | null
-          is_service: boolean | null
           name: string
           price: number
           price_type: string
-          recurring_amount: number | null
-          recurring_months: number | null
-          target_clients: number | null
-          target_months: number | null
+          refund_rate: number | null
           user_id: string
         }
         Insert: {
-          acquisition_cost?: number | null
           client_id: string
           cost?: number | null
           created_at?: string | null
-          duration_months?: number | null
-          has_recurring?: boolean | null
           id?: string
-          implementation_fee?: number | null
-          implementation_months?: number | null
-          installments?: number | null
-          is_service?: boolean | null
           name: string
           price: number
           price_type: string
-          recurring_amount?: number | null
-          recurring_months?: number | null
-          target_clients?: number | null
-          target_months?: number | null
+          refund_rate?: number | null
           user_id: string
         }
         Update: {
-          acquisition_cost?: number | null
           client_id?: string
           cost?: number | null
           created_at?: string | null
-          duration_months?: number | null
-          has_recurring?: boolean | null
           id?: string
-          implementation_fee?: number | null
-          implementation_months?: number | null
-          installments?: number | null
-          is_service?: boolean | null
           name?: string
           price?: number
           price_type?: string
-          recurring_amount?: number | null
-          recurring_months?: number | null
-          target_clients?: number | null
-          target_months?: number | null
+          refund_rate?: number | null
           user_id?: string
         }
         Relationships: [

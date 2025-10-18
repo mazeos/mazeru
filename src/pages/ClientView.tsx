@@ -59,11 +59,8 @@ const ClientView = () => {
         name: p.name,
         price: p.price,
         priceType: p.price_type as 'one-time' | 'subscription',
-        installments: p.installments || 1,
-        acquisitionCost: p.acquisition_cost || 0,
+        refundRate: p.refund_rate,
         cost: p.cost,
-        targetClients: p.target_clients || 0,
-        targetMonths: p.target_months || 12,
         client_id: p.client_id,
         user_id: p.user_id,
         created_at: p.created_at
@@ -263,7 +260,7 @@ const ClientView = () => {
                       ${product.price.toLocaleString()} {product.priceType === 'subscription' ? '/mes' : ''}
                     </p>
                     <div className="flex gap-2 text-xs text-muted-foreground">
-                      <span>CAC: ${product.acquisitionCost}</span>
+                      <span>Reembolso: {product.refundRate}%</span>
                       <span>•</span>
                       <span>Costo: ${product.cost}</span>
                     </div>
