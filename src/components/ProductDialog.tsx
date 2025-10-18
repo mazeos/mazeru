@@ -37,32 +37,33 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
   const [priceOption, setPriceOption] = useState<string>('500');
   const [customPrice, setCustomPrice] = useState<number>(0);
 
-  // Reset form when dialog opens or product changes
+  // Reset form only when dialog opens (not on every render)
   useEffect(() => {
-    if (open) {
-      if (product) {
-        setFormData({
-          name: product.name || '',
-          price: product.price || 0,
-          priceType: product.priceType || 'one-time',
-          refundRate: product.refundRate || 0,
-          cost: product.cost || 0,
-        });
-        setPriceOption(product.price ? 'custom' : '500');
-        setCustomPrice(product.price || 0);
-      } else {
-        setFormData({
-          name: '',
-          price: 0,
-          priceType: 'one-time',
-          refundRate: 0,
-          cost: 0,
-        });
-        setPriceOption('500');
-        setCustomPrice(0);
-      }
+    if (!open) return; // Only run when dialog is open
+    
+    if (product) {
+      setFormData({
+        name: product.name || '',
+        price: product.price || 0,
+        priceType: product.priceType || 'one-time',
+        refundRate: product.refundRate || 0,
+        cost: product.cost || 0,
+      });
+      setPriceOption(product.price ? 'custom' : '500');
+      setCustomPrice(product.price || 0);
+    } else {
+      setFormData({
+        name: '',
+        price: 0,
+        priceType: 'one-time',
+        refundRate: 0,
+        cost: 0,
+      });
+      setPriceOption('500');
+      setCustomPrice(0);
     }
-  }, [open, product]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]); // Only depend on 'open' to avoid resetting while typing
 
   const priceOptions = [
     { label: '$500', value: '500' },
