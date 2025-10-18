@@ -38,7 +38,6 @@ const CustomEdge = ({
   label,
   labelStyle,
   labelBgStyle,
-  data,
 }: EdgeProps) => {
   const [isHovered, setIsHovered] = useState(false);
   const [edgePath, labelX, labelY] = getBezierPath({
@@ -50,40 +49,53 @@ const CustomEdge = ({
     targetPosition,
   });
 
-  const onEdgeClick = (evt: React.MouseEvent) => {
-    evt.stopPropagation();
-    if (data?.onDelete) {
-      data.onDelete(id);
-    }
-  };
-
   return (
     <>
+      {/* Invisible wider path for easier hover detection */}
+      <path
+        d={edgePath}
+        fill="none"
+        strokeWidth={20}
+        stroke="transparent"
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+        style={{ cursor: 'pointer' }}
+      />
+      {/* Visible edge path */}
       <path
         id={id}
         style={style}
         className="react-flow__edge-path"
         d={edgePath}
         markerEnd={markerEnd}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
       />
       {isHovered && (
         <g transform={`translate(${labelX}, ${labelY})`}>
           <foreignObject
-            width={28}
-            height={28}
-            x={-14}
-            y={-14}
+            width={32}
+            height={32}
+            x={-16}
+            y={-16}
             className="overflow-visible"
+            style={{ pointerEvents: 'all' }}
           >
-            <button
-              className="w-7 h-7 bg-red-500 hover:bg-red-600 rounded-full flex items-center justify-center shadow-lg cursor-pointer transition-all hover:scale-110"
-              onClick={onEdgeClick}
-              style={{ border: '2px solid white' }}
-            >
-              <X className="w-4 h-4 text-white" strokeWidth={3} />
-            </button>
+            <div className="w-full h-full flex items-center justify-center">
+              <button
+                className="w-8 h-8 bg-red-500 hover:bg-red-600 rounded-full flex items-center justify-center shadow-lg cursor-pointer transition-all hover:scale-110 active:scale-95"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  // Get the reactFlowInstance from window
+                  const instance = (window as any).reactFlowInstance;
+                  if (instance) {
+                    instance.setEdges((edges: Edge[]) => edges.filter((edge: Edge) => edge.id !== id));
+                  }
+                }}
+                style={{ border: '2px solid white' }}
+                type="button"
+              >
+                <X className="w-4 h-4 text-white" strokeWidth={3} />
+              </button>
+            </div>
           </foreignObject>
         </g>
       )}
@@ -158,22 +170,9 @@ export const FlowCanvas = ({
     setNodes(providedInitialNodes);
   }, [providedInitialNodes, setNodes]);
 
-  const handleDeleteEdge = useCallback((edgeId: string) => {
-    setEdges((eds) => eds.filter((e) => e.id !== edgeId));
-  }, [setEdges]);
-
   useEffect(() => {
-    // Convert all edges to custom type and add delete handler
-    const edgesWithCustomType = providedInitialEdges.map(edge => ({
-      ...edge,
-      type: 'custom',
-      data: {
-        ...edge.data,
-        onDelete: handleDeleteEdge,
-      },
-    }));
-    setEdges(edgesWithCustomType);
-  }, [providedInitialEdges, setEdges, handleDeleteEdge]);
+    setEdges(providedInitialEdges);
+  }, [providedInitialEdges, setEdges]);
 
   // Initialize Fabric canvas for drawing
   useEffect(() => {
@@ -361,19 +360,11 @@ export const FlowCanvas = ({
           fill: 'hsl(var(--background))',
           fillOpacity: 0.9,
         },
-        data: {
-          onDelete: handleDeleteEdge,
-        },
       };
       setEdges((eds) => addEdge(newEdge, eds));
     },
-    [setEdges, nodes, handleDeleteEdge]
+    [setEdges, nodes]
   );
-
-  const onEdgeClick = useCallback((event: React.MouseEvent, edge: Edge) => {
-    event.stopPropagation();
-    setEdges((eds) => eds.filter((e) => e.id !== edge.id));
-  }, [setEdges]);
 
   const onDragOver = useCallback((event: React.DragEvent) => {
     event.preventDefault();
@@ -473,6 +464,10 @@ export const FlowCanvas = ({
         selectionOnDrag
         selectionKeyCode={null}
         multiSelectionKeyCode="Shift"
+        onInit={(instance) => {
+          // Store instance globally for edge deletion
+          (window as any).reactFlowInstance = instance;
+        }}
       >
         <Background gap={20} size={2} />
         <Controls />
