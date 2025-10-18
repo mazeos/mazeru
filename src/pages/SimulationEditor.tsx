@@ -1,11 +1,12 @@
 import { useState, useEffect, useCallback } from 'react';
+import dagre from 'dagre';
 import { useParams, useNavigate } from 'react-router-dom';
 import { FlowCanvas } from '@/components/FlowCanvas';
 import { Sidebar } from '@/components/Sidebar';
 import { SimulationResults } from '@/components/SimulationResults';
 import { ProductsManager } from '@/components/ProductsManager';
 import { Node, Edge } from 'reactflow';
-import { BarChart3, Package, PanelLeftClose, PanelLeftOpen, ArrowLeft, Save, Presentation } from 'lucide-react';
+import { BarChart3, Package, PanelLeftClose, PanelLeftOpen, ArrowLeft, Save, Presentation, Network } from 'lucide-react';
 import { Product } from '@/types/product';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
@@ -216,6 +217,41 @@ const SimulationEditor = () => {
       .then();
   };
 
+  // Auto layout function
+  const handleAutoLayout = useCallback(() => {
+    const dagreGraph = new dagre.graphlib.Graph();
+    dagreGraph.setDefaultEdgeLabel(() => ({}));
+    dagreGraph.setGraph({ rankdir: 'LR', ranksep: 150, nodesep: 100 });
+
+    // Add nodes to dagre
+    nodes.forEach((node) => {
+      dagreGraph.setNode(node.id, { width: 280, height: 240 });
+    });
+
+    // Add edges to dagre
+    edges.forEach((edge) => {
+      dagreGraph.setEdge(edge.source, edge.target);
+    });
+
+    // Calculate layout
+    dagre.layout(dagreGraph);
+
+    // Update node positions
+    const layoutedNodes = nodes.map((node) => {
+      const nodeWithPosition = dagreGraph.node(node.id);
+      return {
+        ...node,
+        position: {
+          x: nodeWithPosition.x - 140, // Center the node
+          y: nodeWithPosition.y - 120,
+        },
+      };
+    });
+
+    setNodes(layoutedNodes);
+    toast.success('Elementos organizados automáticamente');
+  }, [nodes, edges]);
+
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -277,6 +313,15 @@ const SimulationEditor = () => {
           </div>
           
           <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              onClick={handleAutoLayout}
+              className="gap-2"
+            >
+              <Network className="h-4 w-4" />
+              Organizar
+            </Button>
+
             <Button
               variant={isDrawingMode ? "default" : "outline"}
               onClick={() => setIsDrawingMode(!isDrawingMode)}
