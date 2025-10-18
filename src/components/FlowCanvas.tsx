@@ -19,6 +19,7 @@ import { Canvas as FabricCanvas, PencilBrush } from 'fabric';
 import { TrafficNode } from './nodes/TrafficNode';
 import { FunnelNode } from './nodes/FunnelNode';
 import { SaleNode } from './nodes/SaleNode';
+import { SalesNode } from './nodes/SalesNode';
 import { NodeData } from '@/types/flow';
 import { Product } from '@/types/product';
 import { DrawingToolbar, DrawingTool } from './DrawingToolbar';
@@ -134,6 +135,8 @@ const nodeTypes: NodeTypes = {
   traffic: TrafficNode,
   funnel: FunnelNode,
   sale: SaleNode,
+  closer: SalesNode,
+  checkout: SalesNode,
 };
 
 const edgeTypes = {
@@ -175,8 +178,21 @@ export const FlowCanvas = ({
 
   // Sync with external node updates (e.g., from simulation)
   useEffect(() => {
-    setNodes(providedInitialNodes);
-  }, [providedInitialNodes, setNodes]);
+    // Inject products into sales nodes (sale, closer, checkout)
+    const nodesWithProducts = providedInitialNodes.map(node => {
+      if (node.type === 'sale' || node.type === 'closer' || node.type === 'checkout') {
+        return {
+          ...node,
+          data: {
+            ...node.data,
+            products,
+          },
+        };
+      }
+      return node;
+    });
+    setNodes(nodesWithProducts);
+  }, [providedInitialNodes, products, setNodes]);
 
   useEffect(() => {
     setEdges(providedInitialEdges);
@@ -423,9 +439,11 @@ export const FlowCanvas = ({
           : organicDefaults;
       };
 
+      const isSalesNode = subtype === 'sale' || subtype === 'closer' || subtype === 'checkout';
+      
       const newNode: Node = {
         id: `${type}-${Date.now()}`,
-        type: subtype === 'sale' ? 'sale' : type,
+        type: isSalesNode ? subtype : type,
         position,
         data: type === 'traffic' 
           ? {
@@ -434,10 +452,10 @@ export const FlowCanvas = ({
               label,
               ...getTrafficDefaults(subtype),
             }
-          : subtype === 'sale'
+          : isSalesNode
             ? {
                 type: 'funnel',
-                elementType: 'sale' as any,
+                elementType: subtype as any,
                 label,
                 conversionRate: 0,
                 products,

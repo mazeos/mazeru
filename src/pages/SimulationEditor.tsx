@@ -216,8 +216,8 @@ const SimulationEditor = () => {
           node.data.leadsOut = converted;
           node.data.leadsNotConverted = notConverted;
 
-          // Calculate revenue for sale nodes
-          if (node.data.elementType === 'sale' && node.data.productId) {
+          // Calculate revenue for sale nodes (sale, closer, checkout)
+          if ((node.data.elementType === 'sale' || node.data.elementType === 'closer' || node.data.elementType === 'checkout') && node.data.productId) {
             const product = products.find(p => p.id === node.data.productId);
             if (product) {
               node.data.revenue = converted * product.price;
