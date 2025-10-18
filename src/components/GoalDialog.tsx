@@ -67,6 +67,8 @@ export const GoalDialog = ({ open, onClose, onSave, goal, products }: GoalDialog
     if (!selectedProduct || !formData.targetClients) {
       return {
         ltv: 0,
+        ltvWithUpsell: 0,
+        upsellRevenue: 0,
         cac: formData.targetAcquisitionCost || 0,
         ratio: 0,
         monthlyRevenue: 0,
@@ -76,16 +78,35 @@ export const GoalDialog = ({ open, onClose, onSave, goal, products }: GoalDialog
       };
     }
 
-    // LTV calculation
+    // LTV calculation for main product
     // For subscriptions: price per month × 12 months (standard annual LTV)
     // For one-time: just the price
     const projectionMonths = 12; // Fixed to 12 months for LTV calculation
-    const ltv = selectedProduct.priceType === 'subscription'
+    const baseLtv = selectedProduct.priceType === 'subscription'
       ? selectedProduct.price * projectionMonths
       : selectedProduct.price;
 
-    // Total revenue = LTV × number of clients
-    const totalRevenue = (formData.targetClients || 0) * ltv;
+    // Upsell LTV calculation
+    let upsellLtv = 0;
+    let upsellRevenue = 0;
+    if (selectedUpsellProduct && formData.upsell_conversion_rate) {
+      const conversionRate = (formData.upsell_conversion_rate || 0) / 100; // Convert percentage to decimal
+      const upsellProductLtv = selectedUpsellProduct.priceType === 'subscription'
+        ? selectedUpsellProduct.price * projectionMonths
+        : selectedUpsellProduct.price;
+      
+      // Upsell LTV per client = upsell product LTV × conversion rate
+      upsellLtv = upsellProductLtv * conversionRate;
+      
+      // Total upsell revenue = upsell LTV per client × number of clients
+      upsellRevenue = upsellLtv * (formData.targetClients || 0);
+    }
+
+    // Total LTV per client = base LTV + upsell LTV
+    const totalLtvPerClient = baseLtv + upsellLtv;
+
+    // Total revenue = total LTV per client × number of clients
+    const totalRevenue = totalLtvPerClient * (formData.targetClients || 0);
     
     // Total acquisition cost = CAC × number of clients
     const totalAcquisitionCost = (formData.targetClients || 0) * (formData.targetAcquisitionCost || 0);
@@ -102,11 +123,13 @@ export const GoalDialog = ({ open, onClose, onSave, goal, products }: GoalDialog
     // CAC is the target acquisition cost per client
     const cac = formData.targetAcquisitionCost || 0;
     
-    // CAC/LTV ratio (lower is better)
-    const ratio = ltv > 0 ? cac / ltv : 0;
+    // CAC/LTV ratio (lower is better) - use total LTV including upsell
+    const ratio = totalLtvPerClient > 0 ? cac / totalLtvPerClient : 0;
 
     return {
-      ltv,
+      ltv: baseLtv,
+      ltvWithUpsell: totalLtvPerClient,
+      upsellRevenue,
       cac,
       ratio,
       monthlyRevenue: selectedProduct.priceType === 'subscription' ? selectedProduct.price : 0,
@@ -132,7 +155,7 @@ export const GoalDialog = ({ open, onClose, onSave, goal, products }: GoalDialog
       targetServiceCost: formData.targetServiceCost || 0,
       projectionMonths: formData.projectionMonths || 12,
       targetClients: formData.targetClients || 0,
-      calculatedLtv: metrics.ltv,
+      calculatedLtv: metrics.ltvWithUpsell, // Use LTV with upsell
       calculatedCac: metrics.cac,
       cacLtvRatio: metrics.ratio,
     };
@@ -314,8 +337,8 @@ export const GoalDialog = ({ open, onClose, onSave, goal, products }: GoalDialog
               
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-sm text-muted-foreground">Lifetime Value (LTV)</p>
-                  <p className="text-2xl font-bold text-primary">
+                  <p className="text-sm text-muted-foreground">LTV Base</p>
+                  <p className="text-xl font-bold text-primary">
                     ${metrics.ltv.toLocaleString()}
                   </p>
                   {selectedProduct.priceType === 'subscription' && (
@@ -327,12 +350,44 @@ export const GoalDialog = ({ open, onClose, onSave, goal, products }: GoalDialog
 
                 <div>
                   <p className="text-sm text-muted-foreground">CAC Objetivo</p>
-                  <p className="text-2xl font-bold">
+                  <p className="text-xl font-bold">
                     ${metrics.cac.toLocaleString()}
                   </p>
                 </div>
 
-                <div className="col-span-2">
+                {selectedUpsellProduct && formData.upsell_conversion_rate && (
+                  <>
+                    <div className="col-span-2 pt-3 border-t border-border">
+                      <p className="text-sm text-muted-foreground mb-2">Impacto del Upsell</p>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <p className="text-xs text-muted-foreground">LTV Adicional por Cliente</p>
+                          <p className="text-lg font-semibold text-green-600">
+                            +${(metrics.ltvWithUpsell - metrics.ltv).toLocaleString()}
+                          </p>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            {formData.upsell_conversion_rate}% conversión
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-xs text-muted-foreground">Ingreso Total Upsell</p>
+                          <p className="text-lg font-semibold text-green-600">
+                            +${metrics.upsellRevenue.toLocaleString()}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="col-span-2">
+                      <p className="text-sm text-muted-foreground">LTV Total (con Upsell)</p>
+                      <p className="text-3xl font-bold text-primary">
+                        ${metrics.ltvWithUpsell.toLocaleString()}
+                      </p>
+                    </div>
+                  </>
+                )}
+
+                <div className="col-span-2 pt-4 border-t border-border">
                   <p className="text-sm text-muted-foreground">Ratio CAC/LTV</p>
                   <div className="flex items-center gap-3">
                     <p className={`text-3xl font-bold ${getRatioColor(metrics.ratio)}`}>
