@@ -35,6 +35,37 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
       cost: 0,
     }
   );
+  
+  const [priceOption, setPriceOption] = useState<string>(
+    product?.price ? 'custom' : '100'
+  );
+  const [customPrice, setCustomPrice] = useState<number>(product?.price || 0);
+
+  const priceOptions = [
+    { label: '$100', value: '100' },
+    { label: '$500', value: '500' },
+    { label: '$1,000', value: '1000' },
+    { label: '$2,000', value: '2000' },
+    { label: '$5,000', value: '5000' },
+    { label: '$10,000', value: '10000' },
+    { label: 'Personalizado', value: 'custom' },
+  ];
+
+  const handlePriceOptionChange = (value: string) => {
+    setPriceOption(value);
+    if (value !== 'custom') {
+      const price = parseFloat(value);
+      setFormData({ ...formData, price });
+    } else {
+      setFormData({ ...formData, price: customPrice });
+    }
+  };
+
+  const handleCustomPriceChange = (value: string) => {
+    const price = parseFloat(value) || 0;
+    setCustomPrice(price);
+    setFormData({ ...formData, price });
+  };
 
   const handleSave = () => {
     if (!formData.name || formData.price === undefined) return;
@@ -74,13 +105,29 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
 
           <div className="space-y-2">
             <Label htmlFor="price">Precio del Producto ($)*</Label>
-            <Input
-              id="price"
-              type="number"
-              value={formData.price}
-              onChange={(e) => setFormData({ ...formData, price: parseFloat(e.target.value) || 0 })}
-              placeholder="0"
-            />
+            <Select value={priceOption} onValueChange={handlePriceOptionChange}>
+              <SelectTrigger>
+                <SelectValue placeholder="Seleccionar precio" />
+              </SelectTrigger>
+              <SelectContent className="bg-card z-50">
+                {priceOptions.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            
+            {priceOption === 'custom' && (
+              <Input
+                id="customPrice"
+                type="number"
+                value={customPrice}
+                onChange={(e) => handleCustomPriceChange(e.target.value)}
+                placeholder="Ingrese precio personalizado"
+                className="mt-2"
+              />
+            )}
           </div>
 
           <div className="space-y-2">
