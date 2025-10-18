@@ -26,7 +26,8 @@ import {
   Film,
   ImageIcon,
   PlaySquare,
-  Youtube
+  Youtube,
+  Repeat
 } from 'lucide-react';
 import {
   Tooltip,
@@ -98,10 +99,13 @@ const DraggableElement = ({ config, collapsed }: { config: ElementConfig; collap
   };
 
   const Icon = config.icon;
+  const borderColor = config.type === 'traffic' 
+    ? 'border-l-2 border-l-purple-400' 
+    : 'border-l-2 border-l-orange-400';
 
   const element = (
     <Card
-      className="p-2 cursor-move hover:shadow-md transition-all bg-card hover:bg-accent/50"
+      className={`p-2 cursor-move hover:shadow-md transition-all bg-card hover:bg-accent/50 ${borderColor}`}
       draggable
       onDragStart={onDragStart}
     >
@@ -150,6 +154,17 @@ export const Sidebar = ({ products, collapsed }: SidebarProps) => {
   return (
     <div className={`${collapsed ? 'w-16' : 'w-64'} bg-background border-r border-border overflow-y-auto transition-all duration-300`}>
       <div className={`${collapsed ? 'p-1' : 'p-3'} space-y-3 transition-all duration-300`}>
+        
+        {/* TRAFFIC SOURCES SECTION */}
+        {!collapsed && (
+          <div className="bg-muted/30 border-l-4 border-purple-500 rounded-r-md p-2 mb-4">
+            <div className="flex items-center gap-2">
+              <Target className="h-4 w-4 text-purple-500" />
+              <h2 className="font-bold text-sm text-foreground">FUENTES DE TRÁFICO</h2>
+            </div>
+          </div>
+        )}
+
         {/* Paid Traffic Section */}
         <div className="bg-card rounded-lg border border-border">
           {!collapsed && (
@@ -214,7 +229,7 @@ export const Sidebar = ({ products, collapsed }: SidebarProps) => {
         </div>
 
         {/* Cold Outreach Section */}
-        <div className="bg-card rounded-lg border border-border">
+        <div className="bg-card rounded-lg border border-border mb-8">
           {!collapsed && (
             <button
               onClick={() => toggleSection('coldOutreach')}
@@ -233,6 +248,16 @@ export const Sidebar = ({ products, collapsed }: SidebarProps) => {
             </div>
           )}
         </div>
+
+        {/* CONVERSION ELEMENTS SECTION */}
+        {!collapsed && (
+          <div className="bg-accent/20 border-l-4 border-orange-500 rounded-r-md p-2 mb-4">
+            <div className="flex items-center gap-2">
+              <Repeat className="h-4 w-4 text-orange-500" />
+              <h2 className="font-bold text-sm text-foreground">ELEMENTOS DE CONVERSIÓN</h2>
+            </div>
+          </div>
+        )}
 
         {/* Marketing Elements Section */}
         <div className="bg-card rounded-lg border border-border">
