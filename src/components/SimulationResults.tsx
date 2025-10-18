@@ -623,7 +623,7 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
                           <div 
                             key={expense.id} 
                             className={`flex items-center gap-2 text-sm py-2 border-b border-border/30 last:border-0 transition-all ${
-                              !isSelected ? 'opacity-50' : ''
+                              !isSelected ? 'opacity-70' : ''
                             }`}
                           >
                             <Checkbox
@@ -631,9 +631,11 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
                               onCheckedChange={() => handleToggleExpense(expense.id)}
                               className="h-4 w-4"
                             />
-                            <div className={`flex-1 flex justify-between ${!isSelected ? 'line-through' : ''}`}>
+                            <div className="flex-1 flex justify-between">
                               <div>
-                                <span className="text-muted-foreground">{expense.name}</span>
+                                <span className={!isSelected ? 'text-muted-foreground/70' : 'text-muted-foreground'}>
+                                  {expense.name}
+                                </span>
                                 <span className="text-xs text-muted-foreground/60 ml-2">({frequencyLabel})</span>
                               </div>
                               <AnimatedNumber 
@@ -641,7 +643,7 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
                                 value={monthlyAmount}
                                 decimals={2}
                                 prefix="$"
-                                className="font-semibold text-red-500"
+                                className={`font-semibold ${!isSelected ? 'text-muted-foreground' : 'text-red-500'}`}
                               />
                             </div>
                           </div>
