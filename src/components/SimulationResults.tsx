@@ -1,9 +1,11 @@
 import { Node, Edge } from 'reactflow';
-import { ChevronDown, DollarSign, Users, TrendingUp, ShoppingCart } from 'lucide-react';
-import { useState } from 'react';
+import { ChevronDown, DollarSign, Users, TrendingUp, ShoppingCart, Zap } from 'lucide-react';
+import { useState, useEffect } from 'react';
 import { Button } from './ui/button';
 import { Play } from 'lucide-react';
 import { formatNumber } from '@/lib/utils';
+import { AnimatedNumber } from './AnimatedNumber';
+import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
 
 interface SimulationResultsProps {
   nodes: Node[];
@@ -21,9 +23,28 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
     adspend: true,
     summary: true,
   });
+  
+  const [isAnimating, setIsAnimating] = useState(false);
+  const [animationKey, setAnimationKey] = useState(0);
 
   const toggleSection = (section: keyof typeof openSections) => {
     setOpenSections(prev => ({ ...prev, [section]: !prev[section] }));
+  };
+
+  const handleSimulate = () => {
+    setIsAnimating(true);
+    setAnimationKey(prev => prev + 1);
+    onSimulate();
+    setTimeout(() => setIsAnimating(false), 2000);
+  };
+
+  const COLORS = {
+    primary: 'hsl(217, 91%, 60%)',
+    secondary: 'hsl(142, 76%, 36%)',
+    accent: 'hsl(262, 83%, 58%)',
+    warning: 'hsl(45, 93%, 47%)',
+    success: 'hsl(142, 76%, 46%)',
+    muted: 'hsl(220, 13%, 91%)',
   };
 
   const calculateResults = () => {
@@ -146,17 +167,56 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
               </button>
               
               {openSections.traffic && (
-                <div className="p-3 space-y-2 border-t border-border">
+                <div className="p-3 space-y-3 border-t border-border">
                   <p className="text-xs text-muted-foreground mb-2">Leads Generados</p>
+                  
+                  {/* Pie Chart */}
+                  {trafficNodes.length > 0 && (
+                    <div className="h-48 animate-fade-in">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <PieChart>
+                          <Pie
+                            data={trafficNodes.map(node => ({
+                              name: node.data.label,
+                              value: node.data.leads || 0
+                            }))}
+                            cx="50%"
+                            cy="50%"
+                            labelLine={false}
+                            label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                            outerRadius={60}
+                            fill="#8884d8"
+                            dataKey="value"
+                            animationBegin={0}
+                            animationDuration={1500}
+                          >
+                            {trafficNodes.map((_, index) => (
+                              <Cell key={`cell-${index}`} fill={Object.values(COLORS)[index % Object.values(COLORS).length]} />
+                            ))}
+                          </Pie>
+                          <Tooltip />
+                        </PieChart>
+                      </ResponsiveContainer>
+                    </div>
+                  )}
+                  
                   {trafficNodes.map(node => (
                     <div key={node.id} className="flex justify-between text-sm py-1">
                       <span className="text-muted-foreground">{node.data.label}</span>
-                      <span className="font-semibold">{formatNumber(node.data.leads || 0)}</span>
+                      <AnimatedNumber 
+                        key={`${animationKey}-${node.id}`}
+                        value={node.data.leads || 0} 
+                        className="font-semibold"
+                      />
                     </div>
                   ))}
                   <div className="flex justify-between text-sm pt-2 border-t border-border mt-2">
                     <span className="font-semibold text-yellow-500">Total</span>
-                    <span className="font-bold text-yellow-500">{formatNumber(results.totalLeads)}</span>
+                    <AnimatedNumber 
+                      key={`${animationKey}-total-leads`}
+                      value={results.totalLeads} 
+                      className="font-bold text-yellow-500"
+                    />
                   </div>
                 </div>
               )}
@@ -223,20 +283,65 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
                 {openSections.products && (
                   <div className="p-3 space-y-3 border-t border-border">
                     <p className="text-xs text-muted-foreground mb-2">Facturación Mensual</p>
+                    
+                    {/* Pie Chart */}
+                    {Object.keys(productRevenues).length > 0 && (
+                      <div className="h-48 animate-fade-in">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <PieChart>
+                            <Pie
+                              data={Object.entries(productRevenues).map(([id, data]) => ({
+                                name: data.name,
+                                value: data.revenue
+                              }))}
+                              cx="50%"
+                              cy="50%"
+                              labelLine={false}
+                              label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                              outerRadius={60}
+                              fill="#8884d8"
+                              dataKey="value"
+                              animationBegin={0}
+                              animationDuration={1500}
+                            >
+                              {Object.entries(productRevenues).map((_, index) => (
+                                <Cell key={`cell-${index}`} fill={Object.values(COLORS)[index % Object.values(COLORS).length]} />
+                              ))}
+                            </Pie>
+                            <Tooltip formatter={(value: number) => `$${formatNumber(value, 2)}`} />
+                          </PieChart>
+                        </ResponsiveContainer>
+                      </div>
+                    )}
+                    
                     {Object.entries(productRevenues).map(([id, data]) => (
                       <div key={id} className="space-y-1 pb-2 border-b border-border/50 last:border-0">
                         <div className="flex justify-between items-center">
                           <span className="font-medium text-sm">{data.name}</span>
-                          <span className="font-bold text-green-500">${formatNumber(data.revenue, 2)}</span>
+                          <AnimatedNumber 
+                            key={`${animationKey}-${id}`}
+                            value={data.revenue}
+                            decimals={2}
+                            prefix="$"
+                            className="font-bold text-green-500"
+                          />
                         </div>
                         <div className="flex justify-between text-xs text-muted-foreground">
-                          <span>{formatNumber(data.sales)} ventas × ${formatNumber(data.price, 2)}</span>
+                          <span>
+                            <AnimatedNumber value={data.sales} /> ventas × ${formatNumber(data.price, 2)}
+                          </span>
                         </div>
                       </div>
                     ))}
                     <div className="flex justify-between text-sm pt-2 border-t border-border">
                       <span className="font-semibold text-yellow-500">Total</span>
-                      <span className="font-bold text-yellow-500">${formatNumber(parseFloat(results.totalRevenue), 2)}</span>
+                      <AnimatedNumber 
+                        key={`${animationKey}-total-revenue`}
+                        value={parseFloat(results.totalRevenue)}
+                        decimals={2}
+                        prefix="$"
+                        className="font-bold text-yellow-500"
+                      />
                     </div>
                   </div>
                 )}
@@ -262,21 +367,64 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
                 {openSections.adspend && (
                   <div className="p-3 space-y-3 border-t border-border">
                     <p className="text-xs text-muted-foreground mb-2">Inversión por Fuente</p>
+                    
+                    {/* Pie Chart */}
+                    {Object.keys(adspendBySource).length > 0 && (
+                      <div className="h-48 animate-fade-in">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <PieChart>
+                            <Pie
+                              data={Object.entries(adspendBySource).map(([id, data]) => ({
+                                name: data.label,
+                                value: data.investment
+                              }))}
+                              cx="50%"
+                              cy="50%"
+                              labelLine={false}
+                              label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                              outerRadius={60}
+                              fill="#8884d8"
+                              dataKey="value"
+                              animationBegin={0}
+                              animationDuration={1500}
+                            >
+                              {Object.entries(adspendBySource).map((_, index) => (
+                                <Cell key={`cell-${index}`} fill={Object.values(COLORS)[index % Object.values(COLORS).length]} />
+                              ))}
+                            </Pie>
+                            <Tooltip formatter={(value: number) => `$${formatNumber(value, 2)}`} />
+                          </PieChart>
+                        </ResponsiveContainer>
+                      </div>
+                    )}
+                    
                     {Object.entries(adspendBySource).map(([id, data]) => (
                       <div key={id} className="space-y-1 pb-2 border-b border-border/50 last:border-0">
                         <div className="flex justify-between items-center">
                           <span className="font-medium text-sm">{data.label}</span>
-                          <span className="font-bold text-primary">${formatNumber(data.investment, 2)}</span>
+                          <AnimatedNumber 
+                            key={`${animationKey}-${id}`}
+                            value={data.investment}
+                            decimals={2}
+                            prefix="$"
+                            className="font-bold text-primary"
+                          />
                         </div>
                         <div className="flex justify-between text-xs text-muted-foreground">
                           <span>CPM: ${formatNumber(data.cpm, 2)}</span>
-                          <span>{formatNumber(data.impressions)} impresiones</span>
+                          <AnimatedNumber value={data.impressions} suffix=" impresiones" />
                         </div>
                       </div>
                     ))}
                     <div className="flex justify-between text-sm pt-2 border-t border-border">
                       <span className="font-semibold text-yellow-500">Total Adspend</span>
-                      <span className="font-bold text-yellow-500">${formatNumber(parseFloat(results.totalInvestment), 2)}</span>
+                      <AnimatedNumber 
+                        key={`${animationKey}-total-investment`}
+                        value={parseFloat(results.totalInvestment)}
+                        decimals={2}
+                        prefix="$"
+                        className="font-bold text-yellow-500"
+                      />
                     </div>
                   </div>
                 )}
@@ -298,35 +446,55 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
               {openSections.summary && (
                 <div className="p-3 space-y-3 border-t border-border">
                   <div className="space-y-2">
-                    <div className="flex items-center gap-2 p-2 bg-primary/5 rounded">
+                    <div className="flex items-center gap-2 p-2 bg-primary/5 rounded animate-scale-in">
                       <DollarSign className="h-4 w-4 text-primary" />
                       <div className="flex-1">
                         <p className="text-xs text-muted-foreground">Inversión Total</p>
-                        <p className="text-lg font-bold text-primary">${formatNumber(parseFloat(results.totalInvestment), 2)}</p>
+                        <AnimatedNumber 
+                          key={`${animationKey}-summary-investment`}
+                          value={parseFloat(results.totalInvestment)}
+                          decimals={2}
+                          prefix="$"
+                          className="text-lg font-bold text-primary"
+                        />
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 p-2 bg-secondary/5 rounded">
+                    <div className="flex items-center gap-2 p-2 bg-secondary/5 rounded animate-scale-in">
                       <Users className="h-4 w-4 text-secondary" />
                       <div className="flex-1">
                         <p className="text-xs text-muted-foreground">Leads Totales</p>
-                        <p className="text-lg font-bold text-secondary">{formatNumber(results.totalLeads)}</p>
+                        <AnimatedNumber 
+                          key={`${animationKey}-summary-leads`}
+                          value={results.totalLeads}
+                          className="text-lg font-bold text-secondary"
+                        />
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 p-2 bg-green-500/5 rounded">
+                    <div className="flex items-center gap-2 p-2 bg-green-500/5 rounded animate-scale-in">
                       <ShoppingCart className="h-4 w-4 text-green-500" />
                       <div className="flex-1">
                         <p className="text-xs text-muted-foreground">Ventas Totales</p>
-                        <p className="text-lg font-bold text-green-500">{formatNumber(results.totalSales)}</p>
+                        <AnimatedNumber 
+                          key={`${animationKey}-summary-sales`}
+                          value={results.totalSales}
+                          className="text-lg font-bold text-green-500"
+                        />
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 p-2 bg-green-500/5 rounded">
+                    <div className="flex items-center gap-2 p-2 bg-green-500/5 rounded animate-scale-in">
                       <TrendingUp className="h-4 w-4 text-green-500" />
                       <div className="flex-1">
                         <p className="text-xs text-muted-foreground">Facturación Total</p>
-                        <p className="text-lg font-bold text-green-500">${formatNumber(parseFloat(results.totalRevenue), 2)}</p>
+                        <AnimatedNumber 
+                          key={`${animationKey}-summary-revenue`}
+                          value={parseFloat(results.totalRevenue)}
+                          decimals={2}
+                          prefix="$"
+                          className="text-lg font-bold text-green-500"
+                        />
                       </div>
                     </div>
                   </div>
@@ -334,15 +502,33 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
                   <div className="pt-2 border-t border-border space-y-2">
                     <div className="flex justify-between text-sm">
                       <span className="text-muted-foreground">ROAS</span>
-                      <span className="font-bold text-green-500">{formatNumber(parseFloat(results.roas), 2)}x</span>
+                      <AnimatedNumber 
+                        key={`${animationKey}-roas`}
+                        value={parseFloat(results.roas)}
+                        decimals={2}
+                        suffix="x"
+                        className="font-bold text-green-500"
+                      />
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-muted-foreground">CPA (Costo por Adquisición)</span>
-                      <span className="font-bold">${formatNumber(parseFloat(results.cpa), 2)}</span>
+                      <AnimatedNumber 
+                        key={`${animationKey}-cpa`}
+                        value={parseFloat(results.cpa)}
+                        decimals={2}
+                        prefix="$"
+                        className="font-bold"
+                      />
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-muted-foreground">Tasa de Conversión</span>
-                      <span className="font-bold">{formatNumber(parseFloat(results.conversionRate), 2)}%</span>
+                      <AnimatedNumber 
+                        key={`${animationKey}-conversion`}
+                        value={parseFloat(results.conversionRate)}
+                        decimals={2}
+                        suffix="%"
+                        className="font-bold"
+                      />
                     </div>
                   </div>
                 </div>
@@ -355,13 +541,23 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
       {/* Fixed Simulate Button */}
       <div className="p-4 border-t border-border bg-card">
         <Button 
-          onClick={onSimulate} 
-          className="w-full gap-2"
+          onClick={handleSimulate} 
+          className="w-full gap-2 relative overflow-hidden group"
           size="lg"
-          disabled={!hasData}
+          disabled={!hasData || isAnimating}
         >
-          <Play className="h-5 w-5" />
-          Simular
+          <div className={`absolute inset-0 bg-gradient-to-r from-primary via-accent to-secondary opacity-0 group-hover:opacity-20 transition-opacity ${isAnimating ? 'animate-pulse' : ''}`} />
+          {isAnimating ? (
+            <>
+              <Zap className="h-5 w-5 animate-pulse" />
+              Calculando...
+            </>
+          ) : (
+            <>
+              <Play className="h-5 w-5" />
+              Simular
+            </>
+          )}
         </Button>
       </div>
     </div>
