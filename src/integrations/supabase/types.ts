@@ -46,6 +46,7 @@ export type Database = {
       }
       products: {
         Row: {
+          acquisition_cost: number | null
           client_id: string
           cost: number | null
           created_at: string | null
@@ -60,10 +61,10 @@ export type Database = {
           price_type: string
           recurring_amount: number | null
           recurring_months: number | null
-          refund_rate: number | null
           user_id: string
         }
         Insert: {
+          acquisition_cost?: number | null
           client_id: string
           cost?: number | null
           created_at?: string | null
@@ -78,10 +79,10 @@ export type Database = {
           price_type: string
           recurring_amount?: number | null
           recurring_months?: number | null
-          refund_rate?: number | null
           user_id: string
         }
         Update: {
+          acquisition_cost?: number | null
           client_id?: string
           cost?: number | null
           created_at?: string | null
@@ -96,7 +97,6 @@ export type Database = {
           price_type?: string
           recurring_amount?: number | null
           recurring_months?: number | null
-          refund_rate?: number | null
           user_id?: string
         }
         Relationships: [

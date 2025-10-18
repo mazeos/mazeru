@@ -31,7 +31,7 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
       name: '',
       price: 0,
       priceType: 'one-time',
-      refundRate: 0,
+      acquisitionCost: 0,
       cost: 0,
       isService: false,
       durationMonths: 0,
@@ -96,7 +96,7 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
       name: formData.name,
       price: formData.price,
       priceType: formData.priceType || 'one-time',
-      refundRate: formData.refundRate || 0,
+      acquisitionCost: formData.acquisitionCost || 0,
       cost: formData.cost || 0,
     };
 
@@ -168,15 +168,17 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="refundRate">Tasa de Reembolso (%)</Label>
+            <Label htmlFor="acquisitionCost">Costo por Adquisición ($)</Label>
             <Input
-              id="refundRate"
+              id="acquisitionCost"
               type="number"
-              step="0.1"
-              value={formData.refundRate}
-              onChange={(e) => setFormData({ ...formData, refundRate: parseFloat(e.target.value) || 0 })}
-              placeholder="0"
+              value={formData.acquisitionCost}
+              onChange={(e) => setFormData({ ...formData, acquisitionCost: parseFloat(e.target.value) || 0 })}
+              placeholder="¿Cuánto estás dispuesto a pagar por vender este producto?"
             />
+            <p className="text-xs text-muted-foreground">
+              Estimado del costo que estás dispuesto a pagar por adquirir un cliente
+            </p>
           </div>
 
           <div className="space-y-2">

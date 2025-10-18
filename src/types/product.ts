@@ -6,8 +6,8 @@ export interface Product {
   price: number;
   priceType: ProductType;
   price_type?: string; // DB field
-  refundRate: number;
-  refund_rate?: number; // DB field
+  acquisitionCost: number;
+  acquisition_cost?: number; // DB field
   cost: number;
   isService?: boolean; // true = Done For You, false = Infoproducto
   is_service?: boolean; // DB field
