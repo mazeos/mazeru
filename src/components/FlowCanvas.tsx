@@ -11,6 +11,8 @@ import ReactFlow, {
   Node,
   NodeTypes,
   MarkerType,
+  EdgeProps,
+  getBezierPath,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { Canvas as FabricCanvas, PencilBrush } from 'fabric';
@@ -20,11 +22,103 @@ import { SaleNode } from './nodes/SaleNode';
 import { NodeData } from '@/types/flow';
 import { Product } from '@/types/product';
 import { DrawingToolbar, DrawingTool } from './DrawingToolbar';
+import { X } from 'lucide-react';
+
+// Custom Edge Component with Delete Button
+const CustomEdge = ({
+  id,
+  sourceX,
+  sourceY,
+  targetX,
+  targetY,
+  sourcePosition,
+  targetPosition,
+  style = {},
+  markerEnd,
+  label,
+  labelStyle,
+  labelBgStyle,
+  data,
+}: EdgeProps) => {
+  const [isHovered, setIsHovered] = useState(false);
+  const [edgePath, labelX, labelY] = getBezierPath({
+    sourceX,
+    sourceY,
+    sourcePosition,
+    targetX,
+    targetY,
+    targetPosition,
+  });
+
+  const onEdgeClick = (evt: React.MouseEvent) => {
+    evt.stopPropagation();
+    if (data?.onDelete) {
+      data.onDelete(id);
+    }
+  };
+
+  return (
+    <>
+      <path
+        id={id}
+        style={style}
+        className="react-flow__edge-path"
+        d={edgePath}
+        markerEnd={markerEnd}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+      />
+      {label && (
+        <g transform={`translate(${labelX}, ${labelY})`}>
+          <rect
+            x={-30}
+            y={-10}
+            width={60}
+            height={20}
+            rx={3}
+            style={labelBgStyle}
+          />
+          <text
+            style={labelStyle}
+            x={0}
+            y={5}
+            textAnchor="middle"
+          >
+            {label}
+          </text>
+        </g>
+      )}
+      {isHovered && (
+        <g transform={`translate(${labelX}, ${labelY})`}>
+          <foreignObject
+            width={24}
+            height={24}
+            x={-12}
+            y={label ? 15 : -12}
+            className="overflow-visible"
+          >
+            <button
+              className="w-6 h-6 bg-red-500 hover:bg-red-600 rounded-full flex items-center justify-center shadow-lg cursor-pointer transition-colors"
+              onClick={onEdgeClick}
+              style={{ border: '2px solid white' }}
+            >
+              <X className="w-3 h-3 text-white" />
+            </button>
+          </foreignObject>
+        </g>
+      )}
+    </>
+  );
+};
 
 const nodeTypes: NodeTypes = {
   traffic: TrafficNode,
   funnel: FunnelNode,
   sale: SaleNode,
+};
+
+const edgeTypes = {
+  custom: CustomEdge,
 };
 
 const initialNodes: Node[] = [];
@@ -211,6 +305,10 @@ export const FlowCanvas = ({
     }
   }, [edges, onEdgesChangeCallback]);
 
+  const handleDeleteEdge = useCallback((edgeId: string) => {
+    setEdges((eds) => eds.filter((e) => e.id !== edgeId));
+  }, [setEdges]);
+
   const onConnect = useCallback(
     (params: Connection) => {
       const sourceNode = nodes.find(n => n.id === params.source);
@@ -220,6 +318,7 @@ export const FlowCanvas = ({
 
       const newEdge = {
         ...params,
+        type: 'custom',
         animated: false,
         style: { 
           strokeWidth: 3,
@@ -253,11 +352,19 @@ export const FlowCanvas = ({
           fill: 'hsl(var(--background))',
           fillOpacity: 0.9,
         },
+        data: {
+          onDelete: handleDeleteEdge,
+        },
       };
       setEdges((eds) => addEdge(newEdge, eds));
     },
-    [setEdges, nodes]
+    [setEdges, nodes, handleDeleteEdge]
   );
+
+  const onEdgeClick = useCallback((event: React.MouseEvent, edge: Edge) => {
+    event.stopPropagation();
+    setEdges((eds) => eds.filter((e) => e.id !== edge.id));
+  }, [setEdges]);
 
   const onDragOver = useCallback((event: React.DragEvent) => {
     event.preventDefault();
@@ -345,6 +452,7 @@ export const FlowCanvas = ({
         onDrop={onDrop}
         onDragOver={onDragOver}
         nodeTypes={nodeTypes}
+        edgeTypes={edgeTypes}
         fitView
         panOnScroll={!isDrawingMode}
         panOnDrag={[1, 2]}
