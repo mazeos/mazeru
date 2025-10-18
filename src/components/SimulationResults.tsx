@@ -236,6 +236,12 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
       productRevenues[node.data.productId].margin += (revenue - deliveryCost);
     }
   });
+  
+  // Debug logs
+  console.log('🔍 Debug Rendimiento de Productos:');
+  console.log('- saleNodes:', saleNodes.length);
+  console.log('- productRevenues:', Object.keys(productRevenues).length);
+  console.log('- productRevenues data:', productRevenues);
 
   return (
     <div className="h-full flex flex-col bg-muted/30">
