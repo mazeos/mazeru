@@ -279,6 +279,23 @@ export const FlowCanvas = ({
         y: event.clientY - 100,
       };
 
+      // Get default values based on traffic source type
+      const getTrafficDefaults = (sourceType: string) => {
+        const adsDefaults = {
+          cpm: 5,
+          impressions: 10000,
+          ctr: 2,
+        };
+        
+        const organicDefaults = {
+          leads: 500,
+        };
+        
+        return (sourceType === 'meta-ads' || sourceType === 'google-ads') 
+          ? adsDefaults 
+          : organicDefaults;
+      };
+
       const newNode: Node = {
         id: `${type}-${Date.now()}`,
         type: subtype === 'sale' ? 'sale' : type,
@@ -288,9 +305,7 @@ export const FlowCanvas = ({
               type: 'traffic',
               sourceType: subtype as any,
               label,
-              cpm: 0,
-              impressions: 0,
-              ctr: 0,
+              ...getTrafficDefaults(subtype),
             }
           : subtype === 'sale'
             ? {
