@@ -136,10 +136,12 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
               <Input
                 id="customPrice"
                 type="number"
-                value={customPrice}
+                step="0.01"
+                value={customPrice || ''}
                 onChange={(e) => handleCustomPriceChange(e.target.value)}
                 placeholder="Ingrese precio personalizado"
                 className="mt-2"
+                min="0"
               />
             )}
           </div>
@@ -161,14 +163,15 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="refundRate">Tasa de Reembolso (%)</Label>
+            <Label htmlFor="refundRate">Costo por Adquisición ($)</Label>
             <Input
               id="refundRate"
               type="number"
-              step="0.1"
-              value={formData.refundRate}
-              onChange={(e) => setFormData({ ...formData, refundRate: parseFloat(e.target.value) || 0 })}
+              step="0.01"
+              value={formData.refundRate || ''}
+              onChange={(e) => setFormData({ ...formData, refundRate: e.target.value === '' ? 0 : parseFloat(e.target.value) })}
               placeholder="0"
+              min="0"
             />
           </div>
 
@@ -177,9 +180,11 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
             <Input
               id="cost"
               type="number"
-              value={formData.cost}
-              onChange={(e) => setFormData({ ...formData, cost: parseFloat(e.target.value) || 0 })}
+              step="0.01"
+              value={formData.cost || ''}
+              onChange={(e) => setFormData({ ...formData, cost: e.target.value === '' ? 0 : parseFloat(e.target.value) })}
               placeholder="0"
+              min="0"
             />
           </div>
         </div>

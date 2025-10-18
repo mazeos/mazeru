@@ -185,9 +185,10 @@ export const GoalDialog = ({ open, onClose, onSave, goal, products }: GoalDialog
               <Input
                 id="targetClients"
                 type="number"
-                value={formData.targetClients}
-                onChange={(e) => setFormData({ ...formData, targetClients: parseInt(e.target.value) || 0 })}
+                value={formData.targetClients || ''}
+                onChange={(e) => setFormData({ ...formData, targetClients: e.target.value === '' ? 0 : parseInt(e.target.value) })}
                 placeholder="100"
+                min="0"
               />
             </div>
 
@@ -199,9 +200,10 @@ export const GoalDialog = ({ open, onClose, onSave, goal, products }: GoalDialog
               <Input
                 id="projectionMonths"
                 type="number"
-                value={formData.projectionMonths}
-                onChange={(e) => setFormData({ ...formData, projectionMonths: parseInt(e.target.value) || 12 })}
+                value={formData.projectionMonths || ''}
+                onChange={(e) => setFormData({ ...formData, projectionMonths: e.target.value === '' ? 12 : parseInt(e.target.value) })}
                 placeholder="12"
+                min="1"
               />
             </div>
           </div>
@@ -216,9 +218,11 @@ export const GoalDialog = ({ open, onClose, onSave, goal, products }: GoalDialog
               <Input
                 id="targetAcquisitionCost"
                 type="number"
-                value={formData.targetAcquisitionCost}
-                onChange={(e) => setFormData({ ...formData, targetAcquisitionCost: parseFloat(e.target.value) || 0 })}
+                step="0.01"
+                value={formData.targetAcquisitionCost || ''}
+                onChange={(e) => setFormData({ ...formData, targetAcquisitionCost: e.target.value === '' ? 0 : parseFloat(e.target.value) })}
                 placeholder="50"
+                min="0"
               />
               <p className="text-xs text-muted-foreground">
                 Costo por adquisición de cliente deseado
@@ -233,9 +237,11 @@ export const GoalDialog = ({ open, onClose, onSave, goal, products }: GoalDialog
               <Input
                 id="targetServiceCost"
                 type="number"
-                value={formData.targetServiceCost}
-                onChange={(e) => setFormData({ ...formData, targetServiceCost: parseFloat(e.target.value) || 0 })}
+                step="0.01"
+                value={formData.targetServiceCost || ''}
+                onChange={(e) => setFormData({ ...formData, targetServiceCost: e.target.value === '' ? 0 : parseFloat(e.target.value) })}
                 placeholder="20"
+                min="0"
               />
               <p className="text-xs text-muted-foreground">
                 Costo mensual de entrega del servicio por cliente
