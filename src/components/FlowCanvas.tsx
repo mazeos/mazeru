@@ -346,8 +346,15 @@ export const FlowCanvas = ({
         onDragOver={onDragOver}
         nodeTypes={nodeTypes}
         fitView
+        panOnScroll
+        panOnDrag={[1, 2]}
+        zoomOnScroll
+        zoomOnPinch
+        minZoom={0.1}
+        maxZoom={2}
+        defaultViewport={{ x: 0, y: 0, zoom: 0.8 }}
       >
-        <Background />
+        <Background gap={20} size={2} />
         <Controls />
         <MiniMap />
       </ReactFlow>
