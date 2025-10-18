@@ -543,30 +543,6 @@ export const FlowCanvas = ({
         <MiniMap />
       </ReactFlow>
       
-      {/* Delete button for selected nodes */}
-      {selectedNodes.length > 0 && !isDrawingMode && (
-        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20">
-          <Button
-            variant="destructive"
-            size="lg"
-            onClick={() => {
-              setNodes((nds) => nds.filter((node) => !selectedNodes.includes(node.id)));
-              setEdges((eds) => 
-                eds.filter(
-                  (edge) => 
-                    !selectedNodes.includes(edge.source) && 
-                    !selectedNodes.includes(edge.target)
-                )
-              );
-              setSelectedNodes([]);
-            }}
-            className="shadow-xl gap-2"
-          >
-            <Trash2 className="w-5 h-5" />
-            Eliminar {selectedNodes.length} elemento{selectedNodes.length > 1 ? 's' : ''}
-          </Button>
-        </div>
-      )}
       
       {/* Drawing layer - use key to force remount */}
       {isDrawingMode && (
