@@ -14,6 +14,16 @@ export type FunnelElementType =
   | 'calendar'
   | 'sale';
 
+export type ExecutionState = 'idle' | 'running' | 'success' | 'error';
+
+export interface ExecutionData {
+  input?: any;
+  output?: any;
+  logs?: string[];
+  error?: string;
+  timestamp?: string;
+}
+
 export interface TrafficNodeData {
   type: 'traffic';
   sourceType: TrafficSourceType;
@@ -23,6 +33,10 @@ export interface TrafficNodeData {
   ctr?: number;
   leads?: number;
   investment?: number;
+  executionState?: ExecutionState;
+  lastExecutionData?: ExecutionData;
+  lastExecutionTime?: string;
+  executionCount?: number;
 }
 
 export interface FunnelNodeData {
@@ -35,6 +49,10 @@ export interface FunnelNodeData {
   leadsNotConverted?: number;
   productId?: string;
   revenue?: number;
+  executionState?: ExecutionState;
+  lastExecutionData?: ExecutionData;
+  lastExecutionTime?: string;
+  executionCount?: number;
 }
 
 export type NodeData = TrafficNodeData | FunnelNodeData;

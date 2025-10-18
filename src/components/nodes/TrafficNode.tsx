@@ -4,6 +4,8 @@ import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { TrafficNodeData } from '@/types/flow';
 import { formatNumber } from '@/lib/utils';
+import { NodeExecutionControls } from '../NodeExecutionControls';
+import { NodeDataPanel } from '../NodeDataPanel';
 import {
   Tooltip,
   TooltipContent,
@@ -33,6 +35,17 @@ const iconMap = {
 
 export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
   const isAdsSource = data.sourceType === 'meta-ads' || data.sourceType === 'google-ads';
+  
+  // Execution controls handlers - will be passed from FlowCanvas
+  const handleExecuteFrom = (nodeId: string) => {
+    const event = new CustomEvent('executeFromNode', { detail: { nodeId } });
+    window.dispatchEvent(event);
+  };
+
+  const handleExecuteTo = (nodeId: string) => {
+    const event = new CustomEvent('executeToNode', { detail: { nodeId } });
+    window.dispatchEvent(event);
+  };
 
   const calculateLeads = () => {
     if (isAdsSource) {
@@ -61,6 +74,14 @@ export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
 
   return (
     <Card className="min-w-[280px] bg-card shadow-xl border-2 border-traffic relative">
+      {/* Execution controls */}
+      <NodeExecutionControls
+        nodeId={id}
+        executionState={data.executionState}
+        executionCount={data.executionCount}
+        onExecuteFrom={handleExecuteFrom}
+        onExecuteTo={handleExecuteTo}
+      />
       {/* Top metrics */}
       <div className="absolute -top-12 right-0 flex flex-col gap-1">
         {isAdsSource && (
@@ -152,6 +173,13 @@ export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
+
+      {/* Data panel */}
+      <NodeDataPanel
+        nodeId={id}
+        lastExecutionData={data.lastExecutionData}
+        lastExecutionTime={data.lastExecutionTime}
+      />
     </Card>
   );
 };
