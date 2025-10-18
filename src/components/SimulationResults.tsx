@@ -23,6 +23,7 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
   const [openSections, setOpenSections] = useState({
     traffic: true,
     funnel: true,
+    productPerformance: true,
     products: true,
     adspend: true,
     summary: true,
@@ -204,7 +205,7 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
   });
   
   // Calculate product revenues grouped by product
-  const productRevenues: { [key: string]: { name: string; price: number; sales: number; revenue: number } } = {};
+  const productRevenues: { [key: string]: { name: string; price: number; cost: number; sales: number; revenue: number; deliveryCost: number; margin: number } } = {};
   saleNodes.forEach(node => {
     if (node.data.productId) {
       const sales = node.data.leadsOut || 0;
@@ -213,15 +214,26 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
       if (!productRevenues[node.data.productId]) {
         // Find product details from the products array passed to the node
         const product = node.data.products?.find((p: any) => p.id === node.data.productId);
+        const deliveryCost = (product?.cost || 0) * sales;
+        const margin = revenue - deliveryCost;
+        
         productRevenues[node.data.productId] = {
           name: product?.name || 'Producto',
           price: product?.price || 0,
+          cost: product?.cost || 0,
           sales: 0,
-          revenue: 0
+          revenue: 0,
+          deliveryCost: 0,
+          margin: 0
         };
       }
+      const product = node.data.products?.find((p: any) => p.id === node.data.productId);
+      const deliveryCost = (product?.cost || 0) * sales;
+      
       productRevenues[node.data.productId].sales += sales;
       productRevenues[node.data.productId].revenue += revenue;
+      productRevenues[node.data.productId].deliveryCost += deliveryCost;
+      productRevenues[node.data.productId].margin += (revenue - deliveryCost);
     }
   });
 
@@ -351,6 +363,126 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
                 </div>
               )}
             </div>
+
+            {/* Product Performance Section - NEW */}
+            {saleNodes.length > 0 && Object.keys(productRevenues).length > 0 && (
+              <div className="bg-card rounded-lg border border-border">
+                <button
+                  onClick={() => toggleSection('productPerformance')}
+                  className="w-full p-3 flex items-center justify-between hover:bg-muted/50 transition-colors rounded-t-lg"
+                >
+                  <div className="flex items-center gap-2">
+                    <ChevronDown className={`h-4 w-4 transition-transform ${openSections.productPerformance ? '' : '-rotate-90'}`} />
+                    <span className="font-semibold text-sm">Rendimiento de Productos</span>
+                  </div>
+                  <span className="text-xs bg-purple-500/10 text-purple-500 px-2 py-1 rounded">
+                    {Object.keys(productRevenues).length}
+                  </span>
+                </button>
+                
+                {openSections.productPerformance && (
+                  <div className="p-3 space-y-3 border-t border-border">
+                    <p className="text-xs text-muted-foreground mb-2">Análisis de Facturación y Costos</p>
+                    
+                    {Object.entries(productRevenues).map(([id, data]) => (
+                      <div key={id} className="space-y-2 pb-3 border-b border-border/50 last:border-0">
+                        <div className="flex justify-between items-center mb-2">
+                          <span className="font-semibold text-sm">{data.name}</span>
+                          <span className="text-xs text-muted-foreground">
+                            {formatNumber(data.sales)} ventas
+                          </span>
+                        </div>
+                        
+                        {/* Facturación */}
+                        <div className="flex justify-between text-xs">
+                          <span className="text-green-500">💰 Facturación</span>
+                          <AnimatedNumber 
+                            key={`${animationKey}-revenue-${id}`}
+                            value={data.revenue}
+                            decimals={2}
+                            prefix="$"
+                            className="font-semibold text-green-500"
+                          />
+                        </div>
+                        
+                        {/* Costo de Entrega */}
+                        <div className="flex justify-between text-xs">
+                          <span className="text-red-500">📦 Costo de Entrega</span>
+                          <AnimatedNumber 
+                            key={`${animationKey}-delivery-${id}`}
+                            value={data.deliveryCost}
+                            decimals={2}
+                            prefix="$"
+                            className="font-semibold text-red-500"
+                          />
+                        </div>
+                        
+                        {/* Detalle de costo unitario */}
+                        <div className="flex justify-between text-xs text-muted-foreground ml-4">
+                          <span>Costo unitario: ${formatNumber(data.cost, 2)}</span>
+                          <span>{formatNumber(data.sales)} × ${formatNumber(data.cost, 2)}</span>
+                        </div>
+                        
+                        {/* Margen de Contribución */}
+                        <div className="flex justify-between text-xs pt-2 border-t border-border/30">
+                          <span className="font-medium text-primary">💎 Margen de Contribución</span>
+                          <AnimatedNumber 
+                            key={`${animationKey}-margin-${id}`}
+                            value={data.margin}
+                            decimals={2}
+                            prefix="$"
+                            className={`font-bold ${data.margin >= 0 ? 'text-primary' : 'text-red-500'}`}
+                          />
+                        </div>
+                        
+                        {/* Margen % */}
+                        <div className="flex justify-between text-xs text-muted-foreground">
+                          <span>Margen (%)</span>
+                          <span className="font-semibold">
+                            {data.revenue > 0 ? formatNumber((data.margin / data.revenue) * 100, 1) : '0'}%
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                    
+                    {/* Totales */}
+                    <div className="pt-3 border-t-2 border-border space-y-2">
+                      <div className="flex justify-between text-sm">
+                        <span className="font-semibold text-green-500">Total Facturación</span>
+                        <AnimatedNumber 
+                          key={`${animationKey}-total-product-revenue`}
+                          value={Object.values(productRevenues).reduce((sum, p) => sum + p.revenue, 0)}
+                          decimals={2}
+                          prefix="$"
+                          className="font-bold text-green-500"
+                        />
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="font-semibold text-red-500">Total Costos de Entrega</span>
+                        <AnimatedNumber 
+                          key={`${animationKey}-total-delivery`}
+                          value={Object.values(productRevenues).reduce((sum, p) => sum + p.deliveryCost, 0)}
+                          decimals={2}
+                          prefix="$"
+                          className="font-bold text-red-500"
+                        />
+                      </div>
+                      <div className="flex justify-between text-sm pt-2 border-t border-border">
+                        <span className="font-semibold text-primary">Margen Total</span>
+                        <AnimatedNumber 
+                          key={`${animationKey}-total-margin`}
+                          value={Object.values(productRevenues).reduce((sum, p) => sum + p.margin, 0)}
+                          decimals={2}
+                          prefix="$"
+                          className="font-bold text-primary"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
 
             {/* Products Revenue Section - RESULTADOS Y RENDIMIENTO POR PRODUCTO */}
             {saleNodes.length > 0 && Object.keys(productRevenues).length > 0 && (
