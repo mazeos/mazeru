@@ -129,8 +129,11 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
       totalLeads += data.leads || 0;
     });
 
-    // Calculate sales and revenue from sale nodes
-    const saleNodes = nodes.filter(n => n.data.type === 'funnel' && n.data.elementType === 'sale');
+    // Calculate sales and revenue from sale nodes (sale, closer, checkout)
+    const saleNodes = nodes.filter(n => 
+      n.data.type === 'funnel' && 
+      (n.data.elementType === 'sale' || n.data.elementType === 'closer' || n.data.elementType === 'checkout')
+    );
     saleNodes.forEach(node => {
       totalSales += node.data.leadsOut || 0;
       totalRevenue += node.data.revenue || 0;
@@ -182,8 +185,11 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
 
   const results = calculateResults();
   const trafficNodes = nodes.filter(n => n.data.type === 'traffic');
-  const funnelNodes = nodes.filter(n => n.data.type === 'funnel' && n.data.elementType !== 'sale');
-  const saleNodes = nodes.filter(n => n.data.type === 'funnel' && n.data.elementType === 'sale');
+  const funnelNodes = nodes.filter(n => n.data.type === 'funnel' && n.data.elementType !== 'sale' && n.data.elementType !== 'closer' && n.data.elementType !== 'checkout');
+  const saleNodes = nodes.filter(n => 
+    n.data.type === 'funnel' && 
+    (n.data.elementType === 'sale' || n.data.elementType === 'closer' || n.data.elementType === 'checkout')
+  );
   
   const hasData = (currentNodes || nodes).length > 0;
   
