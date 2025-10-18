@@ -30,7 +30,13 @@ export const SaleNode = ({ data, id }: SaleNodeProps) => {
   const { setNodes } = useReactFlow();
 
   const handleInputChange = (field: keyof FunnelNodeData, value: string) => {
-    const numValue = parseFloat(value) || 0;
+    let numValue = parseFloat(value) || 0;
+    
+    // Validar que la tasa de conversión no sea mayor a 100%
+    if (field === 'conversionRate') {
+      numValue = Math.min(Math.max(numValue, 0), 100);
+    }
+    
     setNodes((nds) =>
       nds.map((node) => {
         if (node.id === id) {
