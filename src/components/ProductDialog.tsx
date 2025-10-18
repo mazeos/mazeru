@@ -26,44 +26,29 @@ interface ProductDialogProps {
 }
 
 export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogProps) => {
-  const [formData, setFormData] = useState<Partial<Product>>({
-    name: '',
-    price: 0,
-    priceType: 'one-time',
-    refundRate: 0,
-    cost: 0,
-  });
-  
-  const [priceOption, setPriceOption] = useState<string>('500');
-  const [customPrice, setCustomPrice] = useState<number>(0);
-
-  // Reset form only when dialog opens (not on every render)
-  useEffect(() => {
-    if (!open) return; // Only run when dialog is open
-    
+  // Initialize with product values or defaults
+  const getInitialFormData = () => {
     if (product) {
-      setFormData({
+      return {
         name: product.name || '',
         price: product.price || 0,
-        priceType: product.priceType || 'one-time',
+        priceType: product.priceType || 'one-time' as ProductType,
         refundRate: product.refundRate || 0,
         cost: product.cost || 0,
-      });
-      setPriceOption(product.price ? 'custom' : '500');
-      setCustomPrice(product.price || 0);
-    } else {
-      setFormData({
-        name: '',
-        price: 0,
-        priceType: 'one-time',
-        refundRate: 0,
-        cost: 0,
-      });
-      setPriceOption('500');
-      setCustomPrice(0);
+      };
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]); // Only depend on 'open' to avoid resetting while typing
+    return {
+      name: '',
+      price: 0,
+      priceType: 'one-time' as ProductType,
+      refundRate: 0,
+      cost: 0,
+    };
+  };
+
+  const [formData, setFormData] = useState<Partial<Product>>(getInitialFormData());
+  const [priceOption, setPriceOption] = useState<string>(product?.price ? 'custom' : '500');
+  const [customPrice, setCustomPrice] = useState<number>(product?.price || 0);
 
   const priceOptions = [
     { label: '$500', value: '500' },
@@ -93,16 +78,16 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
     setPriceOption(value);
     if (value !== 'custom') {
       const price = parseFloat(value);
-      setFormData({ ...formData, price });
+      setFormData(prev => ({ ...prev, price }));
     } else {
-      setFormData({ ...formData, price: customPrice });
+      setFormData(prev => ({ ...prev, price: customPrice }));
     }
   };
 
   const handleCustomPriceChange = (value: string) => {
     const price = parseFloat(value) || 0;
     setCustomPrice(price);
-    setFormData({ ...formData, price });
+    setFormData(prev => ({ ...prev, price }));
   };
 
   const handleSave = () => {
@@ -118,11 +103,19 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
     };
 
     onSave(productData);
+    handleClose();
+  };
+
+  const handleClose = () => {
+    // Reset form on close
+    setFormData(getInitialFormData());
+    setPriceOption(product?.price ? 'custom' : '500');
+    setCustomPrice(product?.price || 0);
     onClose();
   };
 
   return (
-    <Dialog open={open} onOpenChange={onClose}>
+    <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
           <DialogTitle className="text-2xl">
@@ -136,7 +129,7 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
             <Input
               id="name"
               value={formData.name || ''}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+              onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
               placeholder="Ej: Curso de Marketing"
             />
           </div>
@@ -174,7 +167,7 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
             <Label htmlFor="priceType">Tipo de Precio</Label>
             <Select
               value={formData.priceType}
-              onValueChange={(value: ProductType) => setFormData({ ...formData, priceType: value })}
+              onValueChange={(value: ProductType) => setFormData(prev => ({ ...prev, priceType: value }))}
             >
               <SelectTrigger>
                 <SelectValue />
@@ -193,7 +186,7 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
               type="number"
               step="0.01"
               value={formData.refundRate || ''}
-              onChange={(e) => setFormData({ ...formData, refundRate: e.target.value === '' ? 0 : parseFloat(e.target.value) })}
+              onChange={(e) => setFormData(prev => ({ ...prev, refundRate: e.target.value === '' ? 0 : parseFloat(e.target.value) }))}
               placeholder="0"
               min="0"
             />
@@ -206,7 +199,7 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
               type="number"
               step="0.01"
               value={formData.cost || ''}
-              onChange={(e) => setFormData({ ...formData, cost: e.target.value === '' ? 0 : parseFloat(e.target.value) })}
+              onChange={(e) => setFormData(prev => ({ ...prev, cost: e.target.value === '' ? 0 : parseFloat(e.target.value) }))}
               placeholder="0"
               min="0"
             />
@@ -214,7 +207,7 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="outline" onClick={handleClose}>
             Cancelar
           </Button>
           <Button onClick={handleSave} disabled={!formData.name || formData.price === undefined}>
