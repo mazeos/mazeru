@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -26,20 +26,43 @@ interface ProductDialogProps {
 }
 
 export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogProps) => {
-  const [formData, setFormData] = useState<Partial<Product>>(
-    product || {
-      name: '',
-      price: 0,
-      priceType: 'one-time',
-      refundRate: 0,
-      cost: 0,
-    }
-  );
+  const [formData, setFormData] = useState<Partial<Product>>({
+    name: '',
+    price: 0,
+    priceType: 'one-time',
+    refundRate: 0,
+    cost: 0,
+  });
   
-  const [priceOption, setPriceOption] = useState<string>(
-    product?.price ? 'custom' : '500'
-  );
-  const [customPrice, setCustomPrice] = useState<number>(product?.price || 0);
+  const [priceOption, setPriceOption] = useState<string>('500');
+  const [customPrice, setCustomPrice] = useState<number>(0);
+
+  // Reset form when dialog opens or product changes
+  useEffect(() => {
+    if (open) {
+      if (product) {
+        setFormData({
+          name: product.name || '',
+          price: product.price || 0,
+          priceType: product.priceType || 'one-time',
+          refundRate: product.refundRate || 0,
+          cost: product.cost || 0,
+        });
+        setPriceOption(product.price ? 'custom' : '500');
+        setCustomPrice(product.price || 0);
+      } else {
+        setFormData({
+          name: '',
+          price: 0,
+          priceType: 'one-time',
+          refundRate: 0,
+          cost: 0,
+        });
+        setPriceOption('500');
+        setCustomPrice(0);
+      }
+    }
+  }, [open, product]);
 
   const priceOptions = [
     { label: '$500', value: '500' },
