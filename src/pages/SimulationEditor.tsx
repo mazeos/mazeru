@@ -70,6 +70,11 @@ const SimulationEditor = () => {
           priceType: p.price_type as 'one-time' | 'subscription',
           refundRate: p.refund_rate,
           cost: p.cost,
+          implementationFee: p.implementation_fee || 0,
+          implementationMonths: p.implementation_months || 0,
+          hasRecurring: p.has_recurring || false,
+          recurringAmount: p.recurring_amount || 0,
+          recurringMonths: p.recurring_months || 0,
           client_id: p.client_id,
           user_id: p.user_id,
           created_at: p.created_at

@@ -53,6 +53,11 @@ export const ProductsManager = ({ open, onClose, products, onProductsChange, cli
         priceType: p.price_type as 'one-time' | 'subscription',
         refundRate: p.refund_rate,
         cost: p.cost,
+        implementationFee: p.implementation_fee || 0,
+        implementationMonths: p.implementation_months || 0,
+        hasRecurring: p.has_recurring || false,
+        recurringAmount: p.recurring_amount || 0,
+        recurringMonths: p.recurring_months || 0,
         client_id: p.client_id,
         user_id: p.user_id,
         created_at: p.created_at
@@ -86,6 +91,11 @@ export const ProductsManager = ({ open, onClose, products, onProductsChange, cli
           price_type: product.priceType,
           refund_rate: product.refundRate,
           cost: product.cost,
+          implementation_fee: product.implementationFee || 0,
+          implementation_months: product.implementationMonths || 0,
+          has_recurring: product.hasRecurring || false,
+          recurring_amount: product.recurringAmount || 0,
+          recurring_months: product.recurringMonths || 0,
           client_id: clientId,
           user_id: user.id
         }]);
@@ -125,7 +135,12 @@ export const ProductsManager = ({ open, onClose, products, onProductsChange, cli
             price: product.price,
             price_type: product.priceType,
             refund_rate: product.refundRate,
-            cost: product.cost
+            cost: product.cost,
+            implementation_fee: product.implementationFee || 0,
+            implementation_months: product.implementationMonths || 0,
+            has_recurring: product.hasRecurring || false,
+            recurring_amount: product.recurringAmount || 0,
+            recurring_months: product.recurringMonths || 0
           })
           .eq('id', product.id);
 
@@ -140,6 +155,11 @@ export const ProductsManager = ({ open, onClose, products, onProductsChange, cli
             price_type: product.priceType,
             refund_rate: product.refundRate,
             cost: product.cost,
+            implementation_fee: product.implementationFee || 0,
+            implementation_months: product.implementationMonths || 0,
+            has_recurring: product.hasRecurring || false,
+            recurring_amount: product.recurringAmount || 0,
+            recurring_months: product.recurringMonths || 0,
             client_id: clientId,
             user_id: user.id
           }]);

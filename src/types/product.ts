@@ -9,6 +9,16 @@ export interface Product {
   refundRate: number;
   refund_rate?: number; // DB field
   cost: number;
+  implementationFee?: number;
+  implementation_fee?: number; // DB field
+  implementationMonths?: number;
+  implementation_months?: number; // DB field
+  hasRecurring?: boolean;
+  has_recurring?: boolean; // DB field
+  recurringAmount?: number;
+  recurring_amount?: number; // DB field
+  recurringMonths?: number;
+  recurring_months?: number; // DB field
   client_id?: string; // DB field
   user_id?: string; // DB field
   created_at?: string; // DB field

@@ -49,10 +49,15 @@ export type Database = {
           client_id: string
           cost: number | null
           created_at: string | null
+          has_recurring: boolean | null
           id: string
+          implementation_fee: number | null
+          implementation_months: number | null
           name: string
           price: number
           price_type: string
+          recurring_amount: number | null
+          recurring_months: number | null
           refund_rate: number | null
           user_id: string
         }
@@ -60,10 +65,15 @@ export type Database = {
           client_id: string
           cost?: number | null
           created_at?: string | null
+          has_recurring?: boolean | null
           id?: string
+          implementation_fee?: number | null
+          implementation_months?: number | null
           name: string
           price: number
           price_type: string
+          recurring_amount?: number | null
+          recurring_months?: number | null
           refund_rate?: number | null
           user_id: string
         }
@@ -71,10 +81,15 @@ export type Database = {
           client_id?: string
           cost?: number | null
           created_at?: string | null
+          has_recurring?: boolean | null
           id?: string
+          implementation_fee?: number | null
+          implementation_months?: number | null
           name?: string
           price?: number
           price_type?: string
+          recurring_amount?: number | null
+          recurring_months?: number | null
           refund_rate?: number | null
           user_id?: string
         }
