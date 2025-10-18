@@ -560,6 +560,74 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
               </div>
             )}
 
+            {/* COSTOS FIJOS Section */}
+            {parseFloat(results.totalFixedExpenses) > 0 && (
+              <div className="bg-card rounded-lg border border-border">
+                <button
+                  onClick={() => toggleSection('summary')}
+                  className="w-full p-3 flex items-center justify-between hover:bg-muted/50 transition-colors rounded-t-lg"
+                >
+                  <div className="flex items-center gap-2">
+                    <ChevronDown className={`h-4 w-4 transition-transform ${openSections.summary ? '' : '-rotate-90'}`} />
+                    <span className="font-semibold text-sm">Costos Fijos del Negocio</span>
+                  </div>
+                  <span className="text-xs bg-red-500/10 text-red-500 px-2 py-1 rounded">
+                    {fixedExpenses.filter(e => e.expense_type === 'recurring').length}
+                  </span>
+                </button>
+                
+                {openSections.summary && (
+                  <div className="p-3 space-y-3 border-t border-border">
+                    <p className="text-xs text-muted-foreground mb-2">Gastos Mensuales Recurrentes</p>
+                    
+                    {fixedExpenses
+                      .filter(expense => expense.expense_type === 'recurring')
+                      .map(expense => {
+                        let monthlyAmount = expense.amount;
+                        if (expense.recurrence_frequency === 'quarterly') {
+                          monthlyAmount = expense.amount / 3;
+                        } else if (expense.recurrence_frequency === 'semi_annual') {
+                          monthlyAmount = expense.amount / 6;
+                        } else if (expense.recurrence_frequency === 'annual') {
+                          monthlyAmount = expense.amount / 12;
+                        }
+
+                        const frequencyLabel = expense.recurrence_frequency === 'monthly' ? 'Mensual' :
+                          expense.recurrence_frequency === 'quarterly' ? 'Trimestral' :
+                          expense.recurrence_frequency === 'semi_annual' ? 'Semestral' : 'Anual';
+
+                        return (
+                          <div key={expense.id} className="flex justify-between text-sm py-1 border-b border-border/30 last:border-0">
+                            <div>
+                              <span className="text-muted-foreground">{expense.name}</span>
+                              <span className="text-xs text-muted-foreground/60 ml-2">({frequencyLabel})</span>
+                            </div>
+                            <AnimatedNumber 
+                              key={`${animationKey}-expense-${expense.id}`}
+                              value={monthlyAmount}
+                              decimals={2}
+                              prefix="$"
+                              className="font-semibold text-red-500"
+                            />
+                          </div>
+                        );
+                      })}
+                    
+                    <div className="flex justify-between text-sm pt-2 border-t border-border">
+                      <span className="font-semibold text-red-500">Total Mensual</span>
+                      <AnimatedNumber 
+                        key={`${animationKey}-total-fixed-expenses`}
+                        value={parseFloat(results.totalFixedExpenses)}
+                        decimals={2}
+                        prefix="$"
+                        className="font-bold text-red-500"
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* FACTURACIÓN Section */}
             <div className="bg-card rounded-lg border border-border">
               <button
