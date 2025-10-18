@@ -60,10 +60,13 @@ const organicTrafficSources: ElementConfig[] = [
 const networkingTrafficSources: ElementConfig[] = [
   { type: 'traffic', subtype: 'word-of-mouth', label: 'Boca a Boca', icon: MessageSquare, color: 'text-blue-500' },
   { type: 'traffic', subtype: 'referrals', label: 'Referidos', icon: UserPlus, color: 'text-blue-500' },
+  { type: 'traffic', subtype: 'affiliates', label: 'Afiliados', icon: Users, color: 'text-blue-500' },
 ];
 
 const coldOutreachSources: ElementConfig[] = [
-  { type: 'traffic', subtype: 'affiliates', label: 'Afiliados', icon: Users, color: 'text-cyan-500' },
+  { type: 'traffic', subtype: 'cold-calls', label: 'Llamadas en Frío', icon: Phone, color: 'text-cyan-500' },
+  { type: 'traffic', subtype: 'cold-ig-dm', label: 'IG DM en Frío', icon: Instagram, color: 'text-cyan-500' },
+  { type: 'traffic', subtype: 'cold-email', label: 'Email en Frío', icon: Mail, color: 'text-cyan-500' },
 ];
 
 const marketingElements: ElementConfig[] = [
