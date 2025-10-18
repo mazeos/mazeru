@@ -6,9 +6,14 @@ export interface Product {
   price: number;
   priceType: ProductType;
   price_type?: string; // DB field
+  installments?: number; // Number of payment installments
   acquisitionCost: number;
   acquisition_cost?: number; // DB field
   cost: number;
+  targetClients?: number; // Target number of clients
+  target_clients?: number; // DB field
+  targetMonths?: number; // Target timeframe in months
+  target_months?: number; // DB field
   isService?: boolean; // true = Done For You, false = Infoproducto
   is_service?: boolean; // DB field
   implementationFee?: number;

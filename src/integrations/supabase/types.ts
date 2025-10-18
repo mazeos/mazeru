@@ -55,12 +55,15 @@ export type Database = {
           id: string
           implementation_fee: number | null
           implementation_months: number | null
+          installments: number | null
           is_service: boolean | null
           name: string
           price: number
           price_type: string
           recurring_amount: number | null
           recurring_months: number | null
+          target_clients: number | null
+          target_months: number | null
           user_id: string
         }
         Insert: {
@@ -73,12 +76,15 @@ export type Database = {
           id?: string
           implementation_fee?: number | null
           implementation_months?: number | null
+          installments?: number | null
           is_service?: boolean | null
           name: string
           price: number
           price_type: string
           recurring_amount?: number | null
           recurring_months?: number | null
+          target_clients?: number | null
+          target_months?: number | null
           user_id: string
         }
         Update: {
@@ -91,12 +97,15 @@ export type Database = {
           id?: string
           implementation_fee?: number | null
           implementation_months?: number | null
+          installments?: number | null
           is_service?: boolean | null
           name?: string
           price?: number
           price_type?: string
           recurring_amount?: number | null
           recurring_months?: number | null
+          target_clients?: number | null
+          target_months?: number | null
           user_id?: string
         }
         Relationships: [
