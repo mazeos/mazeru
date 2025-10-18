@@ -2,7 +2,7 @@ import { Goal } from '@/types/goal';
 import { Product } from '@/types/product';
 import { Card } from './ui/card';
 import { Button } from './ui/button';
-import { MoreVertical, Trash2, Edit, TrendingUp, DollarSign, Users, Calendar } from 'lucide-react';
+import { MoreVertical, Trash2, Edit, TrendingUp, DollarSign, Users, TrendingDown, Banknote } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,6 +19,12 @@ interface GoalCardProps {
 }
 
 export const GoalCard = ({ goal, product, onEdit, onDelete }: GoalCardProps) => {
+  // Calculate total revenue and net profit
+  const productPrice = product?.price || 0;
+  const totalRevenue = productPrice * goal.targetClients;
+  const totalCosts = (goal.targetAcquisitionCost + goal.targetServiceCost) * goal.targetClients;
+  const netProfit = totalRevenue - totalCosts;
+  
   const getRatioColor = (ratio: number) => {
     if (ratio === 0) return 'text-muted-foreground';
     if (ratio <= 0.33) return 'text-green-500';
@@ -66,7 +72,7 @@ export const GoalCard = ({ goal, product, onEdit, onDelete }: GoalCardProps) => 
       </div>
 
       {/* Key Metrics */}
-      <div className="grid grid-cols-2 gap-4 mb-4">
+      <div className="grid grid-cols-3 gap-4 mb-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-muted-foreground text-sm">
             <Users className="h-3 w-3" />
@@ -77,21 +83,10 @@ export const GoalCard = ({ goal, product, onEdit, onDelete }: GoalCardProps) => 
 
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-muted-foreground text-sm">
-            <Calendar className="h-3 w-3" />
-            <span>Meses</span>
-          </div>
-          <p className="text-xl font-bold">{goal.projectionMonths}</p>
-        </div>
-      </div>
-
-      {/* LTV & CAC */}
-      <div className="grid grid-cols-2 gap-4 mb-4 pb-4 border-b border-border">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2 text-muted-foreground text-sm">
             <TrendingUp className="h-3 w-3" />
             <span>LTV</span>
           </div>
-          <p className="text-lg font-semibold text-primary">
+          <p className="text-xl font-bold text-primary">
             ${(goal.calculatedLtv || 0).toLocaleString()}
           </p>
         </div>
@@ -99,10 +94,33 @@ export const GoalCard = ({ goal, product, onEdit, onDelete }: GoalCardProps) => 
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-muted-foreground text-sm">
             <DollarSign className="h-3 w-3" />
-            <span>CAC</span>
+            <span>CAC deseado</span>
           </div>
-          <p className="text-lg font-semibold">
-            ${(goal.calculatedCac || 0).toLocaleString()}
+          <p className="text-xl font-bold">
+            ${goal.targetAcquisitionCost.toLocaleString()}
+          </p>
+        </div>
+      </div>
+
+      {/* Revenue & Profit */}
+      <div className="grid grid-cols-2 gap-4 mb-4 pb-4 border-b border-border">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2 text-muted-foreground text-sm">
+            <Banknote className="h-3 w-3" />
+            <span>Facturación Total</span>
+          </div>
+          <p className="text-lg font-semibold text-green-600">
+            ${totalRevenue.toLocaleString()}
+          </p>
+        </div>
+
+        <div className="space-y-1">
+          <div className="flex items-center gap-2 text-muted-foreground text-sm">
+            <TrendingDown className="h-3 w-3" />
+            <span>Ganancia Neta Total</span>
+          </div>
+          <p className={`text-lg font-semibold ${netProfit >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+            ${netProfit.toLocaleString()}
           </p>
         </div>
       </div>
