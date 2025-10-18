@@ -66,12 +66,12 @@ export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
         {isAdsSource && (
           <div className="bg-card border border-border rounded px-3 py-1 flex items-center gap-2 shadow-md">
             <DollarSign className="h-4 w-4 text-primary" />
-            <span className="font-bold text-lg">${formatNumber(investment, 2)}</span>
+            <span className="font-bold text-xl">${formatNumber(investment, 2)}</span>
           </div>
         )}
         <div className="bg-card border border-border rounded px-3 py-1 flex items-center gap-2 shadow-md">
           <Users className="h-4 w-4 text-secondary" />
-          <span className="font-bold text-lg">{formatNumber(leads)}</span>
+          <span className="font-bold text-xl">{formatNumber(leads)}</span>
         </div>
       </div>
 

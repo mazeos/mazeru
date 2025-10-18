@@ -49,15 +49,15 @@ export const SaleNode = ({ data, id }: SaleNodeProps) => {
       <div className="absolute -top-20 right-0 flex flex-col gap-1">
         <div className="bg-card border border-border rounded px-3 py-1 flex items-center gap-2 shadow-md">
           <DollarSign className="h-4 w-4 text-green-500" />
-          <span className="font-bold text-lg">${formatNumber(revenue, 2)}</span>
+          <span className="font-bold text-xl">${formatNumber(revenue, 2)}</span>
         </div>
         <div className="bg-card border border-border rounded px-3 py-1 flex items-center gap-2 shadow-md">
           <CheckCircle2 className="h-4 w-4 text-green-500" />
-          <span className="font-bold text-lg">{formatNumber(sales)}</span>
+          <span className="font-bold text-xl">{formatNumber(sales)}</span>
         </div>
         <div className="bg-card border border-border rounded px-3 py-1 flex items-center gap-2 shadow-md">
           <Users className="h-4 w-4 text-primary" />
-          <span className="font-bold text-lg">{formatNumber(data.leadsIn || 0)}</span>
+          <span className="font-bold text-xl">{formatNumber(data.leadsIn || 0)}</span>
         </div>
       </div>
 
