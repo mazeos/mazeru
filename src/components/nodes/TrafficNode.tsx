@@ -89,7 +89,7 @@ export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
                 <Input
                   type="number"
                   placeholder="0"
-                  defaultValue={data.cpm}
+                  value={data.cpm || 0}
                   onChange={(e) => handleInputChange('cpm', e.target.value)}
                   className="h-8 text-sm"
                 />
@@ -100,7 +100,7 @@ export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
                 <Input
                   type="number"
                   placeholder="0"
-                  defaultValue={data.impressions}
+                  value={data.impressions || 0}
                   onChange={(e) => handleInputChange('impressions', e.target.value)}
                   className="h-8 text-sm"
                 />
@@ -112,7 +112,7 @@ export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
                   type="number"
                   step="0.1"
                   placeholder="0"
-                  defaultValue={data.ctr}
+                  value={data.ctr || 0}
                   onChange={(e) => handleInputChange('ctr', e.target.value)}
                   className="h-8 text-sm"
                 />
@@ -124,7 +124,7 @@ export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
               <Input
                 type="number"
                 placeholder="0"
-                defaultValue={data.leads}
+                value={data.leads || 0}
                 onChange={(e) => handleInputChange('leads', e.target.value)}
                 className="h-8 text-sm"
               />
