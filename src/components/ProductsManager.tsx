@@ -84,7 +84,7 @@ export const ProductsManager = ({ open, onClose, products, onProductsChange, cli
           name: `${product.name} (Copia)`,
           price: product.price,
           price_type: product.priceType,
-          refund_rate: product.refundRate,
+          acquisition_cost: product.refundRate,
           cost: product.cost,
           client_id: clientId,
           user_id: user.id
@@ -124,7 +124,7 @@ export const ProductsManager = ({ open, onClose, products, onProductsChange, cli
             name: product.name,
             price: product.price,
             price_type: product.priceType,
-            refund_rate: product.refundRate,
+            acquisition_cost: product.refundRate,
             cost: product.cost
           })
           .eq('id', product.id);
@@ -138,7 +138,7 @@ export const ProductsManager = ({ open, onClose, products, onProductsChange, cli
             name: product.name,
             price: product.price,
             price_type: product.priceType,
-            refund_rate: product.refundRate,
+            acquisition_cost: product.refundRate,
             cost: product.cost,
             client_id: clientId,
             user_id: user.id
