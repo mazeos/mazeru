@@ -582,7 +582,7 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
             )}
 
             {/* COSTOS FIJOS Section */}
-            {parseFloat(results.totalFixedExpenses) > 0 && (
+            {fixedExpenses.filter(e => e.expense_type === 'recurring').length > 0 && (
               <div className="bg-card rounded-lg border border-border">
                 <button
                   onClick={() => toggleSection('summary')}
