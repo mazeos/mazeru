@@ -6,6 +6,8 @@ import { Play } from 'lucide-react';
 import { formatNumber } from '@/lib/utils';
 import { AnimatedNumber } from './AnimatedNumber';
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
+import { supabase } from '@/integrations/supabase/client';
+import { FixedExpense } from '@/types/expense';
 
 interface SimulationResultsProps {
   nodes: Node[];
@@ -13,9 +15,10 @@ interface SimulationResultsProps {
   onSimulate: () => void;
   currentNodes?: Node[];
   currentEdges?: Edge[];
+  clientId?: string;
 }
 
-export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, currentEdges }: SimulationResultsProps) => {
+export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, currentEdges, clientId }: SimulationResultsProps) => {
   const [openSections, setOpenSections] = useState({
     traffic: true,
     funnel: true,
@@ -26,6 +29,46 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
   
   const [isAnimating, setIsAnimating] = useState(false);
   const [animationKey, setAnimationKey] = useState(0);
+  const [fixedExpenses, setFixedExpenses] = useState<FixedExpense[]>([]);
+
+  // Load fixed expenses
+  useEffect(() => {
+    const loadFixedExpenses = async () => {
+      if (!clientId) return;
+
+      const { data, error } = await supabase
+        .from('fixed_expenses')
+        .select('*')
+        .eq('client_id', clientId);
+
+      if (error) {
+        console.error('Error loading fixed expenses:', error);
+        return;
+      }
+
+      if (data) {
+        const mappedExpenses: FixedExpense[] = data.map(e => ({
+          id: e.id,
+          user_id: e.user_id,
+          client_id: e.client_id,
+          name: e.name,
+          category: e.category as any,
+          expense_type: e.expense_type as any,
+          expenseType: e.expense_type as any,
+          amount: e.amount,
+          recurrence_frequency: e.recurrence_frequency as any,
+          recurrenceFrequency: e.recurrence_frequency as any,
+          product_ids: e.product_ids || [],
+          productIds: e.product_ids || [],
+          created_at: e.created_at,
+          updated_at: e.updated_at,
+        }));
+        setFixedExpenses(mappedExpenses);
+      }
+    };
+
+    loadFixedExpenses();
+  }, [clientId]);
 
   const toggleSection = (section: keyof typeof openSections) => {
     setOpenSections(prev => ({ ...prev, [section]: !prev[section] }));
@@ -76,15 +119,39 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
       totalRevenue += node.data.revenue || 0;
     });
 
+    // Calculate monthly fixed expenses
+    let totalFixedExpenses = 0;
+    fixedExpenses.forEach(expense => {
+      if (expense.expense_type === 'one_time') {
+        // One-time expenses are not included in monthly calculations
+        return;
+      }
+      
+      // For recurring expenses, convert to monthly amount
+      let monthlyAmount = expense.amount;
+      if (expense.recurrence_frequency === 'quarterly') {
+        monthlyAmount = expense.amount / 3;
+      } else if (expense.recurrence_frequency === 'semi_annual') {
+        monthlyAmount = expense.amount / 6;
+      } else if (expense.recurrence_frequency === 'annual') {
+        monthlyAmount = expense.amount / 12;
+      }
+      
+      totalFixedExpenses += monthlyAmount;
+    });
+
     const roas = totalInvestment > 0 ? (totalRevenue / totalInvestment) : 0;
     const cpa = totalSales > 0 ? (totalInvestment / totalSales) : 0;
     const conversionRate = totalLeads > 0 ? ((totalSales / totalLeads) * 100) : 0;
+    const netProfit = totalRevenue - totalInvestment - totalFixedExpenses;
 
     return {
       totalInvestment: totalInvestment.toFixed(2),
       totalLeads,
       totalSales,
       totalRevenue: totalRevenue.toFixed(2),
+      totalFixedExpenses: totalFixedExpenses.toFixed(2),
+      netProfit: netProfit.toFixed(2),
       roas: roas.toFixed(2),
       cpa: cpa.toFixed(2),
       conversionRate: conversionRate.toFixed(2),
@@ -538,13 +605,25 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
               
               {openSections.summary && (
                 <div className="p-3 space-y-3 border-t border-border">
+                  {parseFloat(results.totalFixedExpenses) > 0 && (
+                    <div className="flex justify-between text-sm pb-2 border-b border-border/50">
+                      <span className="text-muted-foreground">Costos Fijos (Mensuales)</span>
+                      <AnimatedNumber 
+                        key={`${animationKey}-fixed-expenses`}
+                        value={parseFloat(results.totalFixedExpenses)}
+                        decimals={2}
+                        prefix="-$"
+                        className="font-semibold text-red-500"
+                      />
+                    </div>
+                  )}
                   <div className="flex items-center gap-2 p-2 bg-green-500/5 rounded animate-scale-in">
                     <DollarSign className="h-4 w-4 text-green-500" />
                     <div className="flex-1">
                       <p className="text-xs text-muted-foreground">Ganancia Neta</p>
                       <AnimatedNumber 
                         key={`${animationKey}-net-profit`}
-                        value={parseFloat(results.totalRevenue) - parseFloat(results.totalInvestment)}
+                        value={parseFloat(results.netProfit)}
                         decimals={2}
                         prefix="$"
                         className="text-lg font-bold text-green-500"

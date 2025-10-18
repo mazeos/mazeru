@@ -395,6 +395,7 @@ const SimulationEditor = () => {
               onSimulate={() => handleSimulate(nodes, edges)}
               currentNodes={nodes}
               currentEdges={edges}
+              clientId={client?.id}
             />
           </div>
         </div>
