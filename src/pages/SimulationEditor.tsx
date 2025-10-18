@@ -385,6 +385,7 @@ const SimulationEditor = () => {
               onEdgesChange={handleEdgesChange}
               isDrawingMode={isDrawingMode}
               onDrawingModeChange={setIsDrawingMode}
+              clientId={client?.id}
             />
           </div>
 

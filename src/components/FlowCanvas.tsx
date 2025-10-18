@@ -20,11 +20,14 @@ import { TrafficNode } from './nodes/TrafficNode';
 import { FunnelNode } from './nodes/FunnelNode';
 import { SaleNode } from './nodes/SaleNode';
 import { SalesNode } from './nodes/SalesNode';
+import { ExpenseNode } from './nodes/ExpenseNode';
 import { NodeData } from '@/types/flow';
 import { Product } from '@/types/product';
+import { FixedExpense } from '@/types/expense';
 import { DrawingToolbar, DrawingTool } from './DrawingToolbar';
 import { X, Trash2 } from 'lucide-react';
 import { Button } from './ui/button';
+import { supabase } from '@/integrations/supabase/client';
 
 // Custom Edge Component with Delete Button
 const CustomEdge = ({
@@ -137,6 +140,7 @@ const nodeTypes: NodeTypes = {
   sale: SaleNode,
   closer: SalesNode,
   checkout: SalesNode,
+  expense: ExpenseNode,
 };
 
 const edgeTypes = {
@@ -155,6 +159,7 @@ interface FlowCanvasProps {
   onEdgesChange?: (edges: Edge[]) => void;
   isDrawingMode?: boolean;
   onDrawingModeChange?: (mode: boolean) => void;
+  clientId?: string;
 }
 
 export const FlowCanvas = ({ 
@@ -165,16 +170,116 @@ export const FlowCanvas = ({
   onNodesChange: onNodesChangeCallback,
   onEdgesChange: onEdgesChangeCallback,
   isDrawingMode = false,
-  onDrawingModeChange
+  onDrawingModeChange,
+  clientId
 }: FlowCanvasProps) => {
   const [nodes, setNodes, onNodesChangeInternal] = useNodesState(providedInitialNodes);
   const [edges, setEdges, onEdgesChangeInternal] = useEdgesState(providedInitialEdges);
   const [activeTool, setActiveTool] = useState<DrawingTool>('draw');
   const [selectedNodes, setSelectedNodes] = useState<string[]>([]);
+  const [fixedExpenses, setFixedExpenses] = useState<FixedExpense[]>([]);
   const drawingCanvasRef = useRef<HTMLCanvasElement>(null);
   const fabricCanvasRef = useRef<FabricCanvas | null>(null);
   const laserTimeoutRef = useRef<NodeJS.Timeout>();
   const updateTimeoutRef = useRef<NodeJS.Timeout>();
+
+  // Load fixed expenses and create expense node
+  useEffect(() => {
+    const loadFixedExpenses = async () => {
+      if (!clientId) return;
+
+      const { data, error } = await supabase
+        .from('fixed_expenses')
+        .select('*')
+        .eq('client_id', clientId);
+
+      if (error) {
+        console.error('Error loading fixed expenses:', error);
+        return;
+      }
+
+      if (data) {
+        const mappedExpenses: FixedExpense[] = data.map(e => ({
+          id: e.id,
+          user_id: e.user_id,
+          client_id: e.client_id,
+          name: e.name,
+          category: e.category as any,
+          expense_type: e.expense_type as any,
+          expenseType: e.expense_type as any,
+          amount: e.amount,
+          recurrence_frequency: e.recurrence_frequency as any,
+          recurrenceFrequency: e.recurrence_frequency as any,
+          product_ids: e.product_ids || [],
+          productIds: e.product_ids || [],
+          created_at: e.created_at,
+          updated_at: e.updated_at,
+        }));
+        setFixedExpenses(mappedExpenses);
+
+        // Calculate monthly fixed expenses
+        let totalMonthly = 0;
+        mappedExpenses.forEach(expense => {
+          if (expense.expense_type === 'one_time') return;
+          
+          let monthlyAmount = expense.amount;
+          if (expense.recurrence_frequency === 'quarterly') {
+            monthlyAmount = expense.amount / 3;
+          } else if (expense.recurrence_frequency === 'semi_annual') {
+            monthlyAmount = expense.amount / 6;
+          } else if (expense.recurrence_frequency === 'annual') {
+            monthlyAmount = expense.amount / 12;
+          }
+          
+          totalMonthly += monthlyAmount;
+        });
+
+        // Check if expense node already exists
+        const expenseNodeExists = providedInitialNodes.some(n => n.type === 'expense');
+        
+        if (!expenseNodeExists && mappedExpenses.length > 0) {
+          // Create expense node at a visible position
+          const expenseNode: Node = {
+            id: 'expense-fixed',
+            type: 'expense',
+            position: { x: 100, y: 500 },
+            data: {
+              type: 'expense',
+              label: 'Costos Fijos Mensuales',
+              monthlyAmount: totalMonthly,
+              expenseCount: mappedExpenses.length,
+            },
+          };
+
+          setNodes((nds) => {
+            // Only add if not already present
+            if (!nds.some(n => n.id === 'expense-fixed')) {
+              return [...nds, expenseNode];
+            }
+            return nds;
+          });
+        } else if (expenseNodeExists) {
+          // Update existing expense node with new data
+          setNodes((nds) =>
+            nds.map(node => 
+              node.type === 'expense'
+                ? {
+                    ...node,
+                    data: {
+                      ...node.data,
+                      monthlyAmount: totalMonthly,
+                      expenseCount: mappedExpenses.length,
+                    }
+                  }
+                : node
+            )
+          );
+        }
+      }
+    };
+
+    loadFixedExpenses();
+  }, [clientId, providedInitialNodes]);
 
   // Sync with external node updates (e.g., from simulation)
   useEffect(() => {
