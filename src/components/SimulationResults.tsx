@@ -264,7 +264,7 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
               )}
             </div>
 
-            {/* Products Revenue Section */}
+            {/* Products Revenue Section - RESULTADOS Y RENDIMIENTO POR PRODUCTO */}
             {saleNodes.length > 0 && Object.keys(productRevenues).length > 0 && (
               <div className="bg-card rounded-lg border border-border">
                 <button
@@ -273,7 +273,7 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
                 >
                   <div className="flex items-center gap-2">
                     <ChevronDown className={`h-4 w-4 transition-transform ${openSections.products ? '' : '-rotate-90'}`} />
-                    <span className="font-semibold text-sm">Productos</span>
+                    <span className="font-semibold text-sm">Resultados y Rendimiento por Producto</span>
                   </div>
                   <span className="text-xs bg-green-500/10 text-green-500 px-2 py-1 rounded">
                     {Object.keys(productRevenues).length}
@@ -348,7 +348,69 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
               </div>
             )}
 
-            {/* Adspend Breakdown Section */}
+            {/* CAC Section */}
+            <div className="bg-card rounded-lg border border-border">
+              <button
+                onClick={() => toggleSection('summary')}
+                className="w-full p-3 flex items-center justify-between hover:bg-muted/50 transition-colors rounded-t-lg"
+              >
+                <div className="flex items-center gap-2">
+                  <ChevronDown className={`h-4 w-4 transition-transform ${openSections.summary ? '' : '-rotate-90'}`} />
+                  <span className="font-semibold text-sm">CAC</span>
+                </div>
+              </button>
+              
+              {openSections.summary && (
+                <div className="p-3 space-y-3 border-t border-border">
+                  <div className="flex items-center gap-2 p-2 bg-primary/5 rounded animate-scale-in">
+                    <DollarSign className="h-4 w-4 text-primary" />
+                    <div className="flex-1">
+                      <p className="text-xs text-muted-foreground">Costo por Adquisición</p>
+                      <AnimatedNumber 
+                        key={`${animationKey}-cpa`}
+                        value={parseFloat(results.cpa)}
+                        decimals={2}
+                        prefix="$"
+                        className="text-lg font-bold text-primary"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* ROAS Section */}
+            <div className="bg-card rounded-lg border border-border">
+              <button
+                onClick={() => toggleSection('summary')}
+                className="w-full p-3 flex items-center justify-between hover:bg-muted/50 transition-colors rounded-t-lg"
+              >
+                <div className="flex items-center gap-2">
+                  <ChevronDown className={`h-4 w-4 transition-transform ${openSections.summary ? '' : '-rotate-90'}`} />
+                  <span className="font-semibold text-sm">ROAS</span>
+                </div>
+              </button>
+              
+              {openSections.summary && (
+                <div className="p-3 space-y-3 border-t border-border">
+                  <div className="flex items-center gap-2 p-2 bg-green-500/5 rounded animate-scale-in">
+                    <TrendingUp className="h-4 w-4 text-green-500" />
+                    <div className="flex-1">
+                      <p className="text-xs text-muted-foreground">Retorno de Inversión Publicitaria</p>
+                      <AnimatedNumber 
+                        key={`${animationKey}-roas`}
+                        value={parseFloat(results.roas)}
+                        decimals={2}
+                        suffix="x"
+                        className="text-lg font-bold text-green-500"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Adspend Breakdown Section - GASTOS POR DAR SERVICIO */}
             {Object.keys(adspendBySource).length > 0 && (
               <div className="bg-card rounded-lg border border-border">
                 <button
@@ -357,7 +419,7 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
                 >
                   <div className="flex items-center gap-2">
                     <ChevronDown className={`h-4 w-4 transition-transform ${openSections.adspend ? '' : '-rotate-90'}`} />
-                    <span className="font-semibold text-sm">Desglose de Adspend</span>
+                    <span className="font-semibold text-sm">Gastos por Dar Servicio</span>
                   </div>
                   <span className="text-xs bg-primary/10 text-primary px-2 py-1 rounded">
                     {Object.keys(adspendBySource).length}
@@ -431,7 +493,7 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
               </div>
             )}
 
-            {/* Summary Section */}
+            {/* FACTURACIÓN Section */}
             <div className="bg-card rounded-lg border border-border">
               <button
                 onClick={() => toggleSection('summary')}
@@ -439,95 +501,53 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
               >
                 <div className="flex items-center gap-2">
                   <ChevronDown className={`h-4 w-4 transition-transform ${openSections.summary ? '' : '-rotate-90'}`} />
-                  <span className="font-semibold text-sm">Resumen General</span>
+                  <span className="font-semibold text-sm">Facturación</span>
                 </div>
               </button>
               
               {openSections.summary && (
                 <div className="p-3 space-y-3 border-t border-border">
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2 p-2 bg-primary/5 rounded animate-scale-in">
-                      <DollarSign className="h-4 w-4 text-primary" />
-                      <div className="flex-1">
-                        <p className="text-xs text-muted-foreground">Inversión Total</p>
-                        <AnimatedNumber 
-                          key={`${animationKey}-summary-investment`}
-                          value={parseFloat(results.totalInvestment)}
-                          decimals={2}
-                          prefix="$"
-                          className="text-lg font-bold text-primary"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2 p-2 bg-secondary/5 rounded animate-scale-in">
-                      <Users className="h-4 w-4 text-secondary" />
-                      <div className="flex-1">
-                        <p className="text-xs text-muted-foreground">Leads Totales</p>
-                        <AnimatedNumber 
-                          key={`${animationKey}-summary-leads`}
-                          value={results.totalLeads}
-                          className="text-lg font-bold text-secondary"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2 p-2 bg-green-500/5 rounded animate-scale-in">
-                      <ShoppingCart className="h-4 w-4 text-green-500" />
-                      <div className="flex-1">
-                        <p className="text-xs text-muted-foreground">Ventas Totales</p>
-                        <AnimatedNumber 
-                          key={`${animationKey}-summary-sales`}
-                          value={results.totalSales}
-                          className="text-lg font-bold text-green-500"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2 p-2 bg-green-500/5 rounded animate-scale-in">
-                      <TrendingUp className="h-4 w-4 text-green-500" />
-                      <div className="flex-1">
-                        <p className="text-xs text-muted-foreground">Facturación Total</p>
-                        <AnimatedNumber 
-                          key={`${animationKey}-summary-revenue`}
-                          value={parseFloat(results.totalRevenue)}
-                          decimals={2}
-                          prefix="$"
-                          className="text-lg font-bold text-green-500"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="pt-2 border-t border-border space-y-2">
-                    <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">ROAS</span>
+                  <div className="flex items-center gap-2 p-2 bg-green-500/5 rounded animate-scale-in">
+                    <TrendingUp className="h-4 w-4 text-green-500" />
+                    <div className="flex-1">
+                      <p className="text-xs text-muted-foreground">Facturación Total</p>
                       <AnimatedNumber 
-                        key={`${animationKey}-roas`}
-                        value={parseFloat(results.roas)}
-                        decimals={2}
-                        suffix="x"
-                        className="font-bold text-green-500"
-                      />
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">CPA (Costo por Adquisición)</span>
-                      <AnimatedNumber 
-                        key={`${animationKey}-cpa`}
-                        value={parseFloat(results.cpa)}
+                        key={`${animationKey}-summary-revenue`}
+                        value={parseFloat(results.totalRevenue)}
                         decimals={2}
                         prefix="$"
-                        className="font-bold"
+                        className="text-lg font-bold text-green-500"
                       />
                     </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">Tasa de Conversión</span>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* GANANCIA NETA Section */}
+            <div className="bg-card rounded-lg border border-border">
+              <button
+                onClick={() => toggleSection('summary')}
+                className="w-full p-3 flex items-center justify-between hover:bg-muted/50 transition-colors rounded-t-lg"
+              >
+                <div className="flex items-center gap-2">
+                  <ChevronDown className={`h-4 w-4 transition-transform ${openSections.summary ? '' : '-rotate-90'}`} />
+                  <span className="font-semibold text-sm">Ganancia Neta</span>
+                </div>
+              </button>
+              
+              {openSections.summary && (
+                <div className="p-3 space-y-3 border-t border-border">
+                  <div className="flex items-center gap-2 p-2 bg-green-500/5 rounded animate-scale-in">
+                    <DollarSign className="h-4 w-4 text-green-500" />
+                    <div className="flex-1">
+                      <p className="text-xs text-muted-foreground">Ganancia Neta</p>
                       <AnimatedNumber 
-                        key={`${animationKey}-conversion`}
-                        value={parseFloat(results.conversionRate)}
+                        key={`${animationKey}-net-profit`}
+                        value={parseFloat(results.totalRevenue) - parseFloat(results.totalInvestment)}
                         decimals={2}
-                        suffix="%"
-                        className="font-bold"
+                        prefix="$"
+                        className="text-lg font-bold text-green-500"
                       />
                     </div>
                   </div>
