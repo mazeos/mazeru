@@ -346,13 +346,16 @@ export const FlowCanvas = ({
         onDragOver={onDragOver}
         nodeTypes={nodeTypes}
         fitView
-        panOnScroll
+        panOnScroll={!isDrawingMode}
         panOnDrag={[1, 2]}
         zoomOnScroll
         zoomOnPinch
         minZoom={0.1}
         maxZoom={2}
         defaultViewport={{ x: 0, y: 0, zoom: 0.8 }}
+        selectionOnDrag
+        selectionKeyCode={null}
+        multiSelectionKeyCode="Shift"
       >
         <Background gap={20} size={2} />
         <Controls />
