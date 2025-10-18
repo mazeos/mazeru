@@ -22,7 +22,11 @@ import {
   ClipboardList,
   Phone,
   Target,
-  DollarSign
+  DollarSign,
+  Film,
+  ImageIcon,
+  PlaySquare,
+  Youtube
 } from 'lucide-react';
 import {
   Tooltip,
@@ -45,6 +49,12 @@ const trafficSources: ElementConfig[] = [
   { type: 'traffic', subtype: 'referrals', label: 'Referidos', icon: UserPlus, color: 'text-primary' },
   { type: 'traffic', subtype: 'organic', label: 'Tráfico Orgánico', icon: TrendingUp, color: 'text-primary' },
   { type: 'traffic', subtype: 'word-of-mouth', label: 'Boca a Boca', icon: MessageSquare, color: 'text-primary' },
+  { type: 'traffic', subtype: 'ig-reel', label: 'IG Reel', icon: Film, color: 'text-primary' },
+  { type: 'traffic', subtype: 'ig-story', label: 'IG Story', icon: Instagram, color: 'text-primary' },
+  { type: 'traffic', subtype: 'ig-carousel', label: 'IG Carrusel', icon: ImageIcon, color: 'text-primary' },
+  { type: 'traffic', subtype: 'tiktok', label: 'TikTok', icon: PlaySquare, color: 'text-primary' },
+  { type: 'traffic', subtype: 'youtube', label: 'YouTube', icon: Youtube, color: 'text-primary' },
+  { type: 'traffic', subtype: 'youtube-short', label: 'YouTube Short', icon: PlaySquare, color: 'text-primary' },
 ];
 
 const funnelElements: ElementConfig[] = [

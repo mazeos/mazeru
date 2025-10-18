@@ -19,7 +19,11 @@ import {
   Users, 
   Share2, 
   TrendingUp,
-  MessageCircle
+  MessageCircle,
+  Film,
+  ImageIcon,
+  PlaySquare,
+  Youtube
 } from 'lucide-react';
 
 const iconMap = {
@@ -29,17 +33,36 @@ const iconMap = {
   'referrals': Share2,
   'organic': TrendingUp,
   'word-of-mouth': MessageCircle,
+  'ig-reel': Film,
+  'ig-story': Instagram,
+  'ig-carousel': ImageIcon,
+  'tiktok': PlaySquare,
+  'youtube': Youtube,
+  'youtube-short': PlaySquare,
 };
 
 export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
   const { setNodes } = useReactFlow();
   const isAdsSource = data.sourceType === 'meta-ads' || data.sourceType === 'google-ads';
+  const isSocialMedia = ['ig-reel', 'ig-story', 'ig-carousel', 'tiktok', 'youtube', 'youtube-short'].includes(data.sourceType);
 
   const calculateLeads = () => {
     if (isAdsSource) {
       if (!data.impressions || !data.ctr) return 0;
       return Math.round((data.impressions * data.ctr) / 100);
     }
+    
+    // Social media calculations
+    if (data.sourceType === 'ig-story' && data.views && data.responseRate) {
+      return Math.round((data.views * data.responseRate) / 100);
+    }
+    if (['ig-reel', 'ig-carousel', 'tiktok', 'youtube-short'].includes(data.sourceType) && data.comments) {
+      return data.comments;
+    }
+    if (data.sourceType === 'youtube' && data.linkClicks) {
+      return data.linkClicks;
+    }
+    
     return data.leads || 0;
   };
 
@@ -130,6 +153,52 @@ export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
                 />
               </div>
             </>
+          ) : data.sourceType === 'ig-story' ? (
+            <>
+              <div className="space-y-1">
+                <Label className="text-xs text-muted-foreground">Cantidad de Vistas</Label>
+                <Input
+                  type="number"
+                  placeholder="0"
+                  value={data.views || 0}
+                  onChange={(e) => handleInputChange('views', e.target.value)}
+                  className="h-8 text-sm"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-xs text-muted-foreground">% de Respuestas</Label>
+                <Input
+                  type="number"
+                  step="0.1"
+                  placeholder="0"
+                  value={data.responseRate || 0}
+                  onChange={(e) => handleInputChange('responseRate', e.target.value)}
+                  className="h-8 text-sm"
+                />
+              </div>
+            </>
+          ) : data.sourceType === 'youtube' ? (
+            <div className="space-y-1">
+              <Label className="text-xs text-muted-foreground">Clicks en el Enlace</Label>
+              <Input
+                type="number"
+                placeholder="0"
+                value={data.linkClicks || 0}
+                onChange={(e) => handleInputChange('linkClicks', e.target.value)}
+                className="h-8 text-sm"
+              />
+            </div>
+          ) : ['ig-reel', 'ig-carousel', 'tiktok', 'youtube-short'].includes(data.sourceType) ? (
+            <div className="space-y-1">
+              <Label className="text-xs text-muted-foreground">Cantidad de Comentarios</Label>
+              <Input
+                type="number"
+                placeholder="0"
+                value={data.comments || 0}
+                onChange={(e) => handleInputChange('comments', e.target.value)}
+                className="h-8 text-sm"
+              />
+            </div>
           ) : (
             <div className="space-y-1">
               <Label className="text-xs text-muted-foreground">Cantidad de Leads</Label>

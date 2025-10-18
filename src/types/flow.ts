@@ -4,7 +4,13 @@ export type TrafficSourceType =
   | 'affiliates'
   | 'referrals'
   | 'organic'
-  | 'word-of-mouth';
+  | 'word-of-mouth'
+  | 'ig-reel'
+  | 'ig-story'
+  | 'ig-carousel'
+  | 'tiktok'
+  | 'youtube'
+  | 'youtube-short';
 
 export type FunnelElementType =
   | 'registration'
@@ -31,6 +37,11 @@ export interface TrafficNodeData {
   ctr?: number;
   leads?: number;
   investment?: number;
+  // Social media specific fields
+  comments?: number;        // For IG Reel, IG Carousel, TikTok, YouTube Short
+  views?: number;           // For IG Story
+  responseRate?: number;    // For IG Story (%)
+  linkClicks?: number;      // For YouTube
 }
 
 export interface FunnelNodeData {
