@@ -160,6 +160,7 @@ export type Database = {
       products: {
         Row: {
           acquisition_cost: number | null
+          churn_rate: number | null
           client_id: string
           cost: number | null
           created_at: string | null
@@ -181,6 +182,7 @@ export type Database = {
         }
         Insert: {
           acquisition_cost?: number | null
+          churn_rate?: number | null
           client_id: string
           cost?: number | null
           created_at?: string | null
@@ -202,6 +204,7 @@ export type Database = {
         }
         Update: {
           acquisition_cost?: number | null
+          churn_rate?: number | null
           client_id?: string
           cost?: number | null
           created_at?: string | null

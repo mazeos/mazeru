@@ -53,6 +53,7 @@ export const ProductsManager = ({ open, onClose, products, onProductsChange, cli
         priceType: p.price_type as 'one-time' | 'subscription',
         refundRate: p.acquisition_cost || 0,
         cost: p.cost,
+        churnRate: p.churn_rate || 0,
         client_id: p.client_id,
         user_id: p.user_id,
         created_at: p.created_at
@@ -86,6 +87,7 @@ export const ProductsManager = ({ open, onClose, products, onProductsChange, cli
           price_type: product.priceType,
           acquisition_cost: product.refundRate,
           cost: product.cost,
+          churn_rate: product.churnRate,
           client_id: clientId,
           user_id: user.id
         }]);
@@ -125,7 +127,8 @@ export const ProductsManager = ({ open, onClose, products, onProductsChange, cli
             price: product.price,
             price_type: product.priceType,
             acquisition_cost: product.refundRate,
-            cost: product.cost
+            cost: product.cost,
+            churn_rate: product.churnRate
           })
           .eq('id', product.id);
 
@@ -140,6 +143,7 @@ export const ProductsManager = ({ open, onClose, products, onProductsChange, cli
             price_type: product.priceType,
             acquisition_cost: product.refundRate,
             cost: product.cost,
+            churn_rate: product.churnRate,
             client_id: clientId,
             user_id: user.id
           }]);

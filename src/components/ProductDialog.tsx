@@ -35,6 +35,7 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
         priceType: product.priceType || 'one-time' as ProductType,
         refundRate: product.refundRate || 0,
         cost: product.cost || 0,
+        churnRate: product.churnRate || 0,
       };
     }
     return {
@@ -43,6 +44,7 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
       priceType: 'one-time' as ProductType,
       refundRate: 0,
       cost: 0,
+      churnRate: 0,
     };
   };
 
@@ -100,6 +102,7 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
       priceType: formData.priceType || 'one-time',
       refundRate: formData.refundRate || 0,
       cost: formData.cost || 0,
+      churnRate: formData.churnRate || 0,
     };
 
     onSave(productData);
@@ -204,6 +207,25 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
               min="0"
             />
           </div>
+
+          {formData.priceType === 'subscription' && (
+            <div className="space-y-2">
+              <Label htmlFor="churnRate">Tasa de Churn Mensual (%) - Proyección Anual</Label>
+              <Input
+                id="churnRate"
+                type="number"
+                step="0.01"
+                value={formData.churnRate || ''}
+                onChange={(e) => setFormData(prev => ({ ...prev, churnRate: e.target.value === '' ? 0 : parseFloat(e.target.value) }))}
+                placeholder="0"
+                min="0"
+                max="100"
+              />
+              <p className="text-xs text-muted-foreground">
+                El churn se aplicará mensualmente en la proyección de 12 meses
+              </p>
+            </div>
+          )}
         </div>
 
         <DialogFooter>

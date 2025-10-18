@@ -9,6 +9,8 @@ export interface Product {
   refundRate: number;
   refund_rate?: number; // DB field
   cost: number;
+  churnRate: number; // Monthly churn rate (%) for subscriptions
+  churn_rate?: number; // DB field
   client_id?: string; // DB field
   user_id?: string; // DB field
   created_at?: string; // DB field

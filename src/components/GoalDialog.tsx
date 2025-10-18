@@ -79,21 +79,49 @@ export const GoalDialog = ({ open, onClose, onSave, goal, products }: GoalDialog
     }
 
     // LTV calculation for main product
-    // For subscriptions: price per month × 12 months (standard annual LTV)
+    // For subscriptions: Apply churn rate month-by-month over 12 months (annual projection)
     // For one-time: just the price
     const projectionMonths = 12; // Fixed to 12 months for LTV calculation
-    const baseLtv = selectedProduct.priceType === 'subscription'
-      ? selectedProduct.price * projectionMonths
-      : selectedProduct.price;
+    let baseLtv = 0;
+    
+    if (selectedProduct.priceType === 'subscription') {
+      // Calculate LTV with monthly churn applied
+      const monthlyChurnRate = (selectedProduct.churnRate || 0) / 100; // Convert percentage to decimal
+      let retainedCustomers = 1; // Start with 1 customer
+      let totalRevenue = 0;
+      
+      for (let month = 1; month <= projectionMonths; month++) {
+        totalRevenue += selectedProduct.price * retainedCustomers;
+        retainedCustomers *= (1 - monthlyChurnRate); // Apply churn
+      }
+      
+      baseLtv = totalRevenue;
+    } else {
+      baseLtv = selectedProduct.price;
+    }
 
     // Upsell LTV calculation
     let upsellLtv = 0;
     let upsellRevenue = 0;
     if (selectedUpsellProduct && formData.upsell_conversion_rate) {
       const conversionRate = (formData.upsell_conversion_rate || 0) / 100; // Convert percentage to decimal
-      const upsellProductLtv = selectedUpsellProduct.priceType === 'subscription'
-        ? selectedUpsellProduct.price * projectionMonths
-        : selectedUpsellProduct.price;
+      let upsellProductLtv = 0;
+      
+      if (selectedUpsellProduct.priceType === 'subscription') {
+        // Apply churn to upsell product as well
+        const monthlyChurnRate = (selectedUpsellProduct.churnRate || 0) / 100;
+        let retainedCustomers = 1;
+        let totalRevenue = 0;
+        
+        for (let month = 1; month <= projectionMonths; month++) {
+          totalRevenue += selectedUpsellProduct.price * retainedCustomers;
+          retainedCustomers *= (1 - monthlyChurnRate);
+        }
+        
+        upsellProductLtv = totalRevenue;
+      } else {
+        upsellProductLtv = selectedUpsellProduct.price;
+      }
       
       // Upsell LTV per client = upsell product LTV × conversion rate
       upsellLtv = upsellProductLtv * conversionRate;
