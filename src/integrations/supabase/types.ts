@@ -44,38 +44,119 @@ export type Database = {
         }
         Relationships: []
       }
-      products: {
+      goals: {
         Row: {
+          cac_ltv_ratio: number | null
+          calculated_cac: number | null
+          calculated_ltv: number | null
           client_id: string
-          cost: number | null
-          created_at: string | null
+          created_at: string
           id: string
           name: string
-          price: number
-          price_type: string
-          refund_rate: number | null
+          product_id: string
+          projection_months: number
+          target_acquisition_cost: number
+          target_clients: number
+          target_service_cost: number
+          updated_at: string
           user_id: string
         }
         Insert: {
+          cac_ltv_ratio?: number | null
+          calculated_cac?: number | null
+          calculated_ltv?: number | null
           client_id: string
-          cost?: number | null
-          created_at?: string | null
+          created_at?: string
           id?: string
           name: string
-          price: number
-          price_type: string
-          refund_rate?: number | null
+          product_id: string
+          projection_months?: number
+          target_acquisition_cost?: number
+          target_clients?: number
+          target_service_cost?: number
+          updated_at?: string
           user_id: string
         }
         Update: {
+          cac_ltv_ratio?: number | null
+          calculated_cac?: number | null
+          calculated_ltv?: number | null
+          client_id?: string
+          created_at?: string
+          id?: string
+          name?: string
+          product_id?: string
+          projection_months?: number
+          target_acquisition_cost?: number
+          target_clients?: number
+          target_service_cost?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      products: {
+        Row: {
+          acquisition_cost: number | null
+          client_id: string
+          cost: number | null
+          created_at: string | null
+          duration_months: number | null
+          has_recurring: boolean | null
+          id: string
+          implementation_fee: number | null
+          implementation_months: number | null
+          installments: number | null
+          is_service: boolean | null
+          name: string
+          price: number
+          price_type: string
+          recurring_amount: number | null
+          recurring_months: number | null
+          target_clients: number | null
+          target_months: number | null
+          user_id: string
+        }
+        Insert: {
+          acquisition_cost?: number | null
+          client_id: string
+          cost?: number | null
+          created_at?: string | null
+          duration_months?: number | null
+          has_recurring?: boolean | null
+          id?: string
+          implementation_fee?: number | null
+          implementation_months?: number | null
+          installments?: number | null
+          is_service?: boolean | null
+          name: string
+          price: number
+          price_type: string
+          recurring_amount?: number | null
+          recurring_months?: number | null
+          target_clients?: number | null
+          target_months?: number | null
+          user_id: string
+        }
+        Update: {
+          acquisition_cost?: number | null
           client_id?: string
           cost?: number | null
           created_at?: string | null
+          duration_months?: number | null
+          has_recurring?: boolean | null
           id?: string
+          implementation_fee?: number | null
+          implementation_months?: number | null
+          installments?: number | null
+          is_service?: boolean | null
           name?: string
           price?: number
           price_type?: string
-          refund_rate?: number | null
+          recurring_amount?: number | null
+          recurring_months?: number | null
+          target_clients?: number | null
+          target_months?: number | null
           user_id?: string
         }
         Relationships: [
