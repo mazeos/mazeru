@@ -8,6 +8,7 @@ import { AnimatedNumber } from './AnimatedNumber';
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
 import { supabase } from '@/integrations/supabase/client';
 import { FixedExpense } from '@/types/expense';
+import { Checkbox } from './ui/checkbox';
 
 interface SimulationResultsProps {
   nodes: Node[];
@@ -30,6 +31,7 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
   const [isAnimating, setIsAnimating] = useState(false);
   const [animationKey, setAnimationKey] = useState(0);
   const [fixedExpenses, setFixedExpenses] = useState<FixedExpense[]>([]);
+  const [selectedExpenses, setSelectedExpenses] = useState<Set<string>>(new Set());
 
   // Load fixed expenses
   useEffect(() => {
@@ -64,6 +66,8 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
           updated_at: e.updated_at,
         }));
         setFixedExpenses(mappedExpenses);
+        // Initialize all expenses as selected
+        setSelectedExpenses(new Set(mappedExpenses.map(e => e.id)));
       }
     };
 
@@ -72,6 +76,18 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
 
   const toggleSection = (section: keyof typeof openSections) => {
     setOpenSections(prev => ({ ...prev, [section]: !prev[section] }));
+  };
+
+  const handleToggleExpense = (expenseId: string) => {
+    setSelectedExpenses(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(expenseId)) {
+        newSet.delete(expenseId);
+      } else {
+        newSet.add(expenseId);
+      }
+      return newSet;
+    });
   };
 
   const handleSimulate = () => {
@@ -119,9 +135,14 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
       totalRevenue += node.data.revenue || 0;
     });
 
-    // Calculate monthly fixed expenses
+    // Calculate monthly fixed expenses (only selected ones)
     let totalFixedExpenses = 0;
     fixedExpenses.forEach(expense => {
+      // Skip if not selected
+      if (!selectedExpenses.has(expense.id)) {
+        return;
+      }
+      
       if (expense.expense_type === 'one_time') {
         // One-time expenses are not included in monthly calculations
         return;
@@ -572,7 +593,7 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
                     <span className="font-semibold text-sm">Costos Fijos del Negocio</span>
                   </div>
                   <span className="text-xs bg-red-500/10 text-red-500 px-2 py-1 rounded">
-                    {fixedExpenses.filter(e => e.expense_type === 'recurring').length}
+                    {selectedExpenses.size}/{fixedExpenses.filter(e => e.expense_type === 'recurring').length}
                   </span>
                 </button>
                 
@@ -596,25 +617,44 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
                           expense.recurrence_frequency === 'quarterly' ? 'Trimestral' :
                           expense.recurrence_frequency === 'semi_annual' ? 'Semestral' : 'Anual';
 
+                        const isSelected = selectedExpenses.has(expense.id);
+
                         return (
-                          <div key={expense.id} className="flex justify-between text-sm py-1 border-b border-border/30 last:border-0">
-                            <div>
-                              <span className="text-muted-foreground">{expense.name}</span>
-                              <span className="text-xs text-muted-foreground/60 ml-2">({frequencyLabel})</span>
-                            </div>
-                            <AnimatedNumber 
-                              key={`${animationKey}-expense-${expense.id}`}
-                              value={monthlyAmount}
-                              decimals={2}
-                              prefix="$"
-                              className="font-semibold text-red-500"
+                          <div 
+                            key={expense.id} 
+                            className={`flex items-center gap-2 text-sm py-2 border-b border-border/30 last:border-0 transition-all ${
+                              !isSelected ? 'opacity-50' : ''
+                            }`}
+                          >
+                            <Checkbox
+                              checked={isSelected}
+                              onCheckedChange={() => handleToggleExpense(expense.id)}
+                              className="h-4 w-4"
                             />
+                            <div className={`flex-1 flex justify-between ${!isSelected ? 'line-through' : ''}`}>
+                              <div>
+                                <span className="text-muted-foreground">{expense.name}</span>
+                                <span className="text-xs text-muted-foreground/60 ml-2">({frequencyLabel})</span>
+                              </div>
+                              <AnimatedNumber 
+                                key={`${animationKey}-expense-${expense.id}`}
+                                value={monthlyAmount}
+                                decimals={2}
+                                prefix="$"
+                                className="font-semibold text-red-500"
+                              />
+                            </div>
                           </div>
                         );
                       })}
                     
                     <div className="flex justify-between text-sm pt-2 border-t border-border">
-                      <span className="font-semibold text-red-500">Total Mensual</span>
+                      <div className="flex flex-col gap-1">
+                        <span className="font-semibold text-red-500">Total Mensual</span>
+                        <span className="text-xs text-muted-foreground">
+                          {selectedExpenses.size} de {fixedExpenses.filter(e => e.expense_type === 'recurring').length} gastos incluidos
+                        </span>
+                      </div>
                       <AnimatedNumber 
                         key={`${animationKey}-total-fixed-expenses`}
                         value={parseFloat(results.totalFixedExpenses)}
