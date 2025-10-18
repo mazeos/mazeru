@@ -199,14 +199,18 @@ export const GoalDialog = ({ open, onClose, onSave, goal, products }: GoalDialog
             <div className="space-y-2">
               <Label htmlFor="upsellProduct">Producto Upsell (Opcional)</Label>
               <Select
-                value={formData.upsell_product_id || ''}
-                onValueChange={(value) => setFormData({ ...formData, upsell_product_id: value || null })}
+                value={formData.upsell_product_id || 'none'}
+                onValueChange={(value) => setFormData({ 
+                  ...formData, 
+                  upsell_product_id: value === 'none' ? null : value,
+                  upsell_conversion_rate: value === 'none' ? 0 : formData.upsell_conversion_rate
+                })}
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Seleccionar producto upsell" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Sin upsell</SelectItem>
+                  <SelectItem value="none">Sin upsell</SelectItem>
                   {products
                     .filter(p => p.id !== formData.product_id)
                     .map((product) => (
