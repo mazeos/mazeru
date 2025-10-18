@@ -151,169 +151,6 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
       <div className="flex-1 overflow-y-auto p-4 space-y-3">
         {hasData && (
           <>
-            {/* 1. Products Revenue Section - PRIMERO */}
-            {saleNodes.length > 0 && Object.keys(productRevenues).length > 0 && (
-              <div className="bg-card rounded-lg border border-border">
-                <button
-                  onClick={() => toggleSection('products')}
-                  className="w-full p-3 flex items-center justify-between hover:bg-muted/50 transition-colors rounded-t-lg"
-                >
-                  <div className="flex items-center gap-2">
-                    <ChevronDown className={`h-4 w-4 transition-transform ${openSections.products ? '' : '-rotate-90'}`} />
-                    <span className="font-semibold text-sm">Resultados y Rendimiento por Producto</span>
-                  </div>
-                  <span className="text-xs bg-green-500/10 text-green-500 px-2 py-1 rounded">
-                    {Object.keys(productRevenues).length}
-                  </span>
-                </button>
-                
-                {openSections.products && (
-                  <div className="p-3 space-y-3 border-t border-border">
-                    <p className="text-xs text-muted-foreground mb-2">Facturación Mensual</p>
-                    
-                    {/* Pie Chart */}
-                    {Object.keys(productRevenues).length > 0 && (
-                      <div className="h-48 animate-fade-in">
-                        <ResponsiveContainer width="100%" height="100%">
-                          <PieChart>
-                            <Pie
-                              data={Object.entries(productRevenues).map(([id, data]) => ({
-                                name: data.name,
-                                value: data.revenue
-                              }))}
-                              cx="50%"
-                              cy="50%"
-                              labelLine={false}
-                              label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
-                              outerRadius={60}
-                              fill="#8884d8"
-                              dataKey="value"
-                              animationBegin={0}
-                              animationDuration={1500}
-                            >
-                              {Object.entries(productRevenues).map((_, index) => (
-                                <Cell key={`cell-${index}`} fill={Object.values(COLORS)[index % Object.values(COLORS).length]} />
-                              ))}
-                            </Pie>
-                            <Tooltip formatter={(value: number) => `$${formatNumber(value, 2)}`} />
-                          </PieChart>
-                        </ResponsiveContainer>
-                      </div>
-                    )}
-                    
-                    {Object.entries(productRevenues).map(([id, data]) => (
-                      <div key={id} className="space-y-1 pb-2 border-b border-border/50 last:border-0">
-                        <div className="flex justify-between items-center">
-                          <span className="font-medium text-sm">{data.name}</span>
-                          <AnimatedNumber 
-                            key={`${animationKey}-${id}`}
-                            value={data.revenue}
-                            decimals={2}
-                            prefix="$"
-                            className="font-bold text-green-500"
-                          />
-                        </div>
-                        <div className="flex justify-between text-xs text-muted-foreground">
-                          <span>
-                            <AnimatedNumber value={data.sales} /> ventas × ${formatNumber(data.price, 2)}
-                          </span>
-                        </div>
-                      </div>
-                    ))}
-                    <div className="flex justify-between text-sm pt-2 border-t border-border">
-                      <span className="font-semibold text-yellow-500">Total</span>
-                      <AnimatedNumber 
-                        key={`${animationKey}-total-revenue`}
-                        value={parseFloat(results.totalRevenue)}
-                        decimals={2}
-                        prefix="$"
-                        className="font-bold text-yellow-500"
-                      />
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* 2. CAC Section - SEGUNDO */}
-            <div className="bg-card rounded-lg border border-border">
-              <div className="p-3 space-y-2">
-                <div className="flex justify-between items-center">
-                  <span className="text-sm font-semibold">CAC (Costo por Adquisición)</span>
-                  <AnimatedNumber 
-                    key={`${animationKey}-cac`}
-                    value={parseFloat(results.cpa)}
-                    decimals={2}
-                    prefix="$"
-                    className="text-lg font-bold text-primary"
-                  />
-                </div>
-                <p className="text-xs text-muted-foreground">Inversión / Ventas Totales</p>
-              </div>
-            </div>
-
-            {/* 3. ROAS Section - TERCERO */}
-            <div className="bg-card rounded-lg border border-border">
-              <div className="p-3 space-y-2">
-                <div className="flex justify-between items-center">
-                  <span className="text-sm font-semibold">ROAS</span>
-                  <AnimatedNumber 
-                    key={`${animationKey}-roas-main`}
-                    value={parseFloat(results.roas)}
-                    decimals={2}
-                    suffix="x"
-                    className="text-lg font-bold text-green-500"
-                  />
-                </div>
-                <p className="text-xs text-muted-foreground">Retorno sobre inversión publicitaria</p>
-              </div>
-            </div>
-
-            {/* 4. Gastos por dar servicio - CUARTO */}
-            <div className="bg-card rounded-lg border border-border">
-              <div className="p-3 space-y-2">
-                <div className="flex justify-between items-center">
-                  <span className="text-sm font-semibold">Gastos por Dar Servicio</span>
-                  <span className="text-lg font-bold text-orange-500">$0.00</span>
-                </div>
-                <p className="text-xs text-muted-foreground">Costos operativos mensuales</p>
-              </div>
-            </div>
-
-            {/* 5. Facturación - QUINTO */}
-            <div className="bg-card rounded-lg border border-border">
-              <div className="p-3 space-y-2">
-                <div className="flex justify-between items-center">
-                  <span className="text-sm font-semibold">Facturación</span>
-                  <AnimatedNumber 
-                    key={`${animationKey}-revenue-main`}
-                    value={parseFloat(results.totalRevenue)}
-                    decimals={2}
-                    prefix="$"
-                    className="text-lg font-bold text-green-500"
-                  />
-                </div>
-                <p className="text-xs text-muted-foreground">Ingresos totales generados</p>
-              </div>
-            </div>
-
-            {/* 6. Ganancia Neta - SEXTO */}
-            <div className="bg-card rounded-lg border border-border">
-              <div className="p-3 space-y-2">
-                <div className="flex justify-between items-center">
-                  <span className="text-sm font-semibold">Ganancia Neta</span>
-                  <AnimatedNumber 
-                    key={`${animationKey}-net-profit`}
-                    value={parseFloat(results.totalRevenue) - parseFloat(results.totalInvestment)}
-                    decimals={2}
-                    prefix="$"
-                    className="text-lg font-bold text-green-600"
-                  />
-                </div>
-                <p className="text-xs text-muted-foreground">Facturación - Inversión - Gastos</p>
-              </div>
-            </div>
-
             {/* Traffic Sources Section */}
             <div className="bg-card rounded-lg border border-border">
               <button
@@ -426,6 +263,90 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
                 </div>
               )}
             </div>
+
+            {/* Products Revenue Section */}
+            {saleNodes.length > 0 && Object.keys(productRevenues).length > 0 && (
+              <div className="bg-card rounded-lg border border-border">
+                <button
+                  onClick={() => toggleSection('products')}
+                  className="w-full p-3 flex items-center justify-between hover:bg-muted/50 transition-colors rounded-t-lg"
+                >
+                  <div className="flex items-center gap-2">
+                    <ChevronDown className={`h-4 w-4 transition-transform ${openSections.products ? '' : '-rotate-90'}`} />
+                    <span className="font-semibold text-sm">Productos</span>
+                  </div>
+                  <span className="text-xs bg-green-500/10 text-green-500 px-2 py-1 rounded">
+                    {Object.keys(productRevenues).length}
+                  </span>
+                </button>
+                
+                {openSections.products && (
+                  <div className="p-3 space-y-3 border-t border-border">
+                    <p className="text-xs text-muted-foreground mb-2">Facturación Mensual</p>
+                    
+                    {/* Pie Chart */}
+                    {Object.keys(productRevenues).length > 0 && (
+                      <div className="h-48 animate-fade-in">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <PieChart>
+                            <Pie
+                              data={Object.entries(productRevenues).map(([id, data]) => ({
+                                name: data.name,
+                                value: data.revenue
+                              }))}
+                              cx="50%"
+                              cy="50%"
+                              labelLine={false}
+                              label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                              outerRadius={60}
+                              fill="#8884d8"
+                              dataKey="value"
+                              animationBegin={0}
+                              animationDuration={1500}
+                            >
+                              {Object.entries(productRevenues).map((_, index) => (
+                                <Cell key={`cell-${index}`} fill={Object.values(COLORS)[index % Object.values(COLORS).length]} />
+                              ))}
+                            </Pie>
+                            <Tooltip formatter={(value: number) => `$${formatNumber(value, 2)}`} />
+                          </PieChart>
+                        </ResponsiveContainer>
+                      </div>
+                    )}
+                    
+                    {Object.entries(productRevenues).map(([id, data]) => (
+                      <div key={id} className="space-y-1 pb-2 border-b border-border/50 last:border-0">
+                        <div className="flex justify-between items-center">
+                          <span className="font-medium text-sm">{data.name}</span>
+                          <AnimatedNumber 
+                            key={`${animationKey}-${id}`}
+                            value={data.revenue}
+                            decimals={2}
+                            prefix="$"
+                            className="font-bold text-green-500"
+                          />
+                        </div>
+                        <div className="flex justify-between text-xs text-muted-foreground">
+                          <span>
+                            <AnimatedNumber value={data.sales} /> ventas × ${formatNumber(data.price, 2)}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                    <div className="flex justify-between text-sm pt-2 border-t border-border">
+                      <span className="font-semibold text-yellow-500">Total</span>
+                      <AnimatedNumber 
+                        key={`${animationKey}-total-revenue`}
+                        value={parseFloat(results.totalRevenue)}
+                        decimals={2}
+                        prefix="$"
+                        className="font-bold text-yellow-500"
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Adspend Breakdown Section */}
             {Object.keys(adspendBySource).length > 0 && (
