@@ -13,6 +13,7 @@ import ReactFlow, {
   MarkerType,
   EdgeProps,
   getBezierPath,
+  useReactFlow,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { Canvas as FabricCanvas, PencilBrush } from 'fabric';
@@ -22,7 +23,8 @@ import { SaleNode } from './nodes/SaleNode';
 import { NodeData } from '@/types/flow';
 import { Product } from '@/types/product';
 import { DrawingToolbar, DrawingTool } from './DrawingToolbar';
-import { X } from 'lucide-react';
+import { X, Trash2 } from 'lucide-react';
+import { Button } from './ui/button';
 
 // Custom Edge Component with Delete Button
 const CustomEdge = ({
@@ -55,7 +57,7 @@ const CustomEdge = ({
       <path
         d={edgePath}
         fill="none"
-        strokeWidth={20}
+        strokeWidth={30}
         stroke="transparent"
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
@@ -70,49 +72,55 @@ const CustomEdge = ({
         markerEnd={markerEnd}
       />
       {isHovered && (
-        <g transform={`translate(${labelX}, ${labelY})`}>
+        <g 
+          transform={`translate(${labelX}, ${labelY})`}
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+        >
           <foreignObject
-            width={32}
-            height={32}
-            x={-16}
-            y={-16}
+            width={40}
+            height={40}
+            x={-20}
+            y={-20}
             className="overflow-visible"
             style={{ pointerEvents: 'all' }}
           >
-            <div className="w-full h-full flex items-center justify-center">
+            <div 
+              className="w-full h-full flex items-center justify-center"
+              onMouseEnter={() => setIsHovered(true)}
+            >
               <button
-                className="w-8 h-8 bg-red-500 hover:bg-red-600 rounded-full flex items-center justify-center shadow-lg cursor-pointer transition-all hover:scale-110 active:scale-95"
+                className="w-10 h-10 bg-destructive hover:bg-destructive/90 rounded-full flex items-center justify-center shadow-xl cursor-pointer transition-all hover:scale-110 active:scale-95 border-2 border-background"
                 onClick={(e) => {
                   e.stopPropagation();
-                  // Get the reactFlowInstance from window
+                  e.preventDefault();
                   const instance = (window as any).reactFlowInstance;
                   if (instance) {
                     instance.setEdges((edges: Edge[]) => edges.filter((edge: Edge) => edge.id !== id));
                   }
                 }}
-                style={{ border: '2px solid white' }}
                 type="button"
               >
-                <X className="w-4 h-4 text-white" strokeWidth={3} />
+                <Trash2 className="w-5 h-5 text-destructive-foreground" strokeWidth={2.5} />
               </button>
             </div>
           </foreignObject>
         </g>
       )}
       {label && (
-        <g transform={`translate(${labelX}, ${labelY - 30})`}>
+        <g transform={`translate(${labelX}, ${labelY - 35})`}>
           <rect
-            x={-30}
-            y={-10}
-            width={60}
-            height={20}
-            rx={3}
+            x={-35}
+            y={-12}
+            width={70}
+            height={24}
+            rx={4}
             style={labelBgStyle}
           />
           <text
             style={labelStyle}
             x={0}
-            y={5}
+            y={6}
             textAnchor="middle"
           >
             {label}
@@ -160,10 +168,12 @@ export const FlowCanvas = ({
   const [nodes, setNodes, onNodesChangeInternal] = useNodesState(providedInitialNodes);
   const [edges, setEdges, onEdgesChangeInternal] = useEdgesState(providedInitialEdges);
   const [activeTool, setActiveTool] = useState<DrawingTool>('draw');
+  const [selectedNodes, setSelectedNodes] = useState<string[]>([]);
   const drawingCanvasRef = useRef<HTMLCanvasElement>(null);
   const fabricCanvasRef = useRef<FabricCanvas | null>(null);
   const laserTimeoutRef = useRef<NodeJS.Timeout>();
   const updateTimeoutRef = useRef<NodeJS.Timeout>();
+  const reactFlowInstance = useReactFlow();
 
   // Sync with external node updates (e.g., from simulation)
   useEffect(() => {
@@ -441,12 +451,61 @@ export const FlowCanvas = ({
     }
   };
 
+  // Handle keyboard deletion
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (isDrawingMode) return; // Don't delete when drawing
+      
+      if (event.key === 'Delete' || event.key === 'Backspace') {
+        event.preventDefault();
+        
+        // Delete selected nodes
+        if (selectedNodes.length > 0) {
+          setNodes((nds) => nds.filter((node) => !selectedNodes.includes(node.id)));
+          setEdges((eds) => 
+            eds.filter(
+              (edge) => 
+                !selectedNodes.includes(edge.source) && 
+                !selectedNodes.includes(edge.target)
+            )
+          );
+          setSelectedNodes([]);
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedNodes, isDrawingMode, setNodes, setEdges]);
+
+  const handleNodesChange = useCallback(
+    (changes: any) => {
+      onNodesChangeInternal(changes);
+      
+      // Track selected nodes
+      const selectedNodeIds = nodes
+        .filter((node) => node.selected)
+        .map((node) => node.id);
+      setSelectedNodes(selectedNodeIds);
+    },
+    [onNodesChangeInternal, nodes]
+  );
+
+  const handleDeleteNode = useCallback((nodeId: string) => {
+    setNodes((nds) => nds.filter((node) => node.id !== nodeId));
+    setEdges((eds) => 
+      eds.filter(
+        (edge) => edge.source !== nodeId && edge.target !== nodeId
+      )
+    );
+  }, [setNodes, setEdges]);
+
   return (
     <div className="relative w-full h-full">
       <ReactFlow
         nodes={nodes}
         edges={edges}
-        onNodesChange={onNodesChangeInternal}
+        onNodesChange={handleNodesChange}
         onEdgesChange={onEdgesChangeInternal}
         onConnect={onConnect}
         onDrop={onDrop}
@@ -464,8 +523,8 @@ export const FlowCanvas = ({
         selectionOnDrag
         selectionKeyCode={null}
         multiSelectionKeyCode="Shift"
+        deleteKeyCode={null}
         onInit={(instance) => {
-          // Store instance globally for edge deletion
           (window as any).reactFlowInstance = instance;
         }}
       >
@@ -473,6 +532,31 @@ export const FlowCanvas = ({
         <Controls />
         <MiniMap />
       </ReactFlow>
+      
+      {/* Delete button for selected nodes */}
+      {selectedNodes.length > 0 && !isDrawingMode && (
+        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20">
+          <Button
+            variant="destructive"
+            size="lg"
+            onClick={() => {
+              setNodes((nds) => nds.filter((node) => !selectedNodes.includes(node.id)));
+              setEdges((eds) => 
+                eds.filter(
+                  (edge) => 
+                    !selectedNodes.includes(edge.source) && 
+                    !selectedNodes.includes(edge.target)
+                )
+              );
+              setSelectedNodes([]);
+            }}
+            className="shadow-xl gap-2"
+          >
+            <Trash2 className="w-5 h-5" />
+            Eliminar {selectedNodes.length} elemento{selectedNodes.length > 1 ? 's' : ''}
+          </Button>
+        </div>
+      )}
       
       {/* Drawing layer - use key to force remount */}
       {isDrawingMode && (
