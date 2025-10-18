@@ -158,9 +158,22 @@ export const FlowCanvas = ({
     setNodes(providedInitialNodes);
   }, [providedInitialNodes, setNodes]);
 
+  const handleDeleteEdge = useCallback((edgeId: string) => {
+    setEdges((eds) => eds.filter((e) => e.id !== edgeId));
+  }, [setEdges]);
+
   useEffect(() => {
-    setEdges(providedInitialEdges);
-  }, [providedInitialEdges, setEdges]);
+    // Convert all edges to custom type and add delete handler
+    const edgesWithCustomType = providedInitialEdges.map(edge => ({
+      ...edge,
+      type: 'custom',
+      data: {
+        ...edge.data,
+        onDelete: handleDeleteEdge,
+      },
+    }));
+    setEdges(edgesWithCustomType);
+  }, [providedInitialEdges, setEdges, handleDeleteEdge]);
 
   // Initialize Fabric canvas for drawing
   useEffect(() => {
@@ -304,10 +317,6 @@ export const FlowCanvas = ({
       onEdgesChangeCallback(edges);
     }
   }, [edges, onEdgesChangeCallback]);
-
-  const handleDeleteEdge = useCallback((edgeId: string) => {
-    setEdges((eds) => eds.filter((e) => e.id !== edgeId));
-  }, [setEdges]);
 
   const onConnect = useCallback(
     (params: Connection) => {
