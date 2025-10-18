@@ -63,7 +63,7 @@ export const FunnelNode = ({ data, id }: NodeProps<FunnelNodeData>) => {
   return (
     <Card className="min-w-[280px] bg-card shadow-xl border-2 border-conversion relative">
       {/* Top metrics */}
-      <div className="absolute -top-12 right-0 flex flex-col gap-1">
+      <div className="absolute -top-14 right-0 flex flex-col gap-1">
         <div className="bg-card border border-border rounded px-3 py-1 flex items-center gap-2 shadow-md">
           <CheckCircle2 className="h-4 w-4 text-green-500" />
           <span className="font-bold text-xl">{formatNumber(data.leadsOut || 0)}</span>
@@ -103,17 +103,38 @@ export const FunnelNode = ({ data, id }: NodeProps<FunnelNodeData>) => {
       </div>
 
       {/* Handles and conversion badges */}
+      {/* Left handle - Main flow */}
       <TooltipProvider>
         <Tooltip>
           <TooltipTrigger asChild>
             <Handle 
               type="target" 
-              position={Position.Left} 
+              position={Position.Left}
+              id="main-flow"
               className="!bg-primary !w-4 !h-4 hover:!w-5 hover:!h-5 transition-all" 
             />
           </TooltipTrigger>
           <TooltipContent side="left">
-            <p className="text-sm">Conecta desde un elemento anterior</p>
+            <p className="text-sm">Flujo principal</p>
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+
+      {/* Top handle - Follow-up flow */}
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Handle 
+              type="target" 
+              position={Position.Top}
+              id="follow-up"
+              className="!bg-purple-500 !w-4 !h-4 hover:!w-5 hover:!h-5 transition-all" 
+              style={{ left: '50%' }}
+            />
+          </TooltipTrigger>
+          <TooltipContent side="top">
+            <p className="text-sm font-medium">Seguimiento</p>
+            <p className="text-xs text-muted-foreground">Para retargeting o remarketing</p>
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>

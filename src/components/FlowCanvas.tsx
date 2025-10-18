@@ -331,40 +331,52 @@ export const FlowCanvas = ({
       const isTrafficSource = sourceNode?.data.type === 'traffic';
       const isConverted = params.sourceHandle === 'converted';
       const isNotConverted = params.sourceHandle === 'not-converted';
+      const isFollowUp = params.targetHandle === 'follow-up';
 
       const newEdge = {
         ...params,
         type: 'custom',
-        animated: false,
+        animated: isFollowUp,
         style: { 
           strokeWidth: 3,
-          stroke: isTrafficSource 
-            ? 'hsl(var(--primary))' 
-            : isConverted 
-              ? 'rgb(34, 197, 94)' 
-              : isNotConverted
-                ? 'rgb(239, 68, 68)'
-                : 'hsl(var(--primary))'
+          stroke: isFollowUp
+            ? 'rgb(168, 85, 247)'
+            : isTrafficSource 
+              ? 'hsl(var(--primary))' 
+              : isConverted 
+                ? 'rgb(34, 197, 94)' 
+                : isNotConverted
+                  ? 'rgb(239, 68, 68)'
+                  : 'hsl(var(--primary))',
+          strokeDasharray: isFollowUp ? '5,5' : undefined,
         },
         markerEnd: {
           type: MarkerType.ArrowClosed,
-          color: isTrafficSource 
-            ? 'hsl(var(--primary))' 
-            : isConverted 
-              ? 'rgb(34, 197, 94)' 
-              : isNotConverted
-                ? 'rgb(239, 68, 68)'
-                : 'hsl(var(--primary))',
+          color: isFollowUp
+            ? 'rgb(168, 85, 247)'
+            : isTrafficSource 
+              ? 'hsl(var(--primary))' 
+              : isConverted 
+                ? 'rgb(34, 197, 94)' 
+                : isNotConverted
+                  ? 'rgb(239, 68, 68)'
+                  : 'hsl(var(--primary))',
           width: 20,
           height: 20,
         },
-        label: isTrafficSource ? '' : isConverted ? 'Convertidos' : isNotConverted ? 'No convertidos' : '',
-        labelStyle: isTrafficSource ? {} : { 
-          fill: isConverted ? 'rgb(34, 197, 94)' : isNotConverted ? 'rgb(239, 68, 68)' : 'hsl(var(--primary))',
+        label: isFollowUp ? 'Seguimiento' : isTrafficSource ? '' : isConverted ? 'Convertidos' : isNotConverted ? 'No convertidos' : '',
+        labelStyle: { 
+          fill: isFollowUp 
+            ? 'rgb(168, 85, 247)'
+            : isConverted 
+              ? 'rgb(34, 197, 94)' 
+              : isNotConverted 
+                ? 'rgb(239, 68, 68)' 
+                : 'hsl(var(--primary))',
           fontWeight: 600,
           fontSize: 12,
         },
-        labelBgStyle: isTrafficSource ? {} : {
+        labelBgStyle: {
           fill: 'hsl(var(--background))',
           fillOpacity: 0.9,
         },
