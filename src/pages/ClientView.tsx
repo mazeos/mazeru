@@ -458,7 +458,7 @@ const ClientView = () => {
                   <div key={product.id} className="p-4 border border-border rounded-lg">
                     <h3 className="font-semibold mb-2">{product.name}</h3>
                     <p className="text-sm text-muted-foreground mb-2">
-                      ${product.price.toLocaleString()} {product.priceType === 'subscription' ? '/mes' : ''}
+                      ${product.price.toLocaleString()}{product.priceType === 'subscription' ? '/mes' : ''}
                     </p>
                     <div className="flex gap-2 text-xs text-muted-foreground">
                       <span>Reembolso: {product.refundRate}%</span>
