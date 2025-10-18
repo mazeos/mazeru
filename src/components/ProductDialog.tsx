@@ -190,7 +190,7 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
             />
           </div>
 
-          <div className="border-t border-border pt-4 space-y-4">
+          <div className="border-t border-border pt-4 pb-2">
             <div className="flex items-center gap-2">
               <input
                 type="checkbox"
@@ -203,13 +203,13 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
                 ¿Es servicio Done For You?
               </Label>
             </div>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-muted-foreground mt-1 ml-6">
               Si no, se considera Infoproducto
             </p>
           </div>
 
           {!formData.isService && (
-            <div className="border-t border-border pt-4 space-y-2">
+            <div className="space-y-4 bg-muted/30 p-4 rounded-lg">
               <h3 className="font-semibold text-sm">Infoproducto</h3>
               <div className="space-y-2">
                 <Label htmlFor="durationMonths">Duración (meses)</Label>
@@ -225,8 +225,8 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
           )}
 
           {formData.isService && (
-            <>
-              <div className="border-t border-border pt-4 space-y-4">
+            <div className="space-y-4">
+              <div className="bg-muted/30 p-4 rounded-lg space-y-4">
                 <h3 className="font-semibold text-sm">Fee de Implementación</h3>
                 
                 <div className="space-y-2">
@@ -252,7 +252,7 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
                 </div>
               </div>
 
-              <div className="border-t border-border pt-4 space-y-4">
+              <div className="bg-muted/30 p-4 rounded-lg space-y-4">
                 <div className="flex items-center gap-2">
                   <input
                     type="checkbox"
@@ -261,7 +261,7 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
                     onChange={(e) => setFormData({ ...formData, hasRecurring: e.target.checked })}
                     className="h-4 w-4 rounded border-gray-300"
                   />
-                  <Label htmlFor="hasRecurring" className="cursor-pointer">
+                  <Label htmlFor="hasRecurring" className="cursor-pointer font-semibold">
                     Tiene Recurrencia después del Fee
                   </Label>
                 </div>
@@ -292,7 +292,7 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
                   </>
                 )}
               </div>
-            </>
+            </div>
           )}
         </div>
 
