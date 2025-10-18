@@ -1,4 +1,4 @@
-import { Handle, Position, NodeProps } from 'reactflow';
+import { Handle, Position, NodeProps, useReactFlow } from 'reactflow';
 import { Card } from '../ui/card';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
@@ -30,11 +30,25 @@ const iconMap = {
 };
 
 export const FunnelNode = ({ data, id }: NodeProps<FunnelNodeData>) => {
+  const { setNodes } = useReactFlow();
   const Icon = iconMap[data.elementType];
 
   const handleInputChange = (field: keyof FunnelNodeData, value: string) => {
     const numValue = parseFloat(value) || 0;
-    (data as any)[field] = numValue;
+    setNodes((nds) =>
+      nds.map((node) => {
+        if (node.id === id) {
+          return {
+            ...node,
+            data: {
+              ...node.data,
+              [field]: numValue,
+            },
+          };
+        }
+        return node;
+      })
+    );
   };
 
   const convertedPercentage = data.conversionRate || 0;

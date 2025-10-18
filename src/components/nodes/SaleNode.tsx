@@ -1,4 +1,4 @@
-import { Handle, Position, NodeProps } from 'reactflow';
+import { Handle, Position, NodeProps, useReactFlow } from 'reactflow';
 import { Card } from '../ui/card';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
@@ -27,13 +27,41 @@ interface SaleNodeProps extends NodeProps<FunnelNodeData> {
 }
 
 export const SaleNode = ({ data, id }: SaleNodeProps) => {
+  const { setNodes } = useReactFlow();
+
   const handleInputChange = (field: keyof FunnelNodeData, value: string) => {
     const numValue = parseFloat(value) || 0;
-    (data as any)[field] = numValue;
+    setNodes((nds) =>
+      nds.map((node) => {
+        if (node.id === id) {
+          return {
+            ...node,
+            data: {
+              ...node.data,
+              [field]: numValue,
+            },
+          };
+        }
+        return node;
+      })
+    );
   };
 
   const handleProductChange = (productId: string) => {
-    (data as any).productId = productId;
+    setNodes((nds) =>
+      nds.map((node) => {
+        if (node.id === id) {
+          return {
+            ...node,
+            data: {
+              ...node.data,
+              productId: productId,
+            },
+          };
+        }
+        return node;
+      })
+    );
   };
 
   const convertedPercentage = data.conversionRate || 0;

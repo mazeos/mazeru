@@ -1,4 +1,4 @@
-import { Handle, Position, NodeProps } from 'reactflow';
+import { Handle, Position, NodeProps, useReactFlow } from 'reactflow';
 import { Card } from '../ui/card';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
@@ -32,6 +32,7 @@ const iconMap = {
 };
 
 export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
+  const { setNodes } = useReactFlow();
   const isAdsSource = data.sourceType === 'meta-ads' || data.sourceType === 'google-ads';
 
   const calculateLeads = () => {
@@ -50,10 +51,21 @@ export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
 
   const handleInputChange = (field: keyof TrafficNodeData, value: string) => {
     const numValue = parseFloat(value) || 0;
-    // In a real app, this would update the node data through React Flow's state
-    (data as any)[field] = numValue;
+    setNodes((nds) =>
+      nds.map((node) => {
+        if (node.id === id) {
+          return {
+            ...node,
+            data: {
+              ...node.data,
+              [field]: numValue,
+            },
+          };
+        }
+        return node;
+      })
+    );
   };
-
 
   const Icon = iconMap[data.sourceType];
   const leads = calculateLeads();
