@@ -42,19 +42,28 @@ interface ElementConfig {
   color: string;
 }
 
-const trafficSources: ElementConfig[] = [
-  { type: 'traffic', subtype: 'meta-ads', label: 'Meta Ads', icon: Megaphone, color: 'text-primary' },
-  { type: 'traffic', subtype: 'google-ads', label: 'Google Ads', icon: Search, color: 'text-primary' },
-  { type: 'traffic', subtype: 'affiliates', label: 'Afiliados', icon: Users, color: 'text-primary' },
-  { type: 'traffic', subtype: 'referrals', label: 'Referidos', icon: UserPlus, color: 'text-primary' },
-  { type: 'traffic', subtype: 'organic', label: 'Tráfico Orgánico', icon: TrendingUp, color: 'text-primary' },
-  { type: 'traffic', subtype: 'word-of-mouth', label: 'Boca a Boca', icon: MessageSquare, color: 'text-primary' },
-  { type: 'traffic', subtype: 'ig-reel', label: 'IG Reel', icon: Film, color: 'text-primary' },
-  { type: 'traffic', subtype: 'ig-story', label: 'IG Story', icon: Instagram, color: 'text-primary' },
-  { type: 'traffic', subtype: 'ig-carousel', label: 'IG Carrusel', icon: ImageIcon, color: 'text-primary' },
-  { type: 'traffic', subtype: 'tiktok', label: 'TikTok', icon: PlaySquare, color: 'text-primary' },
-  { type: 'traffic', subtype: 'youtube', label: 'YouTube', icon: Youtube, color: 'text-primary' },
-  { type: 'traffic', subtype: 'youtube-short', label: 'YouTube Short', icon: PlaySquare, color: 'text-primary' },
+const paidTrafficSources: ElementConfig[] = [
+  { type: 'traffic', subtype: 'meta-ads', label: 'Meta Ads', icon: Megaphone, color: 'text-red-500' },
+  { type: 'traffic', subtype: 'google-ads', label: 'Google Ads', icon: Search, color: 'text-red-500' },
+];
+
+const organicTrafficSources: ElementConfig[] = [
+  { type: 'traffic', subtype: 'organic', label: 'Orgánico', icon: TrendingUp, color: 'text-green-500' },
+  { type: 'traffic', subtype: 'ig-reel', label: 'IG Reel', icon: Film, color: 'text-green-500' },
+  { type: 'traffic', subtype: 'ig-story', label: 'IG Story', icon: Instagram, color: 'text-green-500' },
+  { type: 'traffic', subtype: 'ig-carousel', label: 'IG Carrusel', icon: ImageIcon, color: 'text-green-500' },
+  { type: 'traffic', subtype: 'tiktok', label: 'TikTok', icon: PlaySquare, color: 'text-green-500' },
+  { type: 'traffic', subtype: 'youtube', label: 'YouTube', icon: Youtube, color: 'text-green-500' },
+  { type: 'traffic', subtype: 'youtube-short', label: 'YouTube Short', icon: PlaySquare, color: 'text-green-500' },
+];
+
+const networkingTrafficSources: ElementConfig[] = [
+  { type: 'traffic', subtype: 'word-of-mouth', label: 'Boca a Boca', icon: MessageSquare, color: 'text-blue-500' },
+  { type: 'traffic', subtype: 'referrals', label: 'Referidos', icon: UserPlus, color: 'text-blue-500' },
+];
+
+const coldOutreachSources: ElementConfig[] = [
+  { type: 'traffic', subtype: 'affiliates', label: 'Afiliados', icon: Users, color: 'text-cyan-500' },
 ];
 
 const marketingElements: ElementConfig[] = [
@@ -123,7 +132,10 @@ interface SidebarProps {
 
 export const Sidebar = ({ products, collapsed }: SidebarProps) => {
   const [openSections, setOpenSections] = useState({
-    traffic: true,
+    paidTraffic: true,
+    organicTraffic: true,
+    networking: true,
+    coldOutreach: true,
     marketing: true,
     sales: true,
   });
@@ -135,21 +147,84 @@ export const Sidebar = ({ products, collapsed }: SidebarProps) => {
   return (
     <div className={`${collapsed ? 'w-16' : 'w-64'} bg-background border-r border-border overflow-y-auto transition-all duration-300`}>
       <div className={`${collapsed ? 'p-1' : 'p-3'} space-y-3 transition-all duration-300`}>
-        {/* Traffic Sources Section */}
+        {/* Paid Traffic Section */}
         <div className="bg-card rounded-lg border border-border">
           {!collapsed && (
             <button
-              onClick={() => toggleSection('traffic')}
+              onClick={() => toggleSection('paidTraffic')}
               className="w-full p-3 flex items-center justify-between hover:bg-muted/50 transition-colors rounded-t-lg"
             >
-              <span className="font-semibold text-sm">Fuentes de Tráfico</span>
-              <ChevronDown className={`h-4 w-4 transition-transform ${openSections.traffic ? '' : '-rotate-90'}`} />
+              <span className="font-semibold text-sm">Tráfico Pago</span>
+              <ChevronDown className={`h-4 w-4 transition-transform ${openSections.paidTraffic ? '' : '-rotate-90'}`} />
             </button>
           )}
           
-          {(collapsed || openSections.traffic) && (
+          {(collapsed || openSections.paidTraffic) && (
             <div className={`${collapsed ? 'p-1' : 'p-2 border-t border-border'} space-y-1`}>
-              {trafficSources.map((config) => (
+              {paidTrafficSources.map((config) => (
+                <DraggableElement key={config.subtype} config={config} collapsed={collapsed} />
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Organic Traffic Section */}
+        <div className="bg-card rounded-lg border border-border">
+          {!collapsed && (
+            <button
+              onClick={() => toggleSection('organicTraffic')}
+              className="w-full p-3 flex items-center justify-between hover:bg-muted/50 transition-colors rounded-t-lg"
+            >
+              <span className="font-semibold text-sm">Tráfico Orgánico</span>
+              <ChevronDown className={`h-4 w-4 transition-transform ${openSections.organicTraffic ? '' : '-rotate-90'}`} />
+            </button>
+          )}
+          
+          {(collapsed || openSections.organicTraffic) && (
+            <div className={`${collapsed ? 'p-1' : 'p-2 border-t border-border'} space-y-1`}>
+              {organicTrafficSources.map((config) => (
+                <DraggableElement key={config.subtype} config={config} collapsed={collapsed} />
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Networking/Events Section */}
+        <div className="bg-card rounded-lg border border-border">
+          {!collapsed && (
+            <button
+              onClick={() => toggleSection('networking')}
+              className="w-full p-3 flex items-center justify-between hover:bg-muted/50 transition-colors rounded-t-lg"
+            >
+              <span className="font-semibold text-sm">Eventos/Networking</span>
+              <ChevronDown className={`h-4 w-4 transition-transform ${openSections.networking ? '' : '-rotate-90'}`} />
+            </button>
+          )}
+          
+          {(collapsed || openSections.networking) && (
+            <div className={`${collapsed ? 'p-1' : 'p-2 border-t border-border'} space-y-1`}>
+              {networkingTrafficSources.map((config) => (
+                <DraggableElement key={config.subtype} config={config} collapsed={collapsed} />
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Cold Outreach Section */}
+        <div className="bg-card rounded-lg border border-border">
+          {!collapsed && (
+            <button
+              onClick={() => toggleSection('coldOutreach')}
+              className="w-full p-3 flex items-center justify-between hover:bg-muted/50 transition-colors rounded-t-lg"
+            >
+              <span className="font-semibold text-sm">Prospección en Frío</span>
+              <ChevronDown className={`h-4 w-4 transition-transform ${openSections.coldOutreach ? '' : '-rotate-90'}`} />
+            </button>
+          )}
+          
+          {(collapsed || openSections.coldOutreach) && (
+            <div className={`${collapsed ? 'p-1' : 'p-2 border-t border-border'} space-y-1`}>
+              {coldOutreachSources.map((config) => (
                 <DraggableElement key={config.subtype} config={config} collapsed={collapsed} />
               ))}
             </div>
