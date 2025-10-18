@@ -208,7 +208,7 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
             </p>
           </div>
 
-          {!formData.isService && (
+          {formData.isService && (
             <div className="space-y-4 bg-muted/30 p-4 rounded-lg">
               <h3 className="font-semibold text-sm">Infoproducto</h3>
               <div className="space-y-2">
@@ -224,7 +224,7 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
             </div>
           )}
 
-          {formData.isService && (
+          {!formData.isService && (
             <div className="space-y-4">
               <div className="bg-muted/30 p-4 rounded-lg space-y-4">
                 <h3 className="font-semibold text-sm">Fee de Implementación</h3>
