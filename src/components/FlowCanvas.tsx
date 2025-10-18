@@ -68,8 +68,27 @@ const CustomEdge = ({
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       />
-      {label && (
+      {isHovered && (
         <g transform={`translate(${labelX}, ${labelY})`}>
+          <foreignObject
+            width={28}
+            height={28}
+            x={-14}
+            y={-14}
+            className="overflow-visible"
+          >
+            <button
+              className="w-7 h-7 bg-red-500 hover:bg-red-600 rounded-full flex items-center justify-center shadow-lg cursor-pointer transition-all hover:scale-110"
+              onClick={onEdgeClick}
+              style={{ border: '2px solid white' }}
+            >
+              <X className="w-4 h-4 text-white" strokeWidth={3} />
+            </button>
+          </foreignObject>
+        </g>
+      )}
+      {label && (
+        <g transform={`translate(${labelX}, ${labelY - 30})`}>
           <rect
             x={-30}
             y={-10}
@@ -86,25 +105,6 @@ const CustomEdge = ({
           >
             {label}
           </text>
-        </g>
-      )}
-      {isHovered && (
-        <g transform={`translate(${labelX}, ${labelY})`}>
-          <foreignObject
-            width={24}
-            height={24}
-            x={-12}
-            y={label ? 15 : -12}
-            className="overflow-visible"
-          >
-            <button
-              className="w-6 h-6 bg-red-500 hover:bg-red-600 rounded-full flex items-center justify-center shadow-lg cursor-pointer transition-colors"
-              onClick={onEdgeClick}
-              style={{ border: '2px solid white' }}
-            >
-              <X className="w-3 h-3 text-white" />
-            </button>
-          </foreignObject>
         </g>
       )}
     </>
