@@ -53,6 +53,7 @@ export type Database = {
           id: string
           implementation_fee: number | null
           implementation_months: number | null
+          is_service: boolean | null
           name: string
           price: number
           price_type: string
@@ -69,6 +70,7 @@ export type Database = {
           id?: string
           implementation_fee?: number | null
           implementation_months?: number | null
+          is_service?: boolean | null
           name: string
           price: number
           price_type: string
@@ -85,6 +87,7 @@ export type Database = {
           id?: string
           implementation_fee?: number | null
           implementation_months?: number | null
+          is_service?: boolean | null
           name?: string
           price?: number
           price_type?: string

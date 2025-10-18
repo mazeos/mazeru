@@ -9,6 +9,8 @@ export interface Product {
   refundRate: number;
   refund_rate?: number; // DB field
   cost: number;
+  isService?: boolean; // true = Done For You, false = Infoproducto
+  is_service?: boolean; // DB field
   implementationFee?: number;
   implementation_fee?: number; // DB field
   implementationMonths?: number;
@@ -19,6 +21,8 @@ export interface Product {
   recurring_amount?: number; // DB field
   recurringMonths?: number;
   recurring_months?: number; // DB field
+  durationMonths?: number; // Duración para infoproductos
+  duration_months?: number; // DB field
   client_id?: string; // DB field
   user_id?: string; // DB field
   created_at?: string; // DB field

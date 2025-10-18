@@ -33,6 +33,8 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
       priceType: 'one-time',
       refundRate: 0,
       cost: 0,
+      isService: false,
+      durationMonths: 0,
       implementationFee: 0,
       implementationMonths: 0,
       hasRecurring: false,
@@ -189,71 +191,109 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
           </div>
 
           <div className="border-t border-border pt-4 space-y-4">
-            <h3 className="font-semibold text-sm">Fee de Implementación</h3>
-            
-            <div className="space-y-2">
-              <Label htmlFor="implementationFee">Monto del Fee ($)</Label>
-              <Input
-                id="implementationFee"
-                type="number"
-                value={formData.implementationFee}
-                onChange={(e) => setFormData({ ...formData, implementationFee: parseFloat(e.target.value) || 0 })}
-                placeholder="0"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="implementationMonths">Duración (meses)</Label>
-              <Input
-                id="implementationMonths"
-                type="number"
-                value={formData.implementationMonths}
-                onChange={(e) => setFormData({ ...formData, implementationMonths: parseInt(e.target.value) || 0 })}
-                placeholder="0"
-              />
-            </div>
-          </div>
-
-          <div className="border-t border-border pt-4 space-y-4">
             <div className="flex items-center gap-2">
               <input
                 type="checkbox"
-                id="hasRecurring"
-                checked={formData.hasRecurring}
-                onChange={(e) => setFormData({ ...formData, hasRecurring: e.target.checked })}
+                id="isService"
+                checked={formData.isService}
+                onChange={(e) => setFormData({ ...formData, isService: e.target.checked })}
                 className="h-4 w-4 rounded border-gray-300"
               />
-              <Label htmlFor="hasRecurring" className="cursor-pointer">
-                Tiene Recurrencia después del Fee
+              <Label htmlFor="isService" className="cursor-pointer font-semibold">
+                ¿Es servicio Done For You?
               </Label>
             </div>
-
-            {formData.hasRecurring && (
-              <>
-                <div className="space-y-2">
-                  <Label htmlFor="recurringAmount">Monto Recurrente ($)</Label>
-                  <Input
-                    id="recurringAmount"
-                    type="number"
-                    value={formData.recurringAmount}
-                    onChange={(e) => setFormData({ ...formData, recurringAmount: parseFloat(e.target.value) || 0 })}
-                    placeholder="0"
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="recurringMonths">Duración (meses)</Label>
-                  <Input
-                    id="recurringMonths"
-                    type="number"
-                    value={formData.recurringMonths}
-                    onChange={(e) => setFormData({ ...formData, recurringMonths: parseInt(e.target.value) || 0 })}
-                    placeholder="0"
-                  />
-                </div>
-              </>
-            )}
+            <p className="text-xs text-muted-foreground">
+              Si no, se considera Infoproducto
+            </p>
           </div>
+
+          {!formData.isService && (
+            <div className="border-t border-border pt-4 space-y-2">
+              <h3 className="font-semibold text-sm">Infoproducto</h3>
+              <div className="space-y-2">
+                <Label htmlFor="durationMonths">Duración (meses)</Label>
+                <Input
+                  id="durationMonths"
+                  type="number"
+                  value={formData.durationMonths || 0}
+                  onChange={(e) => setFormData({ ...formData, durationMonths: parseInt(e.target.value) || 0 })}
+                  placeholder="0"
+                />
+              </div>
+            </div>
+          )}
+
+          {formData.isService && (
+            <>
+              <div className="border-t border-border pt-4 space-y-4">
+                <h3 className="font-semibold text-sm">Fee de Implementación</h3>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="implementationFee">Monto del Fee ($)</Label>
+                  <Input
+                    id="implementationFee"
+                    type="number"
+                    value={formData.implementationFee}
+                    onChange={(e) => setFormData({ ...formData, implementationFee: parseFloat(e.target.value) || 0 })}
+                    placeholder="0"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="implementationMonths">Duración (meses)</Label>
+                  <Input
+                    id="implementationMonths"
+                    type="number"
+                    value={formData.implementationMonths}
+                    onChange={(e) => setFormData({ ...formData, implementationMonths: parseInt(e.target.value) || 0 })}
+                    placeholder="0"
+                  />
+                </div>
+              </div>
+
+              <div className="border-t border-border pt-4 space-y-4">
+                <div className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    id="hasRecurring"
+                    checked={formData.hasRecurring}
+                    onChange={(e) => setFormData({ ...formData, hasRecurring: e.target.checked })}
+                    className="h-4 w-4 rounded border-gray-300"
+                  />
+                  <Label htmlFor="hasRecurring" className="cursor-pointer">
+                    Tiene Recurrencia después del Fee
+                  </Label>
+                </div>
+
+                {formData.hasRecurring && (
+                  <>
+                    <div className="space-y-2">
+                      <Label htmlFor="recurringAmount">Monto Recurrente ($)</Label>
+                      <Input
+                        id="recurringAmount"
+                        type="number"
+                        value={formData.recurringAmount}
+                        onChange={(e) => setFormData({ ...formData, recurringAmount: parseFloat(e.target.value) || 0 })}
+                        placeholder="0"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="recurringMonths">Duración (meses)</Label>
+                      <Input
+                        id="recurringMonths"
+                        type="number"
+                        value={formData.recurringMonths}
+                        onChange={(e) => setFormData({ ...formData, recurringMonths: parseInt(e.target.value) || 0 })}
+                        placeholder="0"
+                      />
+                    </div>
+                  </>
+                )}
+              </div>
+            </>
+          )}
         </div>
 
         <DialogFooter>
