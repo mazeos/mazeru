@@ -13,7 +13,6 @@ import ReactFlow, {
   MarkerType,
   EdgeProps,
   getBezierPath,
-  useReactFlow,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { Canvas as FabricCanvas, PencilBrush } from 'fabric';
@@ -173,7 +172,6 @@ export const FlowCanvas = ({
   const fabricCanvasRef = useRef<FabricCanvas | null>(null);
   const laserTimeoutRef = useRef<NodeJS.Timeout>();
   const updateTimeoutRef = useRef<NodeJS.Timeout>();
-  const reactFlowInstance = useReactFlow();
 
   // Sync with external node updates (e.g., from simulation)
   useEffect(() => {
