@@ -49,6 +49,7 @@ export type Database = {
           client_id: string
           cost: number | null
           created_at: string | null
+          duration_months: number | null
           has_recurring: boolean | null
           id: string
           implementation_fee: number | null
@@ -66,6 +67,7 @@ export type Database = {
           client_id: string
           cost?: number | null
           created_at?: string | null
+          duration_months?: number | null
           has_recurring?: boolean | null
           id?: string
           implementation_fee?: number | null
@@ -83,6 +85,7 @@ export type Database = {
           client_id?: string
           cost?: number | null
           created_at?: string | null
+          duration_months?: number | null
           has_recurring?: boolean | null
           id?: string
           implementation_fee?: number | null
