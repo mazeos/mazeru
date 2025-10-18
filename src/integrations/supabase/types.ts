@@ -44,6 +44,54 @@ export type Database = {
         }
         Relationships: []
       }
+      fixed_expenses: {
+        Row: {
+          amount: number
+          category: Database["public"]["Enums"]["expense_category"]
+          client_id: string
+          created_at: string
+          expense_type: Database["public"]["Enums"]["expense_type"]
+          id: string
+          name: string
+          product_ids: string[] | null
+          recurrence_frequency:
+            | Database["public"]["Enums"]["recurrence_frequency"]
+            | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount?: number
+          category: Database["public"]["Enums"]["expense_category"]
+          client_id: string
+          created_at?: string
+          expense_type: Database["public"]["Enums"]["expense_type"]
+          id?: string
+          name: string
+          product_ids?: string[] | null
+          recurrence_frequency?:
+            | Database["public"]["Enums"]["recurrence_frequency"]
+            | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          category?: Database["public"]["Enums"]["expense_category"]
+          client_id?: string
+          created_at?: string
+          expense_type?: Database["public"]["Enums"]["expense_type"]
+          id?: string
+          name?: string
+          product_ids?: string[] | null
+          recurrence_frequency?:
+            | Database["public"]["Enums"]["recurrence_frequency"]
+            | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       goals: {
         Row: {
           cac_ltv_ratio: number | null
@@ -245,7 +293,15 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      expense_category:
+        | "marketing_team"
+        | "sales_team"
+        | "operations_team"
+        | "software"
+        | "tools"
+        | "suppliers"
+      expense_type: "recurring" | "one_time"
+      recurrence_frequency: "monthly" | "quarterly" | "semi_annual" | "annual"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -372,6 +428,17 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      expense_category: [
+        "marketing_team",
+        "sales_team",
+        "operations_team",
+        "software",
+        "tools",
+        "suppliers",
+      ],
+      expense_type: ["recurring", "one_time"],
+      recurrence_frequency: ["monthly", "quarterly", "semi_annual", "annual"],
+    },
   },
 } as const

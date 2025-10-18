@@ -2,16 +2,19 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
-import { Plus, ArrowLeft, Package, FileText, Target } from 'lucide-react';
+import { Plus, ArrowLeft, Package, FileText, Target, Receipt } from 'lucide-react';
 import { SimulationCard } from '@/components/SimulationCard';
 import { SimulationDialog } from '@/components/SimulationDialog';
 import { ProductsManager } from '@/components/ProductsManager';
 import { GoalCard } from '@/components/GoalCard';
 import { GoalDialog } from '@/components/GoalDialog';
+import { FixedExpenseCard } from '@/components/FixedExpenseCard';
+import { FixedExpenseDialog } from '@/components/FixedExpenseDialog';
 import { toast } from 'sonner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Product } from '@/types/product';
 import { Goal } from '@/types/goal';
+import { FixedExpense } from '@/types/expense';
 
 interface Simulation {
   id: string;
@@ -36,27 +39,32 @@ const ClientView = () => {
   const [simulations, setSimulations] = useState<Simulation[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [goals, setGoals] = useState<Goal[]>([]);
+  const [expenses, setExpenses] = useState<FixedExpense[]>([]);
   const [loading, setLoading] = useState(true);
   const [simulationDialogOpen, setSimulationDialogOpen] = useState(false);
   const [productsManagerOpen, setProductsManagerOpen] = useState(false);
   const [goalDialogOpen, setGoalDialogOpen] = useState(false);
+  const [expenseDialogOpen, setExpenseDialogOpen] = useState(false);
   const [editingGoal, setEditingGoal] = useState<Goal | undefined>(undefined);
+  const [editingExpense, setEditingExpense] = useState<FixedExpense | undefined>(undefined);
 
   const fetchClientData = async () => {
     if (!clientId) return;
 
     try {
-      const [clientRes, simulationsRes, productsRes, goalsRes] = await Promise.all([
+      const [clientRes, simulationsRes, productsRes, goalsRes, expensesRes] = await Promise.all([
         supabase.from('clients').select('*').eq('id', clientId).single(),
         supabase.from('simulations').select('*').eq('client_id', clientId).order('updated_at', { ascending: false }),
         supabase.from('products').select('*').eq('client_id', clientId).order('created_at', { ascending: false }),
-        supabase.from('goals').select('*').eq('client_id', clientId).order('created_at', { ascending: false })
+        supabase.from('goals').select('*').eq('client_id', clientId).order('created_at', { ascending: false }),
+        supabase.from('fixed_expenses').select('*').eq('client_id', clientId).order('created_at', { ascending: false })
       ]);
 
       if (clientRes.error) throw clientRes.error;
       if (simulationsRes.error) throw simulationsRes.error;
       if (productsRes.error) throw productsRes.error;
       if (goalsRes.error) throw goalsRes.error;
+      if (expensesRes.error) throw expensesRes.error;
 
       setClient(clientRes.data);
       setSimulations(simulationsRes.data);
@@ -93,6 +101,22 @@ const ClientView = () => {
         updated_at: g.updated_at
       }));
       setGoals(mappedGoals);
+
+      // Map DB fields to FixedExpense interface
+      const mappedExpenses: FixedExpense[] = expensesRes.data.map(e => ({
+        id: e.id,
+        user_id: e.user_id,
+        client_id: e.client_id,
+        name: e.name,
+        category: e.category,
+        expense_type: e.expense_type,
+        amount: e.amount,
+        recurrence_frequency: e.recurrence_frequency,
+        product_ids: e.product_ids || [],
+        created_at: e.created_at,
+        updated_at: e.updated_at
+      }));
+      setExpenses(mappedExpenses);
     } catch (error: any) {
       toast.error('Error al cargar datos: ' + error.message);
     } finally {
@@ -240,6 +264,74 @@ const ClientView = () => {
     setGoalDialogOpen(true);
   };
 
+  const handleSaveExpense = async (expenseData: Partial<FixedExpense>) => {
+    try {
+      const user = (await supabase.auth.getUser()).data.user;
+      if (!user) throw new Error('No user');
+
+      if (editingExpense) {
+        // Update existing expense
+        const { error } = await supabase
+          .from('fixed_expenses')
+          .update({
+            name: expenseData.name,
+            category: expenseData.category,
+            expense_type: expenseData.expense_type,
+            amount: expenseData.amount,
+            recurrence_frequency: expenseData.recurrence_frequency,
+            product_ids: expenseData.product_ids,
+          })
+          .eq('id', editingExpense.id);
+
+        if (error) throw error;
+        toast.success('Gasto actualizado');
+      } else {
+        // Create new expense
+        const { error } = await supabase
+          .from('fixed_expenses')
+          .insert([{
+            client_id: clientId,
+            user_id: user.id,
+            name: expenseData.name,
+            category: expenseData.category,
+            expense_type: expenseData.expense_type,
+            amount: expenseData.amount,
+            recurrence_frequency: expenseData.recurrence_frequency,
+            product_ids: expenseData.product_ids,
+          }]);
+
+        if (error) throw error;
+        toast.success('Gasto creado');
+      }
+
+      setExpenseDialogOpen(false);
+      setEditingExpense(undefined);
+      fetchClientData();
+    } catch (error: any) {
+      toast.error('Error: ' + error.message);
+    }
+  };
+
+  const handleDeleteExpense = async (id: string) => {
+    try {
+      const { error } = await supabase
+        .from('fixed_expenses')
+        .delete()
+        .eq('id', id);
+
+      if (error) throw error;
+      toast.success('Gasto eliminado');
+      fetchClientData();
+    } catch (error: any) {
+      toast.error('Error: ' + error.message);
+    }
+  };
+
+  const handleEditExpense = (expense: FixedExpense) => {
+    setEditingExpense(expense);
+    setExpenseDialogOpen(true);
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -297,6 +389,10 @@ const ClientView = () => {
             <TabsTrigger value="goals">
               <Target className="h-4 w-4 mr-2" />
               Metas ({goals.length})
+            </TabsTrigger>
+            <TabsTrigger value="expenses">
+              <Receipt className="h-4 w-4 mr-2" />
+              Gastos Fijos ({expenses.length})
             </TabsTrigger>
           </TabsList>
 
@@ -416,6 +512,48 @@ const ClientView = () => {
               </div>
             )}
           </TabsContent>
+
+          <TabsContent value="expenses" className="mt-6">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-bold">Gastos Fijos</h2>
+              <Button onClick={() => {
+                setEditingExpense(undefined);
+                setExpenseDialogOpen(true);
+              }}>
+                <Plus className="h-4 w-4 mr-2" />
+                Nuevo Gasto
+              </Button>
+            </div>
+
+            {expenses.length === 0 ? (
+              <div className="text-center py-12 border border-dashed border-border rounded-lg">
+                <Receipt className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                <h3 className="text-lg font-semibold mb-2">No hay gastos fijos</h3>
+                <p className="text-muted-foreground mb-4">
+                  Agrega gastos fijos para hacer seguimiento de tus costos operativos
+                </p>
+                <Button onClick={() => {
+                  setEditingExpense(undefined);
+                  setExpenseDialogOpen(true);
+                }}>
+                  <Plus className="h-4 w-4 mr-2" />
+                  Agregar Gasto
+                </Button>
+              </div>
+            ) : (
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {expenses.map((expense) => (
+                  <FixedExpenseCard
+                    key={expense.id}
+                    expense={expense}
+                    products={products}
+                    onEdit={handleEditExpense}
+                    onDelete={handleDeleteExpense}
+                  />
+                ))}
+              </div>
+            )}
+          </TabsContent>
         </Tabs>
       </main>
 
@@ -444,6 +582,17 @@ const ClientView = () => {
         }}
         onSave={handleSaveGoal}
         goal={editingGoal}
+        products={products}
+      />
+
+      <FixedExpenseDialog
+        open={expenseDialogOpen}
+        onClose={() => {
+          setExpenseDialogOpen(false);
+          setEditingExpense(undefined);
+        }}
+        onSave={handleSaveExpense}
+        expense={editingExpense}
         products={products}
       />
     </div>
