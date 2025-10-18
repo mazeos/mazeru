@@ -126,7 +126,7 @@ export const SaleNode = ({ data, id }: SaleNodeProps) => {
               min="0"
               max="100"
               placeholder="0"
-              defaultValue={data.conversionRate}
+              value={data.conversionRate || 0}
               onChange={(e) => handleInputChange('conversionRate', e.target.value)}
               className="h-9 text-sm text-center font-semibold"
             />
