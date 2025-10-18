@@ -6,7 +6,7 @@ import { Sidebar } from '@/components/Sidebar';
 import { SimulationResults } from '@/components/SimulationResults';
 import { ProductsManager } from '@/components/ProductsManager';
 import { Node, Edge } from 'reactflow';
-import { BarChart3, Package, PanelLeftClose, PanelLeftOpen, ArrowLeft, Save, Presentation, Network, Eraser } from 'lucide-react';
+import { BarChart3, Package, PanelLeftClose, PanelLeftOpen, ArrowLeft, Save, Presentation, Network } from 'lucide-react';
 import { Product } from '@/types/product';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
@@ -138,21 +138,6 @@ const SimulationEditor = () => {
     };
   }, [nodes, edges]);
 
-  const handleClearExecutions = useCallback(() => {
-    const clearedNodes = nodes.map(node => ({
-      ...node,
-      data: {
-        ...node.data,
-        executionState: 'idle' as const,
-        lastExecutionData: undefined,
-        lastExecutionTime: undefined,
-        executionCount: 0
-      }
-    }));
-    setNodes(clearedNodes);
-    toast.success('Ejecuciones limpiadas');
-  }, [nodes, setNodes]);
-
   const handleSimulate = (simNodes: Node[], simEdges: Edge[]) => {
     // Calculate leads flow through the funnel
     const nodeMap = new Map(simNodes.map(n => [n.id, { 
@@ -161,11 +146,7 @@ const SimulationEditor = () => {
         ...n.data, 
         leadsIn: 0, 
         leadsOut: 0, 
-        leadsNotConverted: 0,
-        executionState: n.data.executionState || 'idle',
-        lastExecutionData: n.data.lastExecutionData,
-        lastExecutionTime: n.data.lastExecutionTime,
-        executionCount: n.data.executionCount || 0
+        leadsNotConverted: 0 
       } 
     }]));
     
@@ -332,15 +313,6 @@ const SimulationEditor = () => {
           </div>
           
           <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              onClick={handleClearExecutions}
-              className="gap-2"
-            >
-              <Eraser className="h-4 w-4" />
-              Limpiar Ejecuciones
-            </Button>
-
             <Button
               variant="outline"
               onClick={handleAutoLayout}

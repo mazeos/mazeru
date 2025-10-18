@@ -4,8 +4,6 @@ import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { FunnelNodeData } from '@/types/flow';
 import { formatNumber } from '@/lib/utils';
-import { NodeExecutionControls } from '../NodeExecutionControls';
-import { NodeDataPanel } from '../NodeDataPanel';
 import {
   Tooltip,
   TooltipContent,
@@ -39,29 +37,11 @@ export const FunnelNode = ({ data, id }: NodeProps<FunnelNodeData>) => {
     (data as any)[field] = numValue;
   };
 
-  const handleExecuteFrom = (nodeId: string) => {
-    const event = new CustomEvent('executeFromNode', { detail: { nodeId } });
-    window.dispatchEvent(event);
-  };
-
-  const handleExecuteTo = (nodeId: string) => {
-    const event = new CustomEvent('executeToNode', { detail: { nodeId } });
-    window.dispatchEvent(event);
-  };
-
   const convertedPercentage = data.conversionRate || 0;
   const notConvertedPercentage = 100 - convertedPercentage;
 
   return (
     <Card className="min-w-[280px] bg-card shadow-xl border-2 border-conversion relative">
-      {/* Execution controls */}
-      <NodeExecutionControls
-        nodeId={id}
-        executionState={data.executionState}
-        executionCount={data.executionCount}
-        onExecuteFrom={handleExecuteFrom}
-        onExecuteTo={handleExecuteTo}
-      />
       {/* Top metrics */}
       <div className="absolute -top-12 right-0 flex flex-col gap-1">
         <div className="bg-card border border-border rounded px-3 py-1 flex items-center gap-2 shadow-md">
@@ -165,13 +145,6 @@ export const FunnelNode = ({ data, id }: NodeProps<FunnelNodeData>) => {
         </div>
         <span className="font-bold text-sm">{notConvertedPercentage}%</span>
       </div>
-
-      {/* Data panel */}
-      <NodeDataPanel
-        nodeId={id}
-        lastExecutionData={data.lastExecutionData}
-        lastExecutionTime={data.lastExecutionTime}
-      />
     </Card>
   );
 };
