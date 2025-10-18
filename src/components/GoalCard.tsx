@@ -19,10 +19,18 @@ interface GoalCardProps {
 }
 
 export const GoalCard = ({ goal, product, onEdit, onDelete }: GoalCardProps) => {
+  // Fixed projection to 12 months for LTV calculation
+  const projectionMonths = 12;
+  
   // Calculate total revenue and net profit
-  const productPrice = product?.price || 0;
-  const totalRevenue = productPrice * goal.targetClients;
-  const totalCosts = (goal.targetAcquisitionCost + goal.targetServiceCost) * goal.targetClients;
+  // LTV is already calculated and stored in goal.calculatedLtv
+  const totalRevenue = (goal.calculatedLtv || 0) * goal.targetClients;
+  
+  // Total costs = acquisition cost + (service cost × months) for all clients
+  const totalAcquisitionCost = goal.targetAcquisitionCost * goal.targetClients;
+  const totalServiceCost = goal.targetServiceCost * goal.targetClients * projectionMonths;
+  const totalCosts = totalAcquisitionCost + totalServiceCost;
+  
   const netProfit = totalRevenue - totalCosts;
   
   const getRatioColor = (ratio: number) => {

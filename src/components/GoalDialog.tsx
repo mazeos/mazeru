@@ -36,7 +36,7 @@ export const GoalDialog = ({ open, onClose, onSave, goal, products }: GoalDialog
       product_id: '',
       targetAcquisitionCost: 0,
       targetServiceCost: 0,
-      projectionMonths: 12,
+      projectionMonths: 12, // Keep internally but don't show in UI
       targetClients: 0,
     }
   );
@@ -52,7 +52,7 @@ export const GoalDialog = ({ open, onClose, onSave, goal, products }: GoalDialog
 
   // Calculate metrics
   const calculateMetrics = () => {
-    if (!selectedProduct || !formData.targetClients || !formData.projectionMonths) {
+    if (!selectedProduct || !formData.targetClients) {
       return {
         ltv: 0,
         cac: formData.targetAcquisitionCost || 0,
@@ -64,32 +64,40 @@ export const GoalDialog = ({ open, onClose, onSave, goal, products }: GoalDialog
       };
     }
 
-    const monthlyRevenue = selectedProduct.priceType === 'subscription'
-      ? selectedProduct.price
-      : 0;
-    
-    const oneTimeRevenue = selectedProduct.priceType === 'one-time'
-      ? selectedProduct.price
-      : 0;
-
+    // LTV calculation
+    // For subscriptions: price per month × 12 months (standard annual LTV)
+    // For one-time: just the price
+    const projectionMonths = 12; // Fixed to 12 months for LTV calculation
     const ltv = selectedProduct.priceType === 'subscription'
-      ? selectedProduct.price * (formData.projectionMonths || 12)
+      ? selectedProduct.price * projectionMonths
       : selectedProduct.price;
 
+    // Total revenue = LTV × number of clients
     const totalRevenue = (formData.targetClients || 0) * ltv;
+    
+    // Total acquisition cost = CAC × number of clients
     const totalAcquisitionCost = (formData.targetClients || 0) * (formData.targetAcquisitionCost || 0);
-    const totalServiceCost = (formData.targetClients || 0) * (formData.targetServiceCost || 0) * (formData.projectionMonths || 12);
+    
+    // Total service cost = monthly service cost × clients × 12 months
+    const totalServiceCost = (formData.targetClients || 0) * (formData.targetServiceCost || 0) * projectionMonths;
+    
+    // Total costs
     const totalCost = totalAcquisitionCost + totalServiceCost;
+    
+    // Net profit
     const netProfit = totalRevenue - totalCost;
 
+    // CAC is the target acquisition cost per client
     const cac = formData.targetAcquisitionCost || 0;
+    
+    // CAC/LTV ratio (lower is better)
     const ratio = ltv > 0 ? cac / ltv : 0;
 
     return {
       ltv,
       cac,
       ratio,
-      monthlyRevenue,
+      monthlyRevenue: selectedProduct.priceType === 'subscription' ? selectedProduct.price : 0,
       totalRevenue,
       totalCost,
       netProfit,
@@ -233,7 +241,7 @@ export const GoalDialog = ({ open, onClose, onSave, goal, products }: GoalDialog
           </div>
 
           {/* Metrics Preview */}
-          {selectedProduct && formData.targetClients && formData.projectionMonths && (
+          {selectedProduct && formData.targetClients && (
             <Card className="p-4 bg-muted/50">
               <h3 className="font-semibold mb-4 flex items-center gap-2">
                 <TrendingUp className="h-4 w-4" />
