@@ -81,6 +81,8 @@ export const FunnelNode = ({ data, id }: NodeProps<FunnelNodeData>) => {
           <Input
             type="number"
             step="0.1"
+            min="0"
+            max="100"
             placeholder="0"
             defaultValue={data.conversionRate}
             onChange={(e) => handleInputChange('conversionRate', e.target.value)}
