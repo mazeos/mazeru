@@ -175,7 +175,7 @@ export const GoalDialog = ({ open, onClose, onSave, goal, products }: GoalDialog
                 <SelectContent>
                   {products.map((product) => (
                     <SelectItem key={product.id} value={product.id}>
-                      {product.name} - ${product.price.toLocaleString()}
+                      {product.name} - ${product.price.toLocaleString()}{product.priceType === 'subscription' ? '/mes' : ''}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -254,6 +254,11 @@ export const GoalDialog = ({ open, onClose, onSave, goal, products }: GoalDialog
                   <p className="text-2xl font-bold text-primary">
                     ${metrics.ltv.toLocaleString()}
                   </p>
+                  {selectedProduct.priceType === 'subscription' && (
+                    <p className="text-xs text-muted-foreground mt-1">
+                      ${selectedProduct.price}/mes × 12 meses
+                    </p>
+                  )}
                 </div>
 
                 <div>
