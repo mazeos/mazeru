@@ -153,9 +153,29 @@ const SimulationEditor = () => {
     
     // First, calculate traffic node leads
     simNodes.forEach(node => {
-      if (node.data.type === 'traffic' && node.data.impressions && node.data.ctr) {
-        const leads = Math.round((node.data.impressions * node.data.ctr) / 100);
-        nodeMap.get(node.id)!.data.leads = leads;
+      if (node.data.type === 'traffic') {
+        let calculatedLeads = 0;
+        
+        // Calculate based on source type
+        if (node.data.impressions && node.data.ctr) {
+          // Ads sources (Meta Ads, Google Ads)
+          calculatedLeads = Math.round((node.data.impressions * node.data.ctr) / 100);
+        } else if (node.data.sourceType === 'ig-story' && node.data.views && node.data.responseRate) {
+          // IG Story: views * responseRate%
+          calculatedLeads = Math.round((node.data.views * node.data.responseRate) / 100);
+        } else if (['ig-reel', 'ig-carousel', 'tiktok', 'youtube-short'].includes(node.data.sourceType) && node.data.comments) {
+          // Comment-based sources
+          calculatedLeads = node.data.comments;
+        } else if (node.data.sourceType === 'youtube' && node.data.linkClicks) {
+          // YouTube: link clicks
+          calculatedLeads = node.data.linkClicks;
+        } else if (node.data.leads) {
+          // Fallback to manual leads input
+          calculatedLeads = node.data.leads;
+        }
+        
+        nodeMap.get(node.id)!.data.leads = calculatedLeads;
+        nodeMap.get(node.id)!.data.leadsOut = calculatedLeads; // Also set leadsOut for traffic nodes
       }
     });
 
