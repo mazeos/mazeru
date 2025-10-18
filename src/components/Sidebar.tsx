@@ -14,7 +14,15 @@ import {
   Instagram,
   MessageCircle,
   Calendar,
-  ShoppingCart
+  ShoppingCart,
+  UserCheck,
+  Mail,
+  Send,
+  PlayCircle,
+  ClipboardList,
+  Phone,
+  Target,
+  DollarSign
 } from 'lucide-react';
 import {
   Tooltip,
@@ -45,7 +53,15 @@ const funnelElements: ElementConfig[] = [
   { type: 'funnel', subtype: 'instagram-dm', label: 'DM Instagram', icon: Instagram, color: 'text-secondary' },
   { type: 'funnel', subtype: 'whatsapp', label: 'WhatsApp', icon: MessageCircle, color: 'text-secondary' },
   { type: 'funnel', subtype: 'calendar', label: 'Página de Calendario', icon: Calendar, color: 'text-secondary' },
-  { type: 'funnel', subtype: 'sale', label: 'Venta', icon: ShoppingCart, color: 'text-green-500' },
+  { type: 'funnel', subtype: 'show-up-rate', label: 'Show Up Rate', icon: UserCheck, color: 'text-secondary' },
+  { type: 'funnel', subtype: 'whatsapp-opener', label: 'Mensaje Apertura WhatsApp', icon: Send, color: 'text-secondary' },
+  { type: 'funnel', subtype: 'instagram-opener', label: 'Mensaje Apertura Instagram', icon: Mail, color: 'text-secondary' },
+  { type: 'funnel', subtype: 'vsl-calendar', label: 'VSL + Calendario', icon: PlayCircle, color: 'text-secondary' },
+  { type: 'funnel', subtype: 'form', label: 'Formulario', icon: ClipboardList, color: 'text-secondary' },
+  { type: 'funnel', subtype: 'setter-whatsapp', label: 'Setter WhatsApp', icon: Phone, color: 'text-secondary' },
+  { type: 'funnel', subtype: 'setter-ig', label: 'Setter IG', icon: Target, color: 'text-secondary' },
+  { type: 'funnel', subtype: 'closer', label: 'Closer', icon: DollarSign, color: 'text-green-500' },
+  { type: 'funnel', subtype: 'checkout', label: 'Checkout', icon: ShoppingCart, color: 'text-green-500' },
 ];
 
 const DraggableElement = ({ config, collapsed }: { config: ElementConfig; collapsed: boolean }) => {

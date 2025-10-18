@@ -12,7 +12,15 @@ export type FunnelElementType =
   | 'instagram-dm'
   | 'whatsapp'
   | 'calendar'
-  | 'sale';
+  | 'show-up-rate'
+  | 'whatsapp-opener'
+  | 'instagram-opener'
+  | 'vsl-calendar'
+  | 'form'
+  | 'setter-whatsapp'
+  | 'setter-ig'
+  | 'closer'
+  | 'checkout';
 
 export interface TrafficNodeData {
   type: 'traffic';

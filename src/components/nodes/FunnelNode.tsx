@@ -18,7 +18,14 @@ import {
   Calendar as CalendarIcon,
   UserPlus,
   Users,
-  CheckCircle2
+  CheckCircle2,
+  Send,
+  Mail,
+  PlayCircle,
+  ClipboardList,
+  Target,
+  DollarSign,
+  ShoppingCart
 } from 'lucide-react';
 
 const iconMap = {
@@ -27,6 +34,15 @@ const iconMap = {
   'instagram-dm': MessageCircle,
   'whatsapp': Phone,
   'calendar': CalendarIcon,
+  'show-up-rate': UserCheck,
+  'whatsapp-opener': Send,
+  'instagram-opener': Mail,
+  'vsl-calendar': PlayCircle,
+  'form': ClipboardList,
+  'setter-whatsapp': Phone,
+  'setter-ig': Target,
+  'closer': DollarSign,
+  'checkout': ShoppingCart,
 };
 
 export const FunnelNode = ({ data, id }: NodeProps<FunnelNodeData>) => {
