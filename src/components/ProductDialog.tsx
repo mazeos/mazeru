@@ -209,22 +209,6 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
           </div>
 
           {formData.isService && (
-            <div className="space-y-4 bg-muted/30 p-4 rounded-lg">
-              <h3 className="font-semibold text-sm">Infoproducto</h3>
-              <div className="space-y-2">
-                <Label htmlFor="durationMonths">Duración (meses)</Label>
-                <Input
-                  id="durationMonths"
-                  type="number"
-                  value={formData.durationMonths || 0}
-                  onChange={(e) => setFormData({ ...formData, durationMonths: parseInt(e.target.value) || 0 })}
-                  placeholder="0"
-                />
-              </div>
-            </div>
-          )}
-
-          {!formData.isService && (
             <div className="space-y-4">
               <div className="bg-muted/30 p-4 rounded-lg space-y-4">
                 <h3 className="font-semibold text-sm">Fee de Implementación</h3>
@@ -291,6 +275,22 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
                     </div>
                   </>
                 )}
+              </div>
+            </div>
+          )}
+
+          {!formData.isService && (
+            <div className="space-y-4 bg-muted/30 p-4 rounded-lg">
+              <h3 className="font-semibold text-sm">Infoproducto</h3>
+              <div className="space-y-2">
+                <Label htmlFor="durationMonths">Duración (meses)</Label>
+                <Input
+                  id="durationMonths"
+                  type="number"
+                  value={formData.durationMonths || 0}
+                  onChange={(e) => setFormData({ ...formData, durationMonths: parseInt(e.target.value) || 0 })}
+                  placeholder="0"
+                />
               </div>
             </div>
           )}
