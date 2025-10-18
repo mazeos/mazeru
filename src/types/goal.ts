@@ -2,6 +2,10 @@ export interface Goal {
   id: string;
   client_id: string;
   product_id: string;
+  upsell_product_id?: string | null;
+  upsellProductId?: string | null; // mapped field
+  upsell_conversion_rate?: number;
+  upsellConversionRate?: number; // mapped field
   user_id?: string;
   name: string;
   

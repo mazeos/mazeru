@@ -88,6 +88,8 @@ const ClientView = () => {
         id: g.id,
         client_id: g.client_id,
         product_id: g.product_id,
+        upsell_product_id: g.upsell_product_id,
+        upsell_conversion_rate: g.upsell_conversion_rate,
         user_id: g.user_id,
         name: g.name,
         targetAcquisitionCost: g.target_acquisition_cost,
@@ -202,6 +204,8 @@ const ClientView = () => {
           .update({
             name: goalData.name,
             product_id: goalData.product_id,
+            upsell_product_id: goalData.upsell_product_id,
+            upsell_conversion_rate: goalData.upsell_conversion_rate,
             target_acquisition_cost: goalData.targetAcquisitionCost,
             target_service_cost: goalData.targetServiceCost,
             projection_months: goalData.projectionMonths,
@@ -221,6 +225,8 @@ const ClientView = () => {
           .insert([{
             client_id: clientId,
             product_id: goalData.product_id,
+            upsell_product_id: goalData.upsell_product_id,
+            upsell_conversion_rate: goalData.upsell_conversion_rate,
             user_id: user.id,
             name: goalData.name,
             target_acquisition_cost: goalData.targetAcquisitionCost,

@@ -107,6 +107,8 @@ export type Database = {
           target_clients: number
           target_service_cost: number
           updated_at: string
+          upsell_conversion_rate: number | null
+          upsell_product_id: string | null
           user_id: string
         }
         Insert: {
@@ -123,6 +125,8 @@ export type Database = {
           target_clients?: number
           target_service_cost?: number
           updated_at?: string
+          upsell_conversion_rate?: number | null
+          upsell_product_id?: string | null
           user_id: string
         }
         Update: {
@@ -139,9 +143,19 @@ export type Database = {
           target_clients?: number
           target_service_cost?: number
           updated_at?: string
+          upsell_conversion_rate?: number | null
+          upsell_product_id?: string | null
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "goals_upsell_product_id_fkey"
+            columns: ["upsell_product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       products: {
         Row: {

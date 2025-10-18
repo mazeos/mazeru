@@ -34,6 +34,8 @@ export const GoalDialog = ({ open, onClose, onSave, goal, products }: GoalDialog
     goal || {
       name: '',
       product_id: '',
+      upsell_product_id: null,
+      upsell_conversion_rate: 0,
       targetAcquisitionCost: 0,
       targetServiceCost: 0,
       projectionMonths: 12, // Keep internally but don't show in UI
@@ -42,6 +44,7 @@ export const GoalDialog = ({ open, onClose, onSave, goal, products }: GoalDialog
   );
 
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [selectedUpsellProduct, setSelectedUpsellProduct] = useState<Product | null>(null);
 
   useEffect(() => {
     if (formData.product_id) {
@@ -49,6 +52,15 @@ export const GoalDialog = ({ open, onClose, onSave, goal, products }: GoalDialog
       setSelectedProduct(product || null);
     }
   }, [formData.product_id, products]);
+
+  useEffect(() => {
+    if (formData.upsell_product_id) {
+      const product = products.find(p => p.id === formData.upsell_product_id);
+      setSelectedUpsellProduct(product || null);
+    } else {
+      setSelectedUpsellProduct(null);
+    }
+  }, [formData.upsell_product_id, products]);
 
   // Calculate metrics
   const calculateMetrics = () => {
@@ -113,6 +125,8 @@ export const GoalDialog = ({ open, onClose, onSave, goal, products }: GoalDialog
       id: goal?.id || `goal-${Date.now()}`,
       client_id: goal?.client_id || '',
       product_id: formData.product_id,
+      upsell_product_id: formData.upsell_product_id || null,
+      upsell_conversion_rate: formData.upsell_conversion_rate || 0,
       name: formData.name,
       targetAcquisitionCost: formData.targetAcquisitionCost || 0,
       targetServiceCost: formData.targetServiceCost || 0,
@@ -181,6 +195,52 @@ export const GoalDialog = ({ open, onClose, onSave, goal, products }: GoalDialog
                 </SelectContent>
               </Select>
             </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="upsellProduct">Producto Upsell (Opcional)</Label>
+              <Select
+                value={formData.upsell_product_id || ''}
+                onValueChange={(value) => setFormData({ ...formData, upsell_product_id: value || null })}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Seleccionar producto upsell" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="">Sin upsell</SelectItem>
+                  {products
+                    .filter(p => p.id !== formData.product_id)
+                    .map((product) => (
+                      <SelectItem key={product.id} value={product.id}>
+                        {product.name} - ${product.price.toLocaleString()}{product.priceType === 'subscription' ? '/mes' : ''}
+                      </SelectItem>
+                    ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {formData.upsell_product_id && (
+              <div className="space-y-2">
+                <Label htmlFor="upsellConversionRate">
+                  Tasa de Conversión Upsell (%)
+                </Label>
+                <Input
+                  id="upsellConversionRate"
+                  type="number"
+                  step="0.1"
+                  value={formData.upsell_conversion_rate || ''}
+                  onChange={(e) => setFormData({ 
+                    ...formData, 
+                    upsell_conversion_rate: e.target.value === '' ? 0 : parseFloat(e.target.value) 
+                  })}
+                  placeholder="20"
+                  min="0"
+                  max="100"
+                />
+                <p className="text-xs text-muted-foreground">
+                  Porcentaje de clientes que comprarán el upsell
+                </p>
+              </div>
+            )}
           </div>
 
           {/* Targets */}
