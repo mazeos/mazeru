@@ -158,50 +158,81 @@ const SimulationEditor = () => {
       }
     });
 
-    // Then propagate leads through connected funnel nodes
-    const propagateLeads = (nodeId: string, incomingLeads: number) => {
-      const node = nodeMap.get(nodeId);
-      if (!node) return;
-
-      if (node.data.type === 'funnel') {
-        // Set incoming leads (don't accumulate, replace)
-        node.data.leadsIn = incomingLeads;
-        const conversionRate = node.data.conversionRate || 0;
-        const converted = Math.round((incomingLeads * conversionRate) / 100);
-        const notConverted = incomingLeads - converted;
+    // Calculate incoming leads for each funnel node by summing all sources
+    const calculateIncomingLeads = () => {
+      simEdges.forEach(edge => {
+        const sourceNode = nodeMap.get(edge.source);
+        const targetNode = nodeMap.get(edge.target);
         
-        node.data.leadsOut = converted;
-        node.data.leadsNotConverted = notConverted;
-
-        // Calculate revenue for sale nodes
-        if (node.data.elementType === 'sale' && node.data.productId) {
-          const product = products.find(p => p.id === node.data.productId);
-          if (product) {
-            node.data.revenue = converted * product.price;
-          }
-        }
-
-        // Find connected nodes and propagate based on conversion
-        const outgoingEdges = simEdges.filter(e => e.source === nodeId);
-        outgoingEdges.forEach(edge => {
+        if (!sourceNode || !targetNode) return;
+        
+        if (sourceNode.data.type === 'traffic' && targetNode.data.type === 'funnel') {
+          // Sum leads from traffic sources
+          targetNode.data.leadsIn = (targetNode.data.leadsIn || 0) + (sourceNode.data.leads || 0);
+        } else if (sourceNode.data.type === 'funnel' && targetNode.data.type === 'funnel') {
+          // Sum leads from funnel nodes based on handle type
+          let leadsToAdd = 0;
           if (edge.sourceHandle === 'converted') {
-            propagateLeads(edge.target, converted);
+            leadsToAdd = sourceNode.data.leadsOut || 0;
           } else if (edge.sourceHandle === 'not-converted') {
-            propagateLeads(edge.target, notConverted);
+            leadsToAdd = sourceNode.data.leadsNotConverted || 0;
           } else {
-            propagateLeads(edge.target, converted);
+            leadsToAdd = sourceNode.data.leadsOut || 0;
           }
-        });
-      }
+          targetNode.data.leadsIn = (targetNode.data.leadsIn || 0) + leadsToAdd;
+        }
+      });
     };
 
-    // Start propagation from traffic nodes
-    simEdges.forEach(edge => {
-      const sourceNode = nodeMap.get(edge.source);
-      if (sourceNode?.data.type === 'traffic' && sourceNode.data.leads) {
-        propagateLeads(edge.target, sourceNode.data.leads);
-      }
-    });
+    // Process funnel nodes in levels to ensure proper propagation
+    const processedNodes = new Set<string>();
+    let hasChanges = true;
+    let iterations = 0;
+    const maxIterations = 20; // Prevent infinite loops
+
+    while (hasChanges && iterations < maxIterations) {
+      hasChanges = false;
+      iterations++;
+
+      // Reset incoming leads for this iteration
+      nodeMap.forEach((node) => {
+        if (node.data.type === 'funnel') {
+          node.data.leadsIn = 0;
+        }
+      });
+
+      // Recalculate incoming leads
+      calculateIncomingLeads();
+
+      // Process each funnel node
+      nodeMap.forEach((node, nodeId) => {
+        if (node.data.type === 'funnel' && node.data.leadsIn > 0) {
+          const previousOut = node.data.leadsOut || 0;
+          
+          const conversionRate = node.data.conversionRate || 0;
+          const converted = Math.round((node.data.leadsIn * conversionRate) / 100);
+          const notConverted = node.data.leadsIn - converted;
+          
+          node.data.leadsOut = converted;
+          node.data.leadsNotConverted = notConverted;
+
+          // Calculate revenue for sale nodes
+          if (node.data.elementType === 'sale' && node.data.productId) {
+            const product = products.find(p => p.id === node.data.productId);
+            if (product) {
+              node.data.revenue = converted * product.price;
+            }
+          }
+
+          // Check if values changed
+          if (previousOut !== converted) {
+            hasChanges = true;
+          }
+
+          processedNodes.add(nodeId);
+        }
+      });
+    }
 
     const calculatedNodes = Array.from(nodeMap.values());
     
