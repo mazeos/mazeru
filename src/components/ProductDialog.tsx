@@ -111,7 +111,7 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
             <Label htmlFor="name">Nombre del Producto*</Label>
             <Input
               id="name"
-              value={formData.name}
+              value={formData.name || ''}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
               placeholder="Ej: Curso de Marketing"
             />
