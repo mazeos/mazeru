@@ -176,36 +176,19 @@ export const GoalDialog = ({ open, onClose, onSave, goal, products }: GoalDialog
           </div>
 
           {/* Targets */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="targetClients">
-                <Users className="h-4 w-4 inline mr-2" />
-                Clientes Objetivo
-              </Label>
-              <Input
-                id="targetClients"
-                type="number"
-                value={formData.targetClients || ''}
-                onChange={(e) => setFormData({ ...formData, targetClients: e.target.value === '' ? 0 : parseInt(e.target.value) })}
-                placeholder="100"
-                min="0"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="projectionMonths">
-                <Calendar className="h-4 w-4 inline mr-2" />
-                Meses de Proyección
-              </Label>
-              <Input
-                id="projectionMonths"
-                type="number"
-                value={formData.projectionMonths || ''}
-                onChange={(e) => setFormData({ ...formData, projectionMonths: e.target.value === '' ? 12 : parseInt(e.target.value) })}
-                placeholder="12"
-                min="1"
-              />
-            </div>
+          <div className="space-y-2">
+            <Label htmlFor="targetClients">
+              <Users className="h-4 w-4 inline mr-2" />
+              Clientes Objetivo
+            </Label>
+            <Input
+              id="targetClients"
+              type="number"
+              value={formData.targetClients || ''}
+              onChange={(e) => setFormData({ ...formData, targetClients: e.target.value === '' ? 0 : parseInt(e.target.value) })}
+              placeholder="100"
+              min="0"
+            />
           </div>
 
           {/* Costs */}
