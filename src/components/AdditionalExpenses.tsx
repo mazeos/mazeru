@@ -9,7 +9,7 @@ export const AdditionalExpenses = () => {
   const [salesCommission, setSalesCommission] = useState(10);
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="px-6 py-4 space-y-4">
       <div>
         <h2 className="text-2xl font-bold mb-2">Gastos Adicionales</h2>
         <p className="text-muted-foreground">

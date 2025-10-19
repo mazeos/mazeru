@@ -154,7 +154,7 @@ export const ProductsList = ({ products, onProductsChange, clientId }: ProductsL
   };
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="px-6 py-4 space-y-4">
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-bold mb-2">Productos</h2>
