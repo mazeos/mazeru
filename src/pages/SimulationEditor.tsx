@@ -5,6 +5,7 @@ import { FlowCanvas } from '@/components/FlowCanvas';
 import { Sidebar } from '@/components/Sidebar';
 import { SimulationResults } from '@/components/SimulationResults';
 import { ProductsManager } from '@/components/ProductsManager';
+import { ProductsList } from '@/components/ProductsList';
 import { AdditionalExpenses } from '@/components/AdditionalExpenses';
 import { SimulationTasks } from '@/components/SimulationTasks';
 import { Node, Edge } from 'reactflow';
@@ -438,23 +439,19 @@ const SimulationEditor = () => {
             />
           </TabsContent>
 
-          <TabsContent value="products" className="flex-1 overflow-y-auto m-0">
-            <div className="p-6">
-              <ProductsManager
-                open={true}
-                onClose={() => setActiveTab('canvas')}
-                products={products}
-                onProductsChange={setProducts}
-                clientId={client?.id}
-              />
-            </div>
+          <TabsContent value="products" className="flex-1 overflow-y-auto m-0 p-0">
+            <ProductsList
+              products={products}
+              onProductsChange={setProducts}
+              clientId={client?.id}
+            />
           </TabsContent>
 
-          <TabsContent value="expenses" className="flex-1 overflow-y-auto m-0">
+          <TabsContent value="expenses" className="flex-1 overflow-y-auto m-0 p-0">
             <AdditionalExpenses />
           </TabsContent>
 
-          <TabsContent value="tasks" className="flex-1 overflow-y-auto m-0">
+          <TabsContent value="tasks" className="flex-1 overflow-y-auto m-0 p-0">
             {simulationId && <SimulationTasks simulationId={simulationId} />}
           </TabsContent>
         </Tabs>
