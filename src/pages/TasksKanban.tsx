@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   DndContext,
   DragEndEvent,
@@ -18,9 +19,11 @@ import { useTasks } from '@/hooks/useTasks';
 import { Task, TaskStatus } from '@/types/task';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
-import { Kanban } from 'lucide-react';
+import { Kanban, ArrowLeft } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export default function TasksKanban() {
+  const navigate = useNavigate();
   const [selectedClient, setSelectedClient] = useState<string | null>(null);
   const [selectedSimulation, setSelectedSimulation] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -136,9 +139,21 @@ export default function TasksKanban() {
   return (
     <div className="min-h-screen bg-background">
       <div className="container mx-auto p-6 space-y-6">
-        <div className="flex items-center gap-3">
-          <Kanban className="h-8 w-8 text-primary" />
-          <h1 className="text-3xl font-bold">Mis Tareas de Implementación</h1>
+        <div className="space-y-4">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => navigate('/dashboard')}
+            className="gap-2"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Volver
+          </Button>
+          
+          <div className="flex items-center gap-3">
+            <Kanban className="h-8 w-8 text-primary" />
+            <h1 className="text-3xl font-bold">Mis Tareas de Implementación</h1>
+          </div>
         </div>
 
         <TaskFilters
