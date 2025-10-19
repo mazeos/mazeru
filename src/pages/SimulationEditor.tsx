@@ -396,7 +396,7 @@ const SimulationEditor = () => {
             </TabsList>
           </div>
 
-          <TabsContent value="canvas" className="flex-1 flex overflow-hidden m-0 p-0">
+          <TabsContent value="canvas" className="flex-1 flex overflow-hidden mt-0">
             <div className="flex-1 flex overflow-hidden">
               <div className="flex-1 overflow-hidden">
                 <FlowCanvas 
@@ -425,7 +425,7 @@ const SimulationEditor = () => {
             </div>
           </TabsContent>
 
-          <TabsContent value="drawing" className="flex-1 overflow-hidden m-0 p-0">
+          <TabsContent value="drawing" className="flex-1 overflow-hidden mt-0">
             <FlowCanvas 
               simulationId={simulationId}
               onSimulate={handleSimulate} 
@@ -439,7 +439,7 @@ const SimulationEditor = () => {
             />
           </TabsContent>
 
-          <TabsContent value="products" className="flex-1 overflow-y-auto m-0 p-0">
+          <TabsContent value="products" className="flex-1 overflow-y-auto mt-0">
             <ProductsList
               products={products}
               onProductsChange={setProducts}
@@ -447,11 +447,11 @@ const SimulationEditor = () => {
             />
           </TabsContent>
 
-          <TabsContent value="expenses" className="flex-1 overflow-y-auto m-0 p-0">
+          <TabsContent value="expenses" className="flex-1 overflow-y-auto mt-0">
             <AdditionalExpenses />
           </TabsContent>
 
-          <TabsContent value="tasks" className="flex-1 overflow-y-auto m-0 p-0">
+          <TabsContent value="tasks" className="flex-1 overflow-y-auto mt-0">
             {simulationId && <SimulationTasks simulationId={simulationId} />}
           </TabsContent>
         </Tabs>
