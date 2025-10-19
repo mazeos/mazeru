@@ -6,6 +6,9 @@ import { FunnelNodeData } from '@/types/flow';
 import { Product } from '@/types/product';
 import { formatNumber } from '@/lib/utils';
 import { DollarSign, Users, CheckCircle2, ShoppingCart, Target } from 'lucide-react';
+import { useState } from 'react';
+import { TaskTemplateDialog } from '../tasks/TaskTemplateDialog';
+import { NodeTaskBadge } from '../tasks/NodeTaskBadge';
 import {
   Tooltip,
   TooltipContent,
@@ -28,6 +31,7 @@ interface SalesNodeProps extends NodeProps<FunnelNodeData> {
 
 export const SalesNode = ({ data, id }: SalesNodeProps) => {
   const { setNodes } = useReactFlow();
+  const [showTaskDialog, setShowTaskDialog] = useState(false);
 
   const handleInputChange = (field: keyof FunnelNodeData, value: string) => {
     let numValue = parseFloat(value) || 0;
@@ -83,7 +87,16 @@ export const SalesNode = ({ data, id }: SalesNodeProps) => {
   const iconColor = isCloser ? 'text-green-600' : 'text-green-500';
 
   return (
-    <Card className={`min-w-[280px] bg-card shadow-xl border-2 ${bgColor} relative`}>
+    <>
+      <Card 
+        className={`min-w-[280px] bg-card shadow-xl border-2 ${bgColor} relative cursor-pointer`}
+        onDoubleClick={() => setShowTaskDialog(true)}
+      >
+        <NodeTaskBadge 
+          nodeId={id} 
+          simulationId={data.simulationId || ''} 
+          onClick={() => setShowTaskDialog(true)} 
+        />
       {/* Top metrics */}
       <div className="absolute -top-20 right-0 flex flex-col gap-1">
         <div className="bg-card border border-border rounded px-3 py-1 flex items-center gap-2 shadow-md">
@@ -230,6 +243,15 @@ export const SalesNode = ({ data, id }: SalesNodeProps) => {
         </div>
         <span className="font-bold text-sm">{notConvertedPercentage}%</span>
       </div>
-    </Card>
+      </Card>
+
+      <TaskTemplateDialog
+        elementType={data.elementType || 'sales'}
+        simulationId={data.simulationId || ''}
+        nodeId={id}
+        open={showTaskDialog}
+        onOpenChange={setShowTaskDialog}
+      />
+    </>
   );
 };

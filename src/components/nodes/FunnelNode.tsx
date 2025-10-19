@@ -82,7 +82,10 @@ export const FunnelNode = ({ data, id }: NodeProps<FunnelNodeData>) => {
 
   return (
     <>
-      <Card className="min-w-[280px] bg-card shadow-xl border-2 border-conversion relative">
+      <Card 
+        className="min-w-[280px] bg-card shadow-xl border-2 border-conversion relative cursor-pointer"
+        onDoubleClick={() => setShowTaskDialog(true)}
+      >
         <NodeTaskBadge
           nodeId={id}
           simulationId={data.simulationId || ''}

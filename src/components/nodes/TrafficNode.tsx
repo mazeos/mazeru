@@ -100,7 +100,10 @@ export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
 
   return (
     <>
-      <Card className="min-w-[280px] bg-card shadow-xl border-2 border-traffic relative">
+      <Card 
+        className="min-w-[280px] bg-card shadow-xl border-2 border-traffic relative cursor-pointer"
+        onDoubleClick={() => setShowTaskDialog(true)}
+      >
         <NodeTaskBadge
           nodeId={id}
           simulationId={data.simulationId || ''}
