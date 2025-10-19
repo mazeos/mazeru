@@ -4,11 +4,14 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { FlowCanvas } from '@/components/FlowCanvas';
 import { Sidebar } from '@/components/Sidebar';
 import { SimulationResults } from '@/components/SimulationResults';
-import { ProductsManager } from '@/components/ProductsManager';
+import { ProductsView } from '@/components/ProductsView';
+import { AdditionalExpenses } from '@/components/AdditionalExpenses';
+import { SimulationTasks } from '@/components/SimulationTasks';
 import { Node, Edge } from 'reactflow';
-import { BarChart3, Package, PanelLeftClose, PanelLeftOpen, ArrowLeft, Save, Presentation, Network } from 'lucide-react';
+import { BarChart3, Package, PanelLeftClose, PanelLeftOpen, ArrowLeft, Presentation, Network, DollarSign, CheckSquare } from 'lucide-react';
 import { Product } from '@/types/product';
 import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
@@ -20,7 +23,6 @@ const SimulationEditor = () => {
   
   const [simulationData, setSimulationData] = useState<{ nodes: Node[]; edges: Edge[] } | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
-  const [productsManagerOpen, setProductsManagerOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [isDrawingMode, setIsDrawingMode] = useState(false);
   const [nodes, setNodes] = useState<Node[]>([]);
@@ -30,6 +32,7 @@ const SimulationEditor = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [autoSaveTimeout, setAutoSaveTimeout] = useState<NodeJS.Timeout | null>(null);
+  const [activeTab, setActiveTab] = useState('canvas');
 
   // Load simulation data
   useEffect(() => {
