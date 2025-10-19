@@ -371,8 +371,8 @@ const SimulationEditor = () => {
         </header>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col overflow-hidden">
-          <div className="border-b border-border bg-card px-6">
-            <TabsList className="h-14 bg-transparent">
+          <div className="border-b border-border bg-card px-6 py-0">
+            <TabsList className="h-12 bg-transparent p-0">
               <TabsTrigger value="canvas" className="gap-2">
                 <Network className="h-4 w-4" />
                 Organizar
