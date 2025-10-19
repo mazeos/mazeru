@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Package, Plus, Edit, Trash2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { useAuth } from '@/contexts/AuthContext';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -25,6 +26,7 @@ interface ProductsViewProps {
 }
 
 export const ProductsView = ({ products, onProductsChange, clientId }: ProductsViewProps) => {
+  const { user } = useAuth();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -53,6 +55,63 @@ export const ProductsView = ({ products, onProductsChange, clientId }: ProductsV
     } finally {
       setDeleteDialogOpen(false);
       setProductToDelete(null);
+    }
+  };
+
+  const handleSave = async (product: Product) => {
+    if (!user) return;
+    
+    try {
+      const productData = {
+        name: product.name,
+        price: product.price,
+        price_type: product.priceType,
+        acquisition_cost: product.refundRate,
+        cost: product.cost,
+        churn_rate: product.churnRate,
+        client_id: clientId,
+        user_id: user.id,
+      };
+
+      if (editingProduct) {
+        // Update existing product
+        const { error } = await supabase
+          .from('products')
+          .update(productData)
+          .eq('id', product.id);
+
+        if (error) throw error;
+
+        onProductsChange(products.map(p => p.id === product.id ? product : p));
+        toast.success('Producto actualizado');
+      } else {
+        // Create new product
+        const { data, error } = await supabase
+          .from('products')
+          .insert([productData])
+          .select()
+          .single();
+
+        if (error) throw error;
+
+        const newProduct: Product = {
+          id: data.id,
+          name: data.name,
+          price: data.price,
+          priceType: data.price_type as 'one-time' | 'subscription',
+          refundRate: data.acquisition_cost || 0,
+          cost: data.cost,
+          churnRate: data.churn_rate || 0,
+          client_id: data.client_id,
+          user_id: data.user_id,
+          created_at: data.created_at
+        };
+
+        onProductsChange([...products, newProduct]);
+        toast.success('Producto creado');
+      }
+    } catch (error: any) {
+      toast.error('Error al guardar: ' + error.message);
     }
   };
 
@@ -157,10 +216,8 @@ export const ProductsView = ({ products, onProductsChange, clientId }: ProductsV
           setDialogOpen(false);
           setEditingProduct(null);
         }}
-        onProductsChange={onProductsChange}
-        products={products}
-        clientId={clientId}
-        editingProduct={editingProduct}
+        onSave={handleSave}
+        product={editingProduct || undefined}
       />
 
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>

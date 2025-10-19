@@ -385,55 +385,107 @@ const SimulationEditor = () => {
               <Presentation className="h-4 w-4" />
               {isDrawingMode ? 'Desactivar' : 'Activar'} Pizarra
             </Button>
-            
-            <Button
-              variant="outline"
-              onClick={() => setProductsManagerOpen(true)}
-              className="gap-2"
-            >
-              <Package className="h-4 w-4" />
-              Gestionar Productos
-            </Button>
           </div>
         </header>
 
-        <div className="flex-1 flex overflow-hidden">
-          <div className="flex-1 overflow-hidden">
-            <FlowCanvas 
-              simulationId={simulationId}
-              onSimulate={handleSimulate} 
-              products={products}
-              initialNodes={nodes}
-              initialEdges={edges}
-              onNodesChange={handleNodesChange}
-              onEdgesChange={handleEdgesChange}
-              isDrawingMode={isDrawingMode}
-              onDrawingModeChange={setIsDrawingMode}
-            />
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col overflow-hidden">
+          <div className="border-b border-border bg-card px-6">
+            <TabsList className="h-12 bg-transparent">
+              <TabsTrigger value="canvas" className="gap-2">
+                <Network className="h-4 w-4" />
+                Canvas
+              </TabsTrigger>
+              <TabsTrigger value="drawing" className="gap-2">
+                <Presentation className="h-4 w-4" />
+                Pizarra
+              </TabsTrigger>
+              <TabsTrigger value="products" className="gap-2">
+                <Package className="h-4 w-4" />
+                Productos
+              </TabsTrigger>
+              <TabsTrigger value="expenses" className="gap-2">
+                <DollarSign className="h-4 w-4" />
+                Gastos
+              </TabsTrigger>
+              <TabsTrigger value="tasks" className="gap-2">
+                <CheckSquare className="h-4 w-4" />
+                Tareas
+              </TabsTrigger>
+            </TabsList>
           </div>
 
-          <div className="w-80 border-l border-border overflow-y-auto bg-card">
-            <SimulationResults 
-              nodes={simulationData?.nodes || []} 
-              edges={simulationData?.edges || []}
-              onSimulate={() => handleSimulate(nodes, edges)}
-              currentNodes={nodes}
-              currentEdges={edges}
+          <TabsContent value="canvas" className="flex-1 flex overflow-hidden m-0">
+            <div className="flex-1 overflow-hidden">
+              <FlowCanvas 
+                simulationId={simulationId}
+                onSimulate={handleSimulate} 
+                products={products}
+                initialNodes={nodes}
+                initialEdges={edges}
+                onNodesChange={handleNodesChange}
+                onEdgesChange={handleEdgesChange}
+                isDrawingMode={false}
+                onDrawingModeChange={() => {}}
+              />
+            </div>
+            <div className="w-80 border-l border-border overflow-y-auto bg-card">
+              <SimulationResults 
+                nodes={simulationData?.nodes || []} 
+                edges={simulationData?.edges || []}
+                onSimulate={() => handleSimulate(nodes, edges)}
+                currentNodes={nodes}
+                currentEdges={edges}
+                clientId={client?.id}
+              />
+            </div>
+          </TabsContent>
+
+          <TabsContent value="drawing" className="flex-1 flex overflow-hidden m-0">
+            <div className="flex-1 overflow-hidden">
+              <FlowCanvas 
+                simulationId={simulationId}
+                onSimulate={handleSimulate} 
+                products={products}
+                initialNodes={nodes}
+                initialEdges={edges}
+                onNodesChange={handleNodesChange}
+                onEdgesChange={handleEdgesChange}
+                isDrawingMode={true}
+                onDrawingModeChange={setIsDrawingMode}
+              />
+            </div>
+            <div className="w-80 border-l border-border overflow-y-auto bg-card">
+              <SimulationResults 
+                nodes={simulationData?.nodes || []} 
+                edges={simulationData?.edges || []}
+                onSimulate={() => handleSimulate(nodes, edges)}
+                currentNodes={nodes}
+                currentEdges={edges}
+                clientId={client?.id}
+              />
+            </div>
+          </TabsContent>
+
+          <TabsContent value="products" className="flex-1 overflow-y-auto m-0">
+            <ProductsView 
+              products={products}
+              onProductsChange={setProducts}
               clientId={client?.id}
             />
-          </div>
-        </div>
-      </div>
+          </TabsContent>
 
-      <ProductsManager
-        open={productsManagerOpen}
-        onClose={() => setProductsManagerOpen(false)}
-        products={products}
-        onProductsChange={async (newProducts) => {
-          setProducts(newProducts);
-        }}
-        clientId={client?.id}
-      />
+          <TabsContent value="expenses" className="flex-1 overflow-y-auto m-0">
+            <AdditionalExpenses 
+              simulationId={simulationId!}
+              clientId={client?.id}
+            />
+          </TabsContent>
+
+          <TabsContent value="tasks" className="flex-1 overflow-y-auto m-0">
+            <SimulationTasks simulationId={simulationId!} />
+          </TabsContent>
+        </Tabs>
+      </div>
     </div>
   );
 };
