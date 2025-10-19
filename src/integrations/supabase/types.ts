@@ -157,6 +157,56 @@ export type Database = {
           },
         ]
       }
+      node_tasks: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          node_id: string
+          order_index: number
+          priority: Database["public"]["Enums"]["task_priority"]
+          simulation_id: string
+          status: Database["public"]["Enums"]["task_status"]
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          node_id: string
+          order_index?: number
+          priority?: Database["public"]["Enums"]["task_priority"]
+          simulation_id: string
+          status?: Database["public"]["Enums"]["task_status"]
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          node_id?: string
+          order_index?: number
+          priority?: Database["public"]["Enums"]["task_priority"]
+          simulation_id?: string
+          status?: Database["public"]["Enums"]["task_status"]
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "node_tasks_simulation_id_fkey"
+            columns: ["simulation_id"]
+            isOneToOne: false
+            referencedRelation: "simulations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       products: {
         Row: {
           acquisition_cost: number | null
@@ -302,6 +352,45 @@ export type Database = {
           },
         ]
       }
+      task_templates: {
+        Row: {
+          created_at: string
+          description: string | null
+          element_type: string
+          id: string
+          is_default: boolean
+          order_index: number
+          priority: Database["public"]["Enums"]["task_priority"]
+          title: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          element_type: string
+          id?: string
+          is_default?: boolean
+          order_index?: number
+          priority?: Database["public"]["Enums"]["task_priority"]
+          title: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          element_type?: string
+          id?: string
+          is_default?: boolean
+          order_index?: number
+          priority?: Database["public"]["Enums"]["task_priority"]
+          title?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -319,6 +408,8 @@ export type Database = {
         | "suppliers"
       expense_type: "recurring" | "one_time"
       recurrence_frequency: "monthly" | "quarterly" | "semi_annual" | "annual"
+      task_priority: "low" | "medium" | "high"
+      task_status: "todo" | "in_progress" | "done"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -456,6 +547,8 @@ export const Constants = {
       ],
       expense_type: ["recurring", "one_time"],
       recurrence_frequency: ["monthly", "quarterly", "semi_annual", "annual"],
+      task_priority: ["low", "medium", "high"],
+      task_status: ["todo", "in_progress", "done"],
     },
   },
 } as const

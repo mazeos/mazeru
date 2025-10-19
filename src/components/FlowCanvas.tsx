@@ -147,6 +147,7 @@ const initialNodes: Node[] = [];
 const initialEdges: Edge[] = [];
 
 interface FlowCanvasProps {
+  simulationId: string;
   onSimulate: (nodes: Node[], edges: Edge[]) => void;
   products: Product[];
   initialNodes?: Node[];
@@ -158,6 +159,7 @@ interface FlowCanvasProps {
 }
 
 export const FlowCanvas = ({ 
+  simulationId,
   onSimulate, 
   products, 
   initialNodes: providedInitialNodes = [],
@@ -450,6 +452,7 @@ export const FlowCanvas = ({
               type: 'traffic',
               sourceType: subtype as any,
               label,
+              simulationId,
               ...getTrafficDefaults(subtype),
             }
           : isSalesNode
@@ -457,6 +460,7 @@ export const FlowCanvas = ({
                 type: 'funnel',
                 elementType: subtype as any,
                 label,
+                simulationId,
                 conversionRate: 0,
                 products,
               }
@@ -464,6 +468,7 @@ export const FlowCanvas = ({
                 type: 'funnel',
                 elementType: subtype as any,
                 label,
+                simulationId,
                 conversionRate: 0,
               },
       };

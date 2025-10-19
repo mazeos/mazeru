@@ -9,6 +9,7 @@ import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
 import ClientView from "./pages/ClientView";
 import SimulationEditor from "./pages/SimulationEditor";
+import TasksKanban from "./pages/TasksKanban";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -44,6 +45,14 @@ const App = () => (
               element={
                 <ProtectedRoute>
                   <SimulationEditor />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/tasks"
+              element={
+                <ProtectedRoute>
+                  <TasksKanban />
                 </ProtectedRoute>
               }
             />

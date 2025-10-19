@@ -4,6 +4,9 @@ import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { FunnelNodeData } from '@/types/flow';
 import { formatNumber } from '@/lib/utils';
+import { NodeTaskBadge } from '../tasks/NodeTaskBadge';
+import { useState } from 'react';
+import { TaskTemplateDialog } from '../tasks/TaskTemplateDialog';
 import {
   Tooltip,
   TooltipContent,
@@ -47,6 +50,7 @@ const iconMap = {
 
 export const FunnelNode = ({ data, id }: NodeProps<FunnelNodeData>) => {
   const { setNodes } = useReactFlow();
+  const [showTaskDialog, setShowTaskDialog] = useState(false);
   const Icon = iconMap[data.elementType];
 
   const handleInputChange = (field: keyof FunnelNodeData, value: string) => {
@@ -77,9 +81,16 @@ export const FunnelNode = ({ data, id }: NodeProps<FunnelNodeData>) => {
   const notConvertedPercentage = 100 - convertedPercentage;
 
   return (
-    <Card className="min-w-[280px] bg-card shadow-xl border-2 border-conversion relative">
-      {/* Top metrics */}
-      <div className="absolute -top-14 right-0 flex flex-col gap-1">
+    <>
+      <Card className="min-w-[280px] bg-card shadow-xl border-2 border-conversion relative">
+        <NodeTaskBadge
+          nodeId={id}
+          simulationId={data.simulationId || ''}
+          onClick={() => setShowTaskDialog(true)}
+        />
+
+        {/* Top metrics */}
+        <div className="absolute -top-14 right-0 flex flex-col gap-1">
         <div className="bg-card border border-border rounded px-3 py-1 flex items-center gap-2 shadow-md">
           <CheckCircle2 className="h-4 w-4 text-green-500" />
           <span className="font-bold text-xl">{formatNumber(data.leadsOut || 0)}</span>
@@ -204,6 +215,17 @@ export const FunnelNode = ({ data, id }: NodeProps<FunnelNodeData>) => {
         </div>
         <span className="font-bold text-sm">{notConvertedPercentage}%</span>
       </div>
-    </Card>
+      </Card>
+
+      {data.simulationId && (
+        <TaskTemplateDialog
+          elementType={data.elementType}
+          simulationId={data.simulationId}
+          nodeId={id}
+          open={showTaskDialog}
+          onOpenChange={setShowTaskDialog}
+        />
+      )}
+    </>
   );
 };

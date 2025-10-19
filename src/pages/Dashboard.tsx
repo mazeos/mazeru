@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
-import { Plus, LogOut, User, BarChart3 } from 'lucide-react';
+import { Plus, LogOut, User, BarChart3, Kanban } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { ClientCard } from '@/components/ClientCard';
 import { ClientDialog } from '@/components/ClientDialog';
 import { toast } from 'sonner';
@@ -27,6 +28,7 @@ interface Client {
 
 const Dashboard = () => {
   const { user, signOut } = useAuth();
+  const navigate = useNavigate();
   const [clients, setClients] = useState<Client[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -160,10 +162,16 @@ const Dashboard = () => {
       <main className="container mx-auto px-6 py-8">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-2xl font-bold">Clientes</h2>
-          <Button onClick={() => { setEditingClient(null); setDialogOpen(true); }}>
-            <Plus className="h-4 w-4 mr-2" />
-            Nuevo Cliente
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={() => navigate('/tasks')}>
+              <Kanban className="h-4 w-4 mr-2" />
+              Ver Tareas
+            </Button>
+            <Button onClick={() => { setEditingClient(null); setDialogOpen(true); }}>
+              <Plus className="h-4 w-4 mr-2" />
+              Nuevo Cliente
+            </Button>
+          </div>
         </div>
 
         {loading ? (

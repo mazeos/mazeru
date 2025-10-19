@@ -397,6 +397,7 @@ const SimulationEditor = () => {
         <div className="flex-1 flex overflow-hidden">
           <div className="flex-1 overflow-hidden">
             <FlowCanvas 
+              simulationId={simulationId}
               onSimulate={handleSimulate} 
               products={products}
               initialNodes={nodes}

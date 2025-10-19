@@ -4,6 +4,9 @@ import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { TrafficNodeData } from '@/types/flow';
 import { formatNumber } from '@/lib/utils';
+import { NodeTaskBadge } from '../tasks/NodeTaskBadge';
+import { useState } from 'react';
+import { TaskTemplateDialog } from '../tasks/TaskTemplateDialog';
 import {
   Tooltip,
   TooltipContent,
@@ -43,6 +46,7 @@ const iconMap = {
 
 export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
   const { setNodes } = useReactFlow();
+  const [showTaskDialog, setShowTaskDialog] = useState(false);
   const isAdsSource = data.sourceType === 'meta-ads' || data.sourceType === 'google-ads';
   const isSocialMedia = ['ig-reel', 'ig-story', 'ig-carousel', 'tiktok', 'youtube', 'youtube-short'].includes(data.sourceType);
 
@@ -95,9 +99,16 @@ export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
   const investment = calculateInvestment();
 
   return (
-    <Card className="min-w-[280px] bg-card shadow-xl border-2 border-traffic relative">
-      {/* Top metrics */}
-      <div className="absolute -top-12 right-0 flex flex-col gap-1">
+    <>
+      <Card className="min-w-[280px] bg-card shadow-xl border-2 border-traffic relative">
+        <NodeTaskBadge
+          nodeId={id}
+          simulationId={data.simulationId || ''}
+          onClick={() => setShowTaskDialog(true)}
+        />
+        
+        {/* Top metrics */}
+        <div className="absolute -top-12 right-0 flex flex-col gap-1">
         {isAdsSource && (
           <div className="bg-card border border-border rounded px-3 py-1 flex items-center gap-2 shadow-md">
             <DollarSign className="h-4 w-4 text-primary" />
@@ -233,6 +244,17 @@ export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
-    </Card>
+      </Card>
+
+      {data.simulationId && (
+        <TaskTemplateDialog
+          elementType={data.sourceType}
+          simulationId={data.simulationId}
+          nodeId={id}
+          open={showTaskDialog}
+          onOpenChange={setShowTaskDialog}
+        />
+      )}
+    </>
   );
 };
