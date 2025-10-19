@@ -27,6 +27,7 @@ import { TaskTemplate, TaskPriority } from '@/types/task';
 import { Plus, Trash2 } from 'lucide-react';
 import { z } from 'zod';
 import { supabase } from '@/integrations/supabase/client';
+import { CreateTaskDialog } from './CreateTaskDialog';
 
 interface TaskTemplateDialogProps {
   elementType: string;
@@ -43,12 +44,6 @@ interface CustomTask {
   priority: TaskPriority;
 }
 
-const taskSchema = z.object({
-  title: z.string().trim().min(1, 'El título es requerido').max(200, 'Máximo 200 caracteres'),
-  description: z.string().trim().max(1000, 'Máximo 1000 caracteres'),
-  priority: z.enum(['low', 'medium', 'high']),
-});
-
 export const TaskTemplateDialog = ({
   elementType,
   simulationId,
@@ -60,15 +55,8 @@ export const TaskTemplateDialog = ({
   const { createTask } = useTasks();
   const [selectedTemplates, setSelectedTemplates] = useState<Set<string>>(new Set());
   const [customTasks, setCustomTasks] = useState<CustomTask[]>([]);
-  const [showManualForm, setShowManualForm] = useState(false);
+  const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [dontShowAgain, setDontShowAgain] = useState(false);
-  const [errors, setErrors] = useState<Record<string, string>>({});
-
-  const [manualTask, setManualTask] = useState({
-    title: '',
-    description: '',
-    priority: 'medium' as TaskPriority,
-  });
 
   // Select all templates by default when dialog opens
   useState(() => {
@@ -87,39 +75,16 @@ export const TaskTemplateDialog = ({
     setSelectedTemplates(newSelected);
   };
 
-  const validateManualTask = (): boolean => {
-    try {
-      taskSchema.parse(manualTask);
-      setErrors({});
-      return true;
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        const newErrors: Record<string, string> = {};
-        error.errors.forEach((err) => {
-          if (err.path[0]) {
-            newErrors[err.path[0].toString()] = err.message;
-          }
-        });
-        setErrors(newErrors);
-      }
-      return false;
-    }
-  };
-
-  const addManualTask = () => {
-    if (!validateManualTask()) return;
-
+  const handleCreateManualTask = (task: {
+    title: string;
+    description: string;
+    priority: TaskPriority;
+  }) => {
     const newTask: CustomTask = {
       tempId: `custom-${Date.now()}`,
-      title: manualTask.title.trim(),
-      description: manualTask.description.trim(),
-      priority: manualTask.priority,
+      ...task,
     };
-
     setCustomTasks([...customTasks, newTask]);
-    setManualTask({ title: '', description: '', priority: 'medium' });
-    setShowManualForm(false);
-    setErrors({});
   };
 
   const removeCustomTask = (tempId: string) => {
@@ -177,7 +142,6 @@ export const TaskTemplateDialog = ({
       // Reset state
       setSelectedTemplates(new Set());
       setCustomTasks([]);
-      setShowManualForm(false);
     } catch (error) {
       console.error('Error creating tasks:', error);
     }
@@ -289,88 +253,15 @@ export const TaskTemplateDialog = ({
               </div>
             )}
 
-            {/* Manual task form */}
-            {showManualForm ? (
-              <div className="space-y-3 p-4 rounded-lg border border-border bg-muted/50">
-                <h3 className="font-medium text-sm">Nueva tarea personalizada</h3>
-                
-                <div className="space-y-2">
-                  <Label htmlFor="manual-title">Título *</Label>
-                  <Input
-                    id="manual-title"
-                    value={manualTask.title}
-                    onChange={(e) => setManualTask({ ...manualTask, title: e.target.value })}
-                    placeholder="Ej: Configurar cuenta publicitaria"
-                    maxLength={200}
-                    className={errors.title ? 'border-destructive' : ''}
-                  />
-                  {errors.title && (
-                    <p className="text-xs text-destructive">{errors.title}</p>
-                  )}
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="manual-description">Descripción</Label>
-                  <Textarea
-                    id="manual-description"
-                    value={manualTask.description}
-                    onChange={(e) => setManualTask({ ...manualTask, description: e.target.value })}
-                    placeholder="Describe los pasos o detalles..."
-                    rows={3}
-                    maxLength={1000}
-                    className={errors.description ? 'border-destructive' : ''}
-                  />
-                  {errors.description && (
-                    <p className="text-xs text-destructive">{errors.description}</p>
-                  )}
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="manual-priority">Prioridad</Label>
-                  <Select
-                    value={manualTask.priority}
-                    onValueChange={(value: TaskPriority) =>
-                      setManualTask({ ...manualTask, priority: value })
-                    }
-                  >
-                    <SelectTrigger id="manual-priority">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="low">Baja</SelectItem>
-                      <SelectItem value="medium">Media</SelectItem>
-                      <SelectItem value="high">Alta</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="flex gap-2">
-                  <Button onClick={addManualTask} size="sm">
-                    Agregar tarea
-                  </Button>
-                  <Button
-                    variant="outline"
-                    onClick={() => {
-                      setShowManualForm(false);
-                      setManualTask({ title: '', description: '', priority: 'medium' });
-                      setErrors({});
-                    }}
-                    size="sm"
-                  >
-                    Cancelar
-                  </Button>
-                </div>
-              </div>
-            ) : (
-              <Button
-                variant="outline"
-                onClick={() => setShowManualForm(true)}
-                className="w-full gap-2"
-              >
-                <Plus className="h-4 w-4" />
-                Agregar tarea manual
-              </Button>
-            )}
+            {/* Add manual task button */}
+            <Button
+              variant="outline"
+              onClick={() => setShowCreateDialog(true)}
+              className="w-full gap-2"
+            >
+              <Plus className="h-4 w-4" />
+              Agregar tarea manual
+            </Button>
           </div>
         </ScrollArea>
 
@@ -397,6 +288,12 @@ export const TaskTemplateDialog = ({
           </Button>
         </DialogFooter>
       </DialogContent>
+
+      <CreateTaskDialog
+        open={showCreateDialog}
+        onOpenChange={setShowCreateDialog}
+        onTaskCreate={handleCreateManualTask}
+      />
     </Dialog>
   );
 };
