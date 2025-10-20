@@ -56,6 +56,7 @@ export default function TasksKanban() {
           ...task,
           simulation_name: simulation?.name,
           client_name: client?.name,
+          client_id: simulation?.client_id,
           node_label: task.node_id.split('-')[0],
         };
       });
@@ -67,10 +68,7 @@ export default function TasksKanban() {
     let filtered = enrichedTasks;
 
     if (selectedClient) {
-      filtered = filtered.filter(t => {
-        const simulation = enrichedTasks.find(et => et.id === t.id);
-        return simulation?.client_name === selectedClient;
-      });
+      filtered = filtered.filter(t => (t as any).client_id === selectedClient);
     }
 
     if (searchQuery) {
