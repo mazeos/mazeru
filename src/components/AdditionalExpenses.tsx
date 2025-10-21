@@ -10,7 +10,7 @@ export const AdditionalExpenses = () => {
 
   return (
     <div className="space-y-4">
-      <div className="px-6 pt-6">
+      <div className="px-6 pt-4">
         <h2 className="text-2xl font-bold mb-2">Gastos Adicionales</h2>
         <p className="text-muted-foreground">
           Configura los gastos operacionales que afectan tus márgenes
