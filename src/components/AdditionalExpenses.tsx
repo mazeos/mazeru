@@ -39,8 +39,8 @@ export const AdditionalExpenses = () => {
                 step="0.1"
                 min="0"
                 max="100"
-                value={paymentProcessorFee}
-                onChange={(e) => setPaymentProcessorFee(parseFloat(e.target.value) || 0)}
+                value={paymentProcessorFee || ''}
+                onChange={(e) => setPaymentProcessorFee(e.target.value === '' ? 0 : parseFloat(e.target.value))}
                 className="text-lg font-semibold"
               />
             </div>
@@ -94,8 +94,8 @@ export const AdditionalExpenses = () => {
                 step="0.1"
                 min="0"
                 max="100"
-                value={salesCommission}
-                onChange={(e) => setSalesCommission(parseFloat(e.target.value) || 0)}
+                value={salesCommission || ''}
+                onChange={(e) => setSalesCommission(e.target.value === '' ? 0 : parseFloat(e.target.value))}
                 className="text-lg font-semibold"
               />
             </div>
