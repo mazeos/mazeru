@@ -95,20 +95,20 @@ export const AdditionalExpenses = ({ simulationId, clientId }: AdditionalExpense
             <div className="space-y-2">
               <Label htmlFor="payment-processor">Porcentaje de Comisión</Label>
               <div className="flex items-center gap-2">
-                <Input
-                  id="payment-processor"
-                  type="number"
-                  min="0"
-                  max="100"
-                  step="0.1"
-                  value={paymentProcessorFee}
-                  onChange={(e) => {
-                    const value = parseFloat(e.target.value) || 0;
-                    setPaymentProcessorFee(value);
-                    saveExpenses('paymentProcessorFee', value);
-                  }}
-                  className="flex-1"
-                />
+              <Input
+                id="payment-processor"
+                type="number"
+                min="0"
+                max="100"
+                step="0.1"
+                value={paymentProcessorFee || ''}
+                onChange={(e) => {
+                  const value = e.target.value === '' ? 0 : parseFloat(e.target.value);
+                  setPaymentProcessorFee(value);
+                  saveExpenses('paymentProcessorFee', value);
+                }}
+                className="flex-1"
+              />
                 <span className="text-muted-foreground">%</span>
               </div>
               <p className="text-sm text-muted-foreground">
@@ -134,20 +134,20 @@ export const AdditionalExpenses = ({ simulationId, clientId }: AdditionalExpense
             <div className="space-y-2">
               <Label htmlFor="sales-commission">Porcentaje de Comisión</Label>
               <div className="flex items-center gap-2">
-                <Input
-                  id="sales-commission"
-                  type="number"
-                  min="0"
-                  max="100"
-                  step="0.1"
-                  value={salesCommission}
-                  onChange={(e) => {
-                    const value = parseFloat(e.target.value) || 0;
-                    setSalesCommission(value);
-                    saveExpenses('salesCommission', value);
-                  }}
-                  className="flex-1"
-                />
+              <Input
+                id="sales-commission"
+                type="number"
+                min="0"
+                max="100"
+                step="0.1"
+                value={salesCommission || ''}
+                onChange={(e) => {
+                  const value = e.target.value === '' ? 0 : parseFloat(e.target.value);
+                  setSalesCommission(value);
+                  saveExpenses('salesCommission', value);
+                }}
+                className="flex-1"
+              />
                 <span className="text-muted-foreground">%</span>
               </div>
               <p className="text-sm text-muted-foreground">
