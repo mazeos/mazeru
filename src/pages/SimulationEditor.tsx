@@ -396,7 +396,7 @@ const SimulationEditor = () => {
             </TabsList>
           </div>
 
-          <TabsContent value="canvas" className="flex-1 flex overflow-hidden mt-0">
+          <TabsContent value="canvas" className="flex-1 flex overflow-hidden m-0 p-0">
             <div className="flex-1 flex overflow-hidden">
               <div className="flex-1 overflow-hidden">
                 <FlowCanvas 
@@ -425,7 +425,7 @@ const SimulationEditor = () => {
             </div>
           </TabsContent>
 
-          <TabsContent value="drawing" className="flex-1 overflow-hidden mt-0">
+          <TabsContent value="drawing" className="flex-1 overflow-hidden m-0 p-0">
             <FlowCanvas 
               simulationId={simulationId}
               onSimulate={handleSimulate} 
