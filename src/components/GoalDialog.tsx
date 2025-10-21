@@ -282,7 +282,7 @@ export const GoalDialog = ({ open, onClose, onSave, goal, products }: GoalDialog
                   id="upsellConversionRate"
                   type="number"
                   step="0.1"
-                  value={formData.upsell_conversion_rate || ''}
+                  value={formData.upsell_conversion_rate === 0 ? '' : formData.upsell_conversion_rate}
                   onChange={(e) => setFormData({ 
                     ...formData, 
                     upsell_conversion_rate: e.target.value === '' ? 0 : parseFloat(e.target.value) 
@@ -307,7 +307,7 @@ export const GoalDialog = ({ open, onClose, onSave, goal, products }: GoalDialog
             <Input
               id="targetClients"
               type="number"
-              value={formData.targetClients || ''}
+              value={formData.targetClients === 0 ? '' : formData.targetClients}
               onChange={(e) => setFormData({ ...formData, targetClients: e.target.value === '' ? 0 : parseInt(e.target.value) })}
               placeholder="100"
               min="0"
@@ -325,7 +325,7 @@ export const GoalDialog = ({ open, onClose, onSave, goal, products }: GoalDialog
                 id="targetAcquisitionCost"
                 type="number"
                 step="0.01"
-                value={formData.targetAcquisitionCost || ''}
+                value={formData.targetAcquisitionCost === 0 ? '' : formData.targetAcquisitionCost}
                 onChange={(e) => setFormData({ ...formData, targetAcquisitionCost: e.target.value === '' ? 0 : parseFloat(e.target.value) })}
                 placeholder="50"
                 min="0"
@@ -344,7 +344,7 @@ export const GoalDialog = ({ open, onClose, onSave, goal, products }: GoalDialog
                 id="targetServiceCost"
                 type="number"
                 step="0.01"
-                value={formData.targetServiceCost || ''}
+                value={formData.targetServiceCost === 0 ? '' : formData.targetServiceCost}
                 onChange={(e) => setFormData({ ...formData, targetServiceCost: e.target.value === '' ? 0 : parseFloat(e.target.value) })}
                 placeholder="20"
                 min="0"

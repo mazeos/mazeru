@@ -50,7 +50,7 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
 
   const [formData, setFormData] = useState<Partial<Product>>(getInitialFormData());
   const [priceOption, setPriceOption] = useState<string>(product?.price ? 'custom' : '500');
-  const [customPrice, setCustomPrice] = useState<number>(product?.price || 0);
+  const [customPrice, setCustomPrice] = useState<number | ''>(product?.price || '');
 
   const priceOptions = [
     { label: '$500', value: '500' },
@@ -82,14 +82,19 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
       const price = parseFloat(value);
       setFormData(prev => ({ ...prev, price }));
     } else {
-      setFormData(prev => ({ ...prev, price: customPrice }));
+      setFormData(prev => ({ ...prev, price: customPrice === '' ? 0 : customPrice }));
     }
   };
 
   const handleCustomPriceChange = (value: string) => {
-    const price = parseFloat(value) || 0;
-    setCustomPrice(price);
-    setFormData(prev => ({ ...prev, price }));
+    if (value === '') {
+      setCustomPrice('');
+      setFormData(prev => ({ ...prev, price: 0 }));
+    } else {
+      const price = parseFloat(value) || 0;
+      setCustomPrice(price);
+      setFormData(prev => ({ ...prev, price }));
+    }
   };
 
   const handleSave = () => {
@@ -188,7 +193,7 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
               id="refundRate"
               type="number"
               step="0.01"
-              value={formData.refundRate || ''}
+              value={formData.refundRate === 0 ? '' : formData.refundRate}
               onChange={(e) => setFormData(prev => ({ ...prev, refundRate: e.target.value === '' ? 0 : parseFloat(e.target.value) }))}
               placeholder="0"
               min="0"
@@ -201,7 +206,7 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
               id="cost"
               type="number"
               step="0.01"
-              value={formData.cost || ''}
+              value={formData.cost === 0 ? '' : formData.cost}
               onChange={(e) => setFormData(prev => ({ ...prev, cost: e.target.value === '' ? 0 : parseFloat(e.target.value) }))}
               placeholder="0"
               min="0"
@@ -215,7 +220,7 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
                 id="churnRate"
                 type="number"
                 step="0.01"
-                value={formData.churnRate || ''}
+                value={formData.churnRate === 0 ? '' : formData.churnRate}
                 onChange={(e) => setFormData(prev => ({ ...prev, churnRate: e.target.value === '' ? 0 : parseFloat(e.target.value) }))}
                 placeholder="0"
                 min="0"

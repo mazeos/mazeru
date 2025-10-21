@@ -199,7 +199,7 @@ export const FixedExpenseDialog = ({ open, onClose, onSave, expense, products }:
               id="amount"
               type="number"
               step="0.01"
-              value={formData.amount}
+              value={formData.amount === 0 ? '' : formData.amount}
               onChange={(e) => setFormData(prev => ({ 
                 ...prev, 
                 amount: e.target.value === '' ? 0 : parseFloat(e.target.value) 
