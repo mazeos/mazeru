@@ -118,7 +118,7 @@ export const SaleNode = ({ data, id }: SaleNodeProps) => {
           <div className="space-y-1">
             <Label className="text-xs text-muted-foreground">Producto</Label>
             <Select value={data.productId} onValueChange={handleProductChange}>
-              <SelectTrigger className="h-9">
+              <SelectTrigger className="h-9" onDoubleClick={(e) => e.stopPropagation()}>
                 <SelectValue placeholder="Seleccionar producto" />
               </SelectTrigger>
               <SelectContent>
@@ -141,6 +141,7 @@ export const SaleNode = ({ data, id }: SaleNodeProps) => {
               placeholder="0"
               value={data.conversionRate || 0}
               onChange={(e) => handleInputChange('conversionRate', e.target.value)}
+              onDoubleClick={(e) => e.stopPropagation()}
               className="h-9 text-sm text-center font-semibold"
             />
           </div>
