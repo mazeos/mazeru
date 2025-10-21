@@ -439,7 +439,7 @@ const SimulationEditor = () => {
             />
           </TabsContent>
 
-          <TabsContent value="products" className="flex-1 overflow-y-auto mt-0">
+          <TabsContent value="products" className="flex-1 overflow-y-auto mt-0 p-0">
             <ProductsList
               products={products}
               onProductsChange={setProducts}
@@ -447,11 +447,11 @@ const SimulationEditor = () => {
             />
           </TabsContent>
 
-          <TabsContent value="expenses" className="flex-1 overflow-y-auto mt-0">
+          <TabsContent value="expenses" className="flex-1 overflow-y-auto mt-0 p-0">
             <AdditionalExpenses />
           </TabsContent>
 
-          <TabsContent value="tasks" className="flex-1 overflow-y-auto mt-0">
+          <TabsContent value="tasks" className="flex-1 overflow-y-auto mt-0 p-0">
             {simulationId && <SimulationTasks simulationId={simulationId} />}
           </TabsContent>
         </Tabs>
