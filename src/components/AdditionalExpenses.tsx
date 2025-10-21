@@ -9,15 +9,15 @@ export const AdditionalExpenses = () => {
   const [salesCommission, setSalesCommission] = useState(10);
 
   return (
-    <div className="px-6 pb-4 space-y-4">
-      <div>
+    <div className="space-y-4">
+      <div className="px-6 pt-6">
         <h2 className="text-2xl font-bold mb-2">Gastos Adicionales</h2>
         <p className="text-muted-foreground">
           Configura los gastos operacionales que afectan tus márgenes
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 px-6">
         <Card>
           <CardHeader>
             <div className="flex items-center gap-2">
@@ -129,7 +129,7 @@ export const AdditionalExpenses = () => {
         </Card>
       </div>
 
-      <Card className="bg-muted/50">
+      <Card className="bg-muted/50 mx-6 mb-6">
         <CardHeader>
           <CardTitle className="text-lg">Resumen de Gastos</CardTitle>
         </CardHeader>
