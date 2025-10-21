@@ -310,7 +310,6 @@ export type Database = {
       }
       simulations: {
         Row: {
-          additional_expenses: Json | null
           client_id: string
           created_at: string | null
           description: string | null
@@ -322,7 +321,6 @@ export type Database = {
           user_id: string
         }
         Insert: {
-          additional_expenses?: Json | null
           client_id: string
           created_at?: string | null
           description?: string | null
@@ -334,7 +332,6 @@ export type Database = {
           user_id: string
         }
         Update: {
-          additional_expenses?: Json | null
           client_id?: string
           created_at?: string | null
           description?: string | null
