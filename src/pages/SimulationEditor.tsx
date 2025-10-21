@@ -332,8 +332,8 @@ const SimulationEditor = () => {
     <div className="flex h-screen w-full overflow-hidden bg-background">
       <Sidebar products={products} collapsed={sidebarCollapsed} />
       
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <header className="h-16 border-b border-border bg-card px-6 flex items-center justify-between">
+      <div className="flex-1 flex flex-col overflow-hidden gap-0">
+        <header className="h-16 border-b border-border bg-card px-6 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
             <Button
               variant="ghost"
@@ -370,8 +370,8 @@ const SimulationEditor = () => {
           </div>
         </header>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col overflow-hidden">
-          <div className="border-b border-border bg-card px-6 py-0">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col overflow-hidden mt-0">
+          <div className="border-b border-border bg-card px-6 py-0 shrink-0">
             <TabsList className="h-12 bg-transparent p-0">
               <TabsTrigger value="canvas" className="gap-2">
                 <Network className="h-4 w-4" />
