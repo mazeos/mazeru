@@ -1,7 +1,7 @@
 import { Handle, Position, NodeProps, useReactFlow } from 'reactflow';
 import { Card } from '../ui/card';
 import { Input } from '../ui/input';
-import { Label } from '../ui/label';
+import { Badge } from '../ui/badge';
 import { FunnelNodeData } from '@/types/flow';
 import { formatNumber } from '@/lib/utils';
 import { NodeTaskBadge } from '../tasks/NodeTaskBadge';
@@ -30,7 +30,9 @@ import {
   Target,
   DollarSign,
   ShoppingCart,
-  Instagram
+  Instagram,
+  ArrowRight,
+  ArrowDown
 } from 'lucide-react';
 
 const iconMap = {
@@ -60,7 +62,6 @@ export const FunnelNode = ({ data, id }: NodeProps<FunnelNodeData>) => {
   const handleInputChange = (field: keyof FunnelNodeData, value: string) => {
     let numValue = parseFloat(value) || 0;
     
-    // Validar que la tasa de conversión no sea mayor a 100%
     if (field === 'conversionRate') {
       numValue = Math.min(Math.max(numValue, 0), 100);
     }
@@ -108,7 +109,7 @@ export const FunnelNode = ({ data, id }: NodeProps<FunnelNodeData>) => {
   return (
     <>
       <Card 
-        className="min-w-[280px] bg-card shadow-xl border-2 border-conversion relative cursor-pointer"
+        className="w-[240px] bg-card rounded-xl shadow-md border-l-4 border-l-conversion hover:shadow-lg transition-shadow cursor-pointer overflow-hidden"
         onDoubleClick={handleDoubleClick}
       >
         <NodeNameEditor
@@ -117,140 +118,131 @@ export const FunnelNode = ({ data, id }: NodeProps<FunnelNodeData>) => {
           isEditing={isEditingName}
           onEditingChange={setIsEditingName}
         />
-        <NodeTaskBadge
-          nodeId={id}
-          simulationId={data.simulationId || ''}
-          onClick={() => setShowTaskDialog(true)}
-        />
-
-        {/* Top metrics */}
-        <div className="absolute -top-14 right-0 flex flex-col gap-1">
-        <div className="bg-card border border-border rounded px-3 py-1 flex items-center gap-2 shadow-md">
-          <CheckCircle2 className="h-4 w-4 text-green-500" />
-          <span className="font-bold text-xl">{formatNumber(data.leadsOut || 0)}</span>
-        </div>
-        <div className="bg-card border border-border rounded px-3 py-1 flex items-center gap-2 shadow-md">
-          <Users className="h-4 w-4 text-primary" />
-          <span className="font-bold text-xl">{formatNumber(data.leadsIn || 0)}</span>
-        </div>
-      </div>
-
-      {/* Main content */}
-      <div className="p-6 flex flex-col items-center justify-center min-h-[200px]">
-        <div className="mb-4">
-          {Icon && <Icon className="h-20 w-20 text-conversion" />}
-        </div>
-
-        <div className="w-full mb-3">
-          <Label className="text-xs text-muted-foreground mb-1 block text-center">
-            Tasa de Conversión (%)
-          </Label>
-          <Input
-            type="number"
-            step="0.1"
-            min="0"
-            max="100"
-            placeholder="0"
-            value={data.conversionRate || 0}
-            onChange={(e) => handleInputChange('conversionRate', e.target.value)}
-            onDoubleClick={(e) => e.stopPropagation()}
-            onKeyDown={(e) => e.stopPropagation()}
-            className="h-9 text-sm text-center font-semibold"
+        
+        {/* Header */}
+        <div className="px-3 py-2.5 flex items-center gap-2 border-b border-border">
+          {Icon && <Icon className="h-5 w-5 text-conversion shrink-0" />}
+          <span className="text-sm font-semibold truncate flex-1">
+            {data.customName || data.label}
+          </span>
+          <NodeTaskBadge
+            nodeId={id}
+            simulationId={data.simulationId || ''}
+            onClick={() => setShowTaskDialog(true)}
           />
         </div>
-      </div>
 
-      {/* Bottom label */}
-      <div className="bg-muted text-foreground p-3 rounded-b-lg">
-        <h3 className="font-bold text-sm text-center uppercase tracking-wide">{data.label}</h3>
-      </div>
-
-      {/* Handles and conversion badges */}
-      {/* Left handle - Main flow */}
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Handle 
-              type="target" 
-              position={Position.Left}
-              id="main-flow"
-              className="!bg-primary !w-4 !h-4 hover:!w-5 hover:!h-5 transition-all" 
-            />
-          </TooltipTrigger>
-          <TooltipContent side="left">
-            <p className="text-sm">Flujo principal</p>
-          </TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
-
-      {/* Top handle - Follow-up flow */}
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Handle 
-              type="target" 
-              position={Position.Top}
-              id="follow-up"
-              className="!bg-purple-500 !w-4 !h-4 hover:!w-5 hover:!h-5 transition-all" 
-              style={{ left: '50%' }}
-            />
-          </TooltipTrigger>
-          <TooltipContent side="top">
-            <p className="text-sm font-medium">Seguimiento</p>
-            <p className="text-xs text-muted-foreground">Para retargeting o remarketing</p>
-          </TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
-      
-      {/* Converted handle with badge - Right side */}
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Handle 
-              type="source" 
-              position={Position.Right} 
-              id="converted"
-              className="!bg-green-500 !w-4 !h-4 hover:!w-5 hover:!h-5 transition-all cursor-pointer !z-50"
-              style={{ top: '50%' }}
-            />
-          </TooltipTrigger>
-          <TooltipContent side="right">
-            <p className="text-sm font-medium">Convertidos</p>
-            <p className="text-xs text-muted-foreground">Arrastra para conectar</p>
-          </TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
-      <div className="absolute -right-16 top-[47%] flex items-center gap-1 pointer-events-none">
-        <div className="bg-green-500 text-white rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm">
-          Y
+        {/* Metrics */}
+        <div className="px-3 py-2 flex flex-wrap gap-1.5 bg-muted/30">
+          <Badge variant="metric-primary" className="gap-1 text-[10px]">
+            <Users className="h-3 w-3" />
+            {formatNumber(data.leadsIn || 0)}
+          </Badge>
+          <Badge variant="metric-success" className="gap-1 text-[10px]">
+            <CheckCircle2 className="h-3 w-3" />
+            {formatNumber(data.leadsOut || 0)}
+          </Badge>
         </div>
-        <span className="font-bold text-sm">{convertedPercentage}%</span>
-      </div>
 
-      {/* Not converted handle with badge - Bottom */}
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Handle 
-              type="source" 
-              position={Position.Bottom} 
-              id="not-converted"
-              className="!bg-red-500 !w-4 !h-4 hover:!w-5 hover:!h-5 transition-all cursor-pointer !z-50"
-              style={{ left: '50%' }}
+        {/* Input area */}
+        <div className="p-3">
+          <div className="relative">
+            <Input
+              type="number"
+              step="0.1"
+              min="0"
+              max="100"
+              placeholder="0"
+              value={data.conversionRate || 0}
+              onChange={(e) => handleInputChange('conversionRate', e.target.value)}
+              onDoubleClick={(e) => e.stopPropagation()}
+              onKeyDown={(e) => e.stopPropagation()}
+              className="h-10 text-center text-lg font-bold pr-8"
             />
-          </TooltipTrigger>
-          <TooltipContent side="bottom">
-            <p className="text-sm font-medium">No convertidos</p>
-            <p className="text-xs text-muted-foreground">Arrastra para conectar</p>
-          </TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
-      <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 flex items-center gap-1 pointer-events-none">
-        <div className="bg-red-500 text-white rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm">
-          N
+            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground font-medium">%</span>
+          </div>
+          <span className="text-[10px] text-muted-foreground block text-center mt-1">Tasa de Conversión</span>
         </div>
-        <span className="font-bold text-sm">{notConvertedPercentage}%</span>
-      </div>
+
+        {/* Footer with conversion indicators */}
+        <div className="bg-muted/50 px-3 py-2 flex items-center justify-between">
+          <div className="flex items-center gap-1">
+            <ArrowRight className="h-3 w-3 text-conversion" />
+            <span className="text-xs font-bold text-conversion">{convertedPercentage}%</span>
+          </div>
+          <div className="flex items-center gap-1">
+            <ArrowDown className="h-3 w-3 text-destructive" />
+            <span className="text-xs font-bold text-destructive">{notConvertedPercentage}%</span>
+          </div>
+        </div>
+
+        {/* Handles */}
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Handle 
+                type="target" 
+                position={Position.Left}
+                id="main-flow"
+                className="!bg-primary !w-3 !h-3 hover:!w-4 hover:!h-4 transition-all" 
+              />
+            </TooltipTrigger>
+            <TooltipContent side="left">
+              <p className="text-xs">Flujo principal</p>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Handle 
+                type="target" 
+                position={Position.Top}
+                id="follow-up"
+                className="!bg-accent !w-3 !h-3 hover:!w-4 hover:!h-4 transition-all" 
+                style={{ left: '50%' }}
+              />
+            </TooltipTrigger>
+            <TooltipContent side="top">
+              <p className="text-xs font-medium">Seguimiento</p>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+        
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Handle 
+                type="source" 
+                position={Position.Right} 
+                id="converted"
+                className="!bg-conversion !w-3 !h-3 hover:!w-4 hover:!h-4 transition-all cursor-pointer !z-50"
+                style={{ top: '50%' }}
+              />
+            </TooltipTrigger>
+            <TooltipContent side="right">
+              <p className="text-xs font-medium">Convertidos</p>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Handle 
+                type="source" 
+                position={Position.Bottom} 
+                id="not-converted"
+                className="!bg-destructive !w-3 !h-3 hover:!w-4 hover:!h-4 transition-all cursor-pointer !z-50"
+                style={{ left: '50%' }}
+              />
+            </TooltipTrigger>
+            <TooltipContent side="bottom">
+              <p className="text-xs font-medium">No convertidos</p>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
       </Card>
 
       {data.simulationId && (

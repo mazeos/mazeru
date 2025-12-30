@@ -1,7 +1,7 @@
 import { Handle, Position, NodeProps, useReactFlow } from 'reactflow';
 import { Card } from '../ui/card';
 import { Input } from '../ui/input';
-import { Label } from '../ui/label';
+import { Badge } from '../ui/badge';
 import { TrafficNodeData } from '@/types/flow';
 import { formatNumber } from '@/lib/utils';
 import { NodeTaskBadge } from '../tasks/NodeTaskBadge';
@@ -16,8 +16,6 @@ import {
 } from '../ui/tooltip';
 import { 
   DollarSign, 
-  Eye, 
-  MousePointer, 
   Instagram, 
   Search, 
   Users, 
@@ -58,7 +56,6 @@ export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
       return Math.round((data.impressions * data.ctr) / 100);
     }
     
-    // Social media calculations
     if (data.sourceType === 'ig-story' && data.views && data.responseRate) {
       return Math.round((data.views * data.responseRate) / 100);
     }
@@ -124,7 +121,7 @@ export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
   return (
     <>
       <Card 
-        className="min-w-[280px] bg-card shadow-xl border-2 border-traffic relative cursor-pointer"
+        className="w-[240px] bg-card rounded-xl shadow-md border-l-4 border-l-traffic hover:shadow-lg transition-shadow cursor-pointer overflow-hidden"
         onDoubleClick={handleDoubleClick}
       >
         <NodeNameEditor
@@ -133,50 +130,67 @@ export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
           isEditing={isEditingName}
           onEditingChange={setIsEditingName}
         />
-        <NodeTaskBadge
-          nodeId={id}
-          simulationId={data.simulationId || ''}
-          onClick={() => setShowTaskDialog(true)}
-        />
         
-        {/* Top metrics */}
-        <div className="absolute -top-12 right-0 flex flex-col gap-1">
-        {isAdsSource && (
-          <div className="bg-card border border-border rounded px-3 py-1 flex items-center gap-2 shadow-md">
-            <DollarSign className="h-4 w-4 text-primary" />
-            <span className="font-bold text-xl">${formatNumber(investment, 2)}</span>
-          </div>
-        )}
-        <div className="bg-card border border-border rounded px-3 py-1 flex items-center gap-2 shadow-md">
-          <Users className="h-4 w-4 text-secondary" />
-          <span className="font-bold text-xl">{formatNumber(leads)}</span>
-        </div>
-      </div>
-
-      {/* Main content */}
-      <div className="p-6 flex flex-col items-center justify-center min-h-[200px]">
-        <div className="mb-4">
-          {Icon && <Icon className="h-20 w-20 text-traffic" />}
+        {/* Header */}
+        <div className="px-3 py-2.5 flex items-center gap-2 border-b border-border">
+          {Icon && <Icon className="h-5 w-5 text-traffic shrink-0" />}
+          <span className="text-sm font-semibold truncate flex-1">
+            {data.customName || data.label}
+          </span>
+          <NodeTaskBadge
+            nodeId={id}
+            simulationId={data.simulationId || ''}
+            onClick={() => setShowTaskDialog(true)}
+          />
         </div>
 
-        <div className="w-full space-y-2">
+        {/* Metrics */}
+        <div className="px-3 py-2 flex flex-wrap gap-1.5 bg-muted/30">
+          {isAdsSource && (
+            <Badge variant="metric-warning" className="gap-1 text-[10px]">
+              <DollarSign className="h-3 w-3" />
+              ${formatNumber(investment, 2)}
+            </Badge>
+          )}
+          <Badge variant="metric-primary" className="gap-1 text-[10px]">
+            <Users className="h-3 w-3" />
+            {formatNumber(leads)}
+          </Badge>
+        </div>
+
+        {/* Input area */}
+        <div className="p-3 space-y-2">
           {isAdsSource ? (
             <>
-              <div className="space-y-1">
-                <Label className="text-xs text-muted-foreground">CPM ($)</Label>
-                <Input
-                  type="number"
-                  placeholder="0"
-                  value={data.cpm || 0}
-                  onChange={(e) => handleInputChange('cpm', e.target.value)}
-                  onDoubleClick={(e) => e.stopPropagation()}
-                  onKeyDown={(e) => e.stopPropagation()}
-                  className="h-8 text-sm"
-                />
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <span className="text-[10px] text-muted-foreground block mb-1">CPM ($)</span>
+                  <Input
+                    type="number"
+                    placeholder="0"
+                    value={data.cpm || 0}
+                    onChange={(e) => handleInputChange('cpm', e.target.value)}
+                    onDoubleClick={(e) => e.stopPropagation()}
+                    onKeyDown={(e) => e.stopPropagation()}
+                    className="h-8 text-sm text-center font-medium"
+                  />
+                </div>
+                <div>
+                  <span className="text-[10px] text-muted-foreground block mb-1">CTR (%)</span>
+                  <Input
+                    type="number"
+                    step="0.1"
+                    placeholder="0"
+                    value={data.ctr || 0}
+                    onChange={(e) => handleInputChange('ctr', e.target.value)}
+                    onDoubleClick={(e) => e.stopPropagation()}
+                    onKeyDown={(e) => e.stopPropagation()}
+                    className="h-8 text-sm text-center font-medium"
+                  />
+                </div>
               </div>
-
-              <div className="space-y-1">
-                <Label className="text-xs text-muted-foreground">Impresiones</Label>
+              <div>
+                <span className="text-[10px] text-muted-foreground block mb-1">Impresiones</span>
                 <Input
                   type="number"
                   placeholder="0"
@@ -184,28 +198,14 @@ export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
                   onChange={(e) => handleInputChange('impressions', e.target.value)}
                   onDoubleClick={(e) => e.stopPropagation()}
                   onKeyDown={(e) => e.stopPropagation()}
-                  className="h-8 text-sm"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <Label className="text-xs text-muted-foreground">CTR (%)</Label>
-                <Input
-                  type="number"
-                  step="0.1"
-                  placeholder="0"
-                  value={data.ctr || 0}
-                  onChange={(e) => handleInputChange('ctr', e.target.value)}
-                  onDoubleClick={(e) => e.stopPropagation()}
-                  onKeyDown={(e) => e.stopPropagation()}
-                  className="h-8 text-sm"
+                  className="h-8 text-sm text-center font-medium"
                 />
               </div>
             </>
           ) : data.sourceType === 'ig-story' ? (
-            <>
-              <div className="space-y-1">
-                <Label className="text-xs text-muted-foreground">Cantidad de Vistas</Label>
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <span className="text-[10px] text-muted-foreground block mb-1">Vistas</span>
                 <Input
                   type="number"
                   placeholder="0"
@@ -213,11 +213,11 @@ export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
                   onChange={(e) => handleInputChange('views', e.target.value)}
                   onDoubleClick={(e) => e.stopPropagation()}
                   onKeyDown={(e) => e.stopPropagation()}
-                  className="h-8 text-sm"
+                  className="h-8 text-sm text-center font-medium"
                 />
               </div>
-              <div className="space-y-1">
-                <Label className="text-xs text-muted-foreground">% de Respuestas</Label>
+              <div>
+                <span className="text-[10px] text-muted-foreground block mb-1">% Resp.</span>
                 <Input
                   type="number"
                   step="0.1"
@@ -226,13 +226,13 @@ export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
                   onChange={(e) => handleInputChange('responseRate', e.target.value)}
                   onDoubleClick={(e) => e.stopPropagation()}
                   onKeyDown={(e) => e.stopPropagation()}
-                  className="h-8 text-sm"
+                  className="h-8 text-sm text-center font-medium"
                 />
               </div>
-            </>
+            </div>
           ) : data.sourceType === 'youtube' ? (
-            <div className="space-y-1">
-              <Label className="text-xs text-muted-foreground">Clicks en el Enlace</Label>
+            <div>
+              <span className="text-[10px] text-muted-foreground block mb-1">Clicks en Enlace</span>
               <Input
                 type="number"
                 placeholder="0"
@@ -240,12 +240,12 @@ export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
                 onChange={(e) => handleInputChange('linkClicks', e.target.value)}
                 onDoubleClick={(e) => e.stopPropagation()}
                 onKeyDown={(e) => e.stopPropagation()}
-                className="h-8 text-sm"
+                className="h-8 text-sm text-center font-medium"
               />
             </div>
           ) : ['ig-reel', 'ig-carousel', 'tiktok', 'youtube-short'].includes(data.sourceType) ? (
-            <div className="space-y-1">
-              <Label className="text-xs text-muted-foreground">Cantidad de Comentarios</Label>
+            <div>
+              <span className="text-[10px] text-muted-foreground block mb-1">Comentarios</span>
               <Input
                 type="number"
                 placeholder="0"
@@ -253,12 +253,12 @@ export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
                 onChange={(e) => handleInputChange('comments', e.target.value)}
                 onDoubleClick={(e) => e.stopPropagation()}
                 onKeyDown={(e) => e.stopPropagation()}
-                className="h-8 text-sm"
+                className="h-8 text-sm text-center font-medium"
               />
             </div>
           ) : (
-            <div className="space-y-1">
-              <Label className="text-xs text-muted-foreground">Cantidad de Leads</Label>
+            <div>
+              <span className="text-[10px] text-muted-foreground block mb-1">Leads</span>
               <Input
                 type="number"
                 placeholder="0"
@@ -266,32 +266,31 @@ export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
                 onChange={(e) => handleInputChange('leads', e.target.value)}
                 onDoubleClick={(e) => e.stopPropagation()}
                 onKeyDown={(e) => e.stopPropagation()}
-                className="h-8 text-sm"
+                className="h-8 text-sm text-center font-medium"
               />
             </div>
           )}
         </div>
-      </div>
 
-      {/* Bottom label */}
-      <div className="bg-traffic text-traffic-foreground p-3 rounded-b-lg">
-        <h3 className="font-bold text-sm text-center uppercase tracking-wide">{data.label}</h3>
-      </div>
+        {/* Footer */}
+        <div className="bg-traffic text-traffic-foreground px-3 py-1.5">
+          <span className="text-[10px] font-semibold uppercase tracking-wide">{data.label}</span>
+        </div>
 
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Handle 
-              type="source" 
-              position={Position.Right} 
-              className="!bg-traffic !w-4 !h-4 hover:!w-5 hover:!h-5 transition-all cursor-pointer" 
-            />
-          </TooltipTrigger>
-          <TooltipContent>
-            <p className="text-sm">Arrastra para conectar al siguiente elemento</p>
-          </TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Handle 
+                type="source" 
+                position={Position.Right} 
+                className="!bg-traffic !w-3 !h-3 hover:!w-4 hover:!h-4 transition-all cursor-pointer" 
+              />
+            </TooltipTrigger>
+            <TooltipContent>
+              <p className="text-xs">Conectar al siguiente elemento</p>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
       </Card>
 
       {data.simulationId && (

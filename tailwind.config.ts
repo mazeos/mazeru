@@ -55,6 +55,18 @@ export default {
           DEFAULT: "hsl(var(--conversion))",
           foreground: "hsl(var(--conversion-foreground))",
         },
+        sale: {
+          DEFAULT: "hsl(var(--sale))",
+          foreground: "hsl(var(--sale-foreground))",
+        },
+        metric: {
+          success: "hsl(var(--metric-success))",
+          "success-foreground": "hsl(var(--metric-success-foreground))",
+          primary: "hsl(var(--metric-primary))",
+          "primary-foreground": "hsl(var(--metric-primary-foreground))",
+          warning: "hsl(var(--metric-warning))",
+          "warning-foreground": "hsl(var(--metric-warning-foreground))",
+        },
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",
