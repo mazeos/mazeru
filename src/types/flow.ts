@@ -8,7 +8,6 @@ export type TrafficSourceType =
   | 'ig-reel'
   | 'ig-story'
   | 'ig-carousel'
-  | 'ig-profile'
   | 'tiktok'
   | 'youtube'
   | 'youtube-short';
@@ -27,7 +26,8 @@ export type FunnelElementType =
   | 'setter-whatsapp'
   | 'setter-ig'
   | 'closer'
-  | 'checkout';
+  | 'checkout'
+  | 'ig-profile';
 
 export interface TrafficNodeData {
   type: 'traffic';
