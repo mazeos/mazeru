@@ -181,7 +181,7 @@ export const FunnelNode = ({ data, id }: NodeProps<FunnelNodeData>) => {
               type="source" 
               position={Position.Right} 
               id="converted"
-              className="!bg-green-500 !w-4 !h-4 hover:!w-5 hover:!h-5 transition-all cursor-pointer"
+              className="!bg-green-500 !w-4 !h-4 hover:!w-5 hover:!h-5 transition-all cursor-pointer !z-50"
               style={{ top: '50%' }}
             />
           </TooltipTrigger>
@@ -191,7 +191,7 @@ export const FunnelNode = ({ data, id }: NodeProps<FunnelNodeData>) => {
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
-      <div className="absolute -right-16 top-[47%] flex items-center gap-1">
+      <div className="absolute -right-16 top-[47%] flex items-center gap-1 pointer-events-none">
         <div className="bg-green-500 text-white rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm">
           Y
         </div>
@@ -206,7 +206,7 @@ export const FunnelNode = ({ data, id }: NodeProps<FunnelNodeData>) => {
               type="source" 
               position={Position.Bottom} 
               id="not-converted"
-              className="!bg-red-500 !w-4 !h-4 hover:!w-5 hover:!h-5 transition-all cursor-pointer"
+              className="!bg-red-500 !w-4 !h-4 hover:!w-5 hover:!h-5 transition-all cursor-pointer !z-50"
               style={{ left: '50%' }}
             />
           </TooltipTrigger>
@@ -216,7 +216,7 @@ export const FunnelNode = ({ data, id }: NodeProps<FunnelNodeData>) => {
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
-      <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 flex items-center gap-1">
+      <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 flex items-center gap-1 pointer-events-none">
         <div className="bg-red-500 text-white rounded-full w-7 h-7 flex items-center justify-center font-bold text-sm">
           N
         </div>
