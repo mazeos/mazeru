@@ -6,7 +6,7 @@ import { Sidebar } from '@/components/Sidebar';
 import { SimulationResults } from '@/components/SimulationResults';
 import { ProductsManager } from '@/components/ProductsManager';
 import { Node, Edge } from 'reactflow';
-import { BarChart3, Package, PanelLeftClose, PanelLeftOpen, ArrowLeft, Save, Presentation, Network } from 'lucide-react';
+import { BarChart3, Package, PanelLeftClose, PanelLeftOpen, ArrowLeft, Save, Presentation, Network, Check, Loader2, CloudOff } from 'lucide-react';
 import { Product } from '@/types/product';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
@@ -29,7 +29,10 @@ const SimulationEditor = () => {
   const [client, setClient] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
   const [autoSaveTimeout, setAutoSaveTimeout] = useState<NodeJS.Timeout | null>(null);
+  const [initialLoadComplete, setInitialLoadComplete] = useState(false);
 
   // Load simulation data
   useEffect(() => {
@@ -54,6 +57,8 @@ const SimulationEditor = () => {
           setNodes(flowData.nodes || []);
           setEdges(flowData.edges || []);
         }
+        
+        setInitialLoadComplete(true);
 
         // Load products for this client
         const { data: productsData, error: productsError } = await supabase
@@ -88,8 +93,8 @@ const SimulationEditor = () => {
     loadSimulation();
   }, [simulationId, navigate]);
 
-  // Auto-save functionality
-  const saveSimulation = useCallback(async (nodesToSave: Node[], edgesToSave: Edge[]) => {
+  // Save functionality
+  const saveSimulation = useCallback(async (nodesToSave: Node[], edgesToSave: Edge[], showToast = false) => {
     if (!simulationId || !user) return;
 
     setSaving(true);
@@ -103,6 +108,13 @@ const SimulationEditor = () => {
         .eq('id', simulationId);
 
       if (error) throw error;
+      
+      setHasUnsavedChanges(false);
+      setLastSavedAt(new Date());
+      
+      if (showToast) {
+        toast.success('Simulación guardada');
+      }
     } catch (error: any) {
       toast.error('Error al guardar: ' + error.message);
     } finally {
@@ -110,25 +122,42 @@ const SimulationEditor = () => {
     }
   }, [simulationId, user]);
 
+  // Manual save handler
+  const handleManualSave = useCallback(() => {
+    if (autoSaveTimeout) {
+      clearTimeout(autoSaveTimeout);
+      setAutoSaveTimeout(null);
+    }
+    saveSimulation(nodes, edges, true);
+  }, [nodes, edges, saveSimulation, autoSaveTimeout]);
+
   // Memoized callbacks to prevent re-renders
   const handleNodesChange = useCallback((newNodes: Node[]) => {
     setNodes(newNodes);
-  }, []);
+    if (initialLoadComplete) {
+      setHasUnsavedChanges(true);
+    }
+  }, [initialLoadComplete]);
 
   const handleEdgesChange = useCallback((newEdges: Edge[]) => {
     setEdges(newEdges);
-  }, []);
+    if (initialLoadComplete) {
+      setHasUnsavedChanges(true);
+    }
+  }, [initialLoadComplete]);
 
   // Debounced auto-save
   useEffect(() => {
+    if (!initialLoadComplete) return;
+    
     if (autoSaveTimeout) {
       clearTimeout(autoSaveTimeout);
     }
 
-    if (nodes.length > 0 || edges.length > 0) {
+    if (hasUnsavedChanges && (nodes.length > 0 || edges.length > 0)) {
       const timeout = setTimeout(() => {
         saveSimulation(nodes, edges);
-      }, 2000);
+      }, 3000); // 3 seconds debounce
       setAutoSaveTimeout(timeout);
     }
 
@@ -137,7 +166,20 @@ const SimulationEditor = () => {
         clearTimeout(autoSaveTimeout);
       }
     };
-  }, [nodes, edges]);
+  }, [nodes, edges, hasUnsavedChanges, initialLoadComplete]);
+
+  // Keyboard shortcut for save (Ctrl+S)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+        e.preventDefault();
+        handleManualSave();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [handleManualSave]);
 
   const handleSimulate = (simNodes: Node[], simEdges: Edge[]) => {
     // Calculate leads flow through the funnel
@@ -354,9 +396,25 @@ const SimulationEditor = () => {
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-xl font-bold">{simulation.name}</h1>
-                {saving && (
-                  <span className="text-xs text-muted-foreground">Guardando...</span>
-                )}
+                {/* Save status indicator */}
+                <div className="flex items-center gap-1.5">
+                  {saving ? (
+                    <div className="flex items-center gap-1 text-muted-foreground">
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      <span className="text-xs">Guardando...</span>
+                    </div>
+                  ) : hasUnsavedChanges ? (
+                    <div className="flex items-center gap-1 text-amber-500">
+                      <CloudOff className="h-3.5 w-3.5" />
+                      <span className="text-xs">Sin guardar</span>
+                    </div>
+                  ) : lastSavedAt ? (
+                    <div className="flex items-center gap-1 text-green-500">
+                      <Check className="h-3.5 w-3.5" />
+                      <span className="text-xs">Guardado</span>
+                    </div>
+                  ) : null}
+                </div>
               </div>
               <p className="text-sm text-muted-foreground">
                 {client?.name} • {simulation.description || 'Sin descripción'}
@@ -365,6 +423,21 @@ const SimulationEditor = () => {
           </div>
           
           <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              onClick={handleManualSave}
+              disabled={saving || !hasUnsavedChanges}
+              className="gap-2"
+              title="Ctrl+S"
+            >
+              {saving ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Save className="h-4 w-4" />
+              )}
+              Guardar
+            </Button>
+            
             <Button
               variant="outline"
               onClick={handleAutoLayout}
