@@ -50,7 +50,6 @@ const paidTrafficSources: ElementConfig[] = [
 
 const organicTrafficSources: ElementConfig[] = [
   { type: 'traffic', subtype: 'organic', label: 'Orgánico', icon: TrendingUp, color: 'text-green-500' },
-  { type: 'traffic', subtype: 'ig-profile', label: 'Perfil de IG', icon: Instagram, color: 'text-green-500' },
   { type: 'traffic', subtype: 'ig-reel', label: 'IG Reel', icon: Film, color: 'text-green-500' },
   { type: 'traffic', subtype: 'ig-story', label: 'IG Story', icon: Instagram, color: 'text-green-500' },
   { type: 'traffic', subtype: 'ig-carousel', label: 'IG Carrusel', icon: ImageIcon, color: 'text-green-500' },
@@ -72,6 +71,7 @@ const coldOutreachSources: ElementConfig[] = [
 ];
 
 const marketingElements: ElementConfig[] = [
+  { type: 'funnel', subtype: 'ig-profile', label: 'Perfil de Instagram', icon: Instagram, color: 'text-secondary' },
   { type: 'funnel', subtype: 'registration', label: 'Página de Registro', icon: FileText, color: 'text-secondary' },
   { type: 'funnel', subtype: 'vsl', label: 'Página de VSL', icon: Video, color: 'text-secondary' },
   { type: 'funnel', subtype: 'instagram-dm', label: 'DM Instagram', icon: Instagram, color: 'text-secondary' },

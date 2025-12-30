@@ -39,7 +39,6 @@ const iconMap = {
   'ig-reel': Film,
   'ig-story': Instagram,
   'ig-carousel': ImageIcon,
-  'ig-profile': Instagram,
   'tiktok': PlaySquare,
   'youtube': Youtube,
   'youtube-short': PlaySquare,
@@ -49,7 +48,7 @@ export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
   const { setNodes } = useReactFlow();
   const [showTaskDialog, setShowTaskDialog] = useState(false);
   const isAdsSource = data.sourceType === 'meta-ads' || data.sourceType === 'google-ads';
-  const isSocialMedia = ['ig-reel', 'ig-story', 'ig-carousel', 'ig-profile', 'tiktok', 'youtube', 'youtube-short'].includes(data.sourceType);
+  const isSocialMedia = ['ig-reel', 'ig-story', 'ig-carousel', 'tiktok', 'youtube', 'youtube-short'].includes(data.sourceType);
 
   const calculateLeads = () => {
     if (isAdsSource) {

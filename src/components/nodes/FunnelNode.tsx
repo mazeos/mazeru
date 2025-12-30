@@ -28,7 +28,8 @@ import {
   ClipboardList,
   Target,
   DollarSign,
-  ShoppingCart
+  ShoppingCart,
+  Instagram
 } from 'lucide-react';
 
 const iconMap = {
@@ -46,6 +47,7 @@ const iconMap = {
   'setter-ig': Target,
   'closer': DollarSign,
   'checkout': ShoppingCart,
+  'ig-profile': Instagram,
 };
 
 export const FunnelNode = ({ data, id }: NodeProps<FunnelNodeData>) => {
