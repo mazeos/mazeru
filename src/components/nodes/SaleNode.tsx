@@ -9,6 +9,7 @@ import { DollarSign, Users, CheckCircle2, ShoppingCart } from 'lucide-react';
 import { useState } from 'react';
 import { TaskTemplateDialog } from '../tasks/TaskTemplateDialog';
 import { NodeTaskBadge } from '../tasks/NodeTaskBadge';
+import { NodeNameEditor } from './NodeNameEditor';
 import {
   Tooltip,
   TooltipContent,
@@ -32,6 +33,7 @@ interface SaleNodeProps extends NodeProps<FunnelNodeData> {
 export const SaleNode = ({ data, id }: SaleNodeProps) => {
   const { setNodes } = useReactFlow();
   const [showTaskDialog, setShowTaskDialog] = useState(false);
+  const [isEditingName, setIsEditingName] = useState(false);
 
   const handleInputChange = (field: keyof FunnelNodeData, value: string) => {
     let numValue = parseFloat(value) || 0;
@@ -74,6 +76,27 @@ export const SaleNode = ({ data, id }: SaleNodeProps) => {
     );
   };
 
+  const handleCustomNameSave = (name: string) => {
+    setNodes((nds) =>
+      nds.map((node) => {
+        if (node.id === id) {
+          return {
+            ...node,
+            data: {
+              ...node.data,
+              customName: name || undefined,
+            },
+          };
+        }
+        return node;
+      })
+    );
+  };
+
+  const handleDoubleClick = () => {
+    setIsEditingName(true);
+  };
+
   const convertedPercentage = data.conversionRate || 0;
   const notConvertedPercentage = 100 - convertedPercentage;
   
@@ -85,8 +108,14 @@ export const SaleNode = ({ data, id }: SaleNodeProps) => {
     <>
       <Card 
         className="min-w-[280px] bg-card shadow-xl border-2 border-green-500 relative cursor-pointer"
-        onDoubleClick={() => setShowTaskDialog(true)}
+        onDoubleClick={handleDoubleClick}
       >
+        <NodeNameEditor
+          customName={data.customName}
+          onSave={handleCustomNameSave}
+          isEditing={isEditingName}
+          onEditingChange={setIsEditingName}
+        />
         <NodeTaskBadge 
           nodeId={id} 
           simulationId={data.simulationId || ''} 

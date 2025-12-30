@@ -33,6 +33,7 @@ export interface TrafficNodeData {
   type: 'traffic';
   sourceType: TrafficSourceType;
   label: string;
+  customName?: string;
   simulationId?: string;
   cpm?: number;
   impressions?: number;
@@ -50,6 +51,7 @@ export interface FunnelNodeData {
   type: 'funnel';
   elementType: FunnelElementType;
   label: string;
+  customName?: string;
   simulationId?: string;
   conversionRate?: number;
   leadsIn?: number;
