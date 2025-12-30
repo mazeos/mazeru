@@ -7,6 +7,7 @@ import { formatNumber } from '@/lib/utils';
 import { NodeTaskBadge } from '../tasks/NodeTaskBadge';
 import { useState } from 'react';
 import { TaskTemplateDialog } from '../tasks/TaskTemplateDialog';
+import { NodeNameEditor } from './NodeNameEditor';
 import {
   Tooltip,
   TooltipContent,
@@ -47,6 +48,7 @@ const iconMap = {
 export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
   const { setNodes } = useReactFlow();
   const [showTaskDialog, setShowTaskDialog] = useState(false);
+  const [isEditingName, setIsEditingName] = useState(false);
   const isAdsSource = data.sourceType === 'meta-ads' || data.sourceType === 'google-ads';
   const isSocialMedia = ['ig-reel', 'ig-story', 'ig-carousel', 'tiktok', 'youtube', 'youtube-short'].includes(data.sourceType);
 
@@ -94,6 +96,27 @@ export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
     );
   };
 
+  const handleCustomNameSave = (name: string) => {
+    setNodes((nds) =>
+      nds.map((node) => {
+        if (node.id === id) {
+          return {
+            ...node,
+            data: {
+              ...node.data,
+              customName: name || undefined,
+            },
+          };
+        }
+        return node;
+      })
+    );
+  };
+
+  const handleDoubleClick = () => {
+    setIsEditingName(true);
+  };
+
   const Icon = iconMap[data.sourceType];
   const leads = calculateLeads();
   const investment = calculateInvestment();
@@ -102,8 +125,14 @@ export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
     <>
       <Card 
         className="min-w-[280px] bg-card shadow-xl border-2 border-traffic relative cursor-pointer"
-        onDoubleClick={() => setShowTaskDialog(true)}
+        onDoubleClick={handleDoubleClick}
       >
+        <NodeNameEditor
+          customName={data.customName}
+          onSave={handleCustomNameSave}
+          isEditing={isEditingName}
+          onEditingChange={setIsEditingName}
+        />
         <NodeTaskBadge
           nodeId={id}
           simulationId={data.simulationId || ''}

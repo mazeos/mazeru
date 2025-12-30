@@ -7,6 +7,7 @@ import { formatNumber } from '@/lib/utils';
 import { NodeTaskBadge } from '../tasks/NodeTaskBadge';
 import { useState } from 'react';
 import { TaskTemplateDialog } from '../tasks/TaskTemplateDialog';
+import { NodeNameEditor } from './NodeNameEditor';
 import {
   Tooltip,
   TooltipContent,
@@ -53,6 +54,7 @@ const iconMap = {
 export const FunnelNode = ({ data, id }: NodeProps<FunnelNodeData>) => {
   const { setNodes } = useReactFlow();
   const [showTaskDialog, setShowTaskDialog] = useState(false);
+  const [isEditingName, setIsEditingName] = useState(false);
   const Icon = iconMap[data.elementType];
 
   const handleInputChange = (field: keyof FunnelNodeData, value: string) => {
@@ -79,6 +81,27 @@ export const FunnelNode = ({ data, id }: NodeProps<FunnelNodeData>) => {
     );
   };
 
+  const handleCustomNameSave = (name: string) => {
+    setNodes((nds) =>
+      nds.map((node) => {
+        if (node.id === id) {
+          return {
+            ...node,
+            data: {
+              ...node.data,
+              customName: name || undefined,
+            },
+          };
+        }
+        return node;
+      })
+    );
+  };
+
+  const handleDoubleClick = () => {
+    setIsEditingName(true);
+  };
+
   const convertedPercentage = data.conversionRate || 0;
   const notConvertedPercentage = 100 - convertedPercentage;
 
@@ -86,8 +109,14 @@ export const FunnelNode = ({ data, id }: NodeProps<FunnelNodeData>) => {
     <>
       <Card 
         className="min-w-[280px] bg-card shadow-xl border-2 border-conversion relative cursor-pointer"
-        onDoubleClick={() => setShowTaskDialog(true)}
+        onDoubleClick={handleDoubleClick}
       >
+        <NodeNameEditor
+          customName={data.customName}
+          onSave={handleCustomNameSave}
+          isEditing={isEditingName}
+          onEditingChange={setIsEditingName}
+        />
         <NodeTaskBadge
           nodeId={id}
           simulationId={data.simulationId || ''}
