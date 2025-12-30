@@ -8,6 +8,7 @@ export type TrafficSourceType =
   | 'ig-reel'
   | 'ig-story'
   | 'ig-carousel'
+  | 'ig-profile'
   | 'tiktok'
   | 'youtube'
   | 'youtube-short';
