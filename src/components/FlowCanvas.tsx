@@ -96,6 +96,11 @@ const CustomEdge = ({
                   e.preventDefault();
                   const instance = (window as any).reactFlowInstance;
                   if (instance) {
+                    // Save state for undo before deleting edge
+                    const undoStack = (window as any).flowUndoStack;
+                    if (undoStack && typeof undoStack.save === 'function') {
+                      undoStack.save();
+                    }
                     instance.setEdges((edges: Edge[]) => edges.filter((edge: Edge) => edge.id !== id));
                   }
                 }}
@@ -177,6 +182,42 @@ export const FlowCanvas = ({
   const fabricCanvasRef = useRef<FabricCanvas | null>(null);
   const laserTimeoutRef = useRef<NodeJS.Timeout>();
   const updateTimeoutRef = useRef<NodeJS.Timeout>();
+  
+  // Undo history stack - stores snapshots of {nodes, edges} before deletions
+  const undoStackRef = useRef<Array<{ nodes: Node[]; edges: Edge[] }>>([]);
+  const MAX_UNDO_HISTORY = 20;
+  
+  // Function to save current state to undo stack
+  const saveToUndoStack = useCallback(() => {
+    undoStackRef.current.push({ 
+      nodes: JSON.parse(JSON.stringify(nodes)), 
+      edges: JSON.parse(JSON.stringify(edges)) 
+    });
+    // Limit stack size
+    if (undoStackRef.current.length > MAX_UNDO_HISTORY) {
+      undoStackRef.current.shift();
+    }
+  }, [nodes, edges]);
+  
+  // Function to undo last action
+  const handleUndo = useCallback(() => {
+    const lastState = undoStackRef.current.pop();
+    if (lastState) {
+      setNodes(lastState.nodes);
+      setEdges(lastState.edges);
+    }
+  }, [setNodes, setEdges]);
+  
+  // Expose undo functions globally for CustomEdge to access
+  useEffect(() => {
+    (window as any).flowUndoStack = {
+      save: saveToUndoStack,
+      undo: handleUndo,
+    };
+    return () => {
+      delete (window as any).flowUndoStack;
+    };
+  }, [saveToUndoStack, handleUndo]);
 
   // Sync with external node updates (e.g., from simulation)
   useEffect(() => {
@@ -484,16 +525,34 @@ export const FlowCanvas = ({
     }
   };
 
-  // Handle keyboard deletion
+  // Handle keyboard deletion and undo
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (isDrawingMode) return; // Don't delete when drawing
+      if (isDrawingMode) return; // Don't delete/undo when drawing
+      
+      // Check if user is typing in an input field
+      const activeElement = document.activeElement;
+      const isInputField = activeElement?.tagName === 'INPUT' || 
+                          activeElement?.tagName === 'TEXTAREA' ||
+                          activeElement?.getAttribute('contenteditable') === 'true';
+      
+      if (isInputField) return; // Don't interfere with text input
+      
+      // Handle Ctrl+Z / Cmd+Z for undo
+      if ((event.ctrlKey || event.metaKey) && event.key === 'z') {
+        event.preventDefault();
+        handleUndo();
+        return;
+      }
       
       if (event.key === 'Delete' || event.key === 'Backspace') {
         event.preventDefault();
         
         // Delete selected nodes
         if (selectedNodes.length > 0) {
+          // Save state before deletion for undo
+          saveToUndoStack();
+          
           setNodes((nds) => nds.filter((node) => !selectedNodes.includes(node.id)));
           setEdges((eds) => 
             eds.filter(
@@ -509,7 +568,7 @@ export const FlowCanvas = ({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedNodes, isDrawingMode, setNodes, setEdges]);
+  }, [selectedNodes, isDrawingMode, setNodes, setEdges, saveToUndoStack, handleUndo]);
 
   const handleNodesChange = useCallback(
     (changes: any) => {
@@ -525,13 +584,16 @@ export const FlowCanvas = ({
   );
 
   const handleDeleteNode = useCallback((nodeId: string) => {
+    // Save state before deletion for undo
+    saveToUndoStack();
+    
     setNodes((nds) => nds.filter((node) => node.id !== nodeId));
     setEdges((eds) => 
       eds.filter(
         (edge) => edge.source !== nodeId && edge.target !== nodeId
       )
     );
-  }, [setNodes, setEdges]);
+  }, [setNodes, setEdges, saveToUndoStack]);
 
   return (
     <div className="relative w-full h-full">
