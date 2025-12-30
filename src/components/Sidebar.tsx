@@ -50,6 +50,7 @@ const paidTrafficSources: ElementConfig[] = [
 
 const organicTrafficSources: ElementConfig[] = [
   { type: 'traffic', subtype: 'organic', label: 'Orgánico', icon: TrendingUp, color: 'text-green-500' },
+  { type: 'traffic', subtype: 'ig-profile', label: 'Perfil de IG', icon: Instagram, color: 'text-green-500' },
   { type: 'traffic', subtype: 'ig-reel', label: 'IG Reel', icon: Film, color: 'text-green-500' },
   { type: 'traffic', subtype: 'ig-story', label: 'IG Story', icon: Instagram, color: 'text-green-500' },
   { type: 'traffic', subtype: 'ig-carousel', label: 'IG Carrusel', icon: ImageIcon, color: 'text-green-500' },
