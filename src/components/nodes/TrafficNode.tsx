@@ -141,6 +141,7 @@ export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
                   value={data.cpm || 0}
                   onChange={(e) => handleInputChange('cpm', e.target.value)}
                   onDoubleClick={(e) => e.stopPropagation()}
+                  onKeyDown={(e) => e.stopPropagation()}
                   className="h-8 text-sm"
                 />
               </div>
@@ -153,6 +154,7 @@ export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
                   value={data.impressions || 0}
                   onChange={(e) => handleInputChange('impressions', e.target.value)}
                   onDoubleClick={(e) => e.stopPropagation()}
+                  onKeyDown={(e) => e.stopPropagation()}
                   className="h-8 text-sm"
                 />
               </div>
@@ -166,6 +168,7 @@ export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
                   value={data.ctr || 0}
                   onChange={(e) => handleInputChange('ctr', e.target.value)}
                   onDoubleClick={(e) => e.stopPropagation()}
+                  onKeyDown={(e) => e.stopPropagation()}
                   className="h-8 text-sm"
                 />
               </div>
@@ -180,6 +183,7 @@ export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
                   value={data.views || 0}
                   onChange={(e) => handleInputChange('views', e.target.value)}
                   onDoubleClick={(e) => e.stopPropagation()}
+                  onKeyDown={(e) => e.stopPropagation()}
                   className="h-8 text-sm"
                 />
               </div>
@@ -192,6 +196,7 @@ export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
                   value={data.responseRate || 0}
                   onChange={(e) => handleInputChange('responseRate', e.target.value)}
                   onDoubleClick={(e) => e.stopPropagation()}
+                  onKeyDown={(e) => e.stopPropagation()}
                   className="h-8 text-sm"
                 />
               </div>
@@ -205,6 +210,7 @@ export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
                 value={data.linkClicks || 0}
                 onChange={(e) => handleInputChange('linkClicks', e.target.value)}
                 onDoubleClick={(e) => e.stopPropagation()}
+                onKeyDown={(e) => e.stopPropagation()}
                 className="h-8 text-sm"
               />
             </div>
@@ -217,6 +223,7 @@ export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
                 value={data.comments || 0}
                 onChange={(e) => handleInputChange('comments', e.target.value)}
                 onDoubleClick={(e) => e.stopPropagation()}
+                onKeyDown={(e) => e.stopPropagation()}
                 className="h-8 text-sm"
               />
             </div>
@@ -229,6 +236,7 @@ export const TrafficNode = ({ data, id }: NodeProps<TrafficNodeData>) => {
                 value={data.leads || 0}
                 onChange={(e) => handleInputChange('leads', e.target.value)}
                 onDoubleClick={(e) => e.stopPropagation()}
+                onKeyDown={(e) => e.stopPropagation()}
                 className="h-8 text-sm"
               />
             </div>
