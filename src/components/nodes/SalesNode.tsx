@@ -147,6 +147,7 @@ export const SalesNode = ({ data, id }: SalesNodeProps) => {
               value={data.conversionRate || 0}
               onChange={(e) => handleInputChange('conversionRate', e.target.value)}
               onDoubleClick={(e) => e.stopPropagation()}
+              onKeyDown={(e) => e.stopPropagation()}
               className="h-9 text-sm text-center font-semibold"
             />
           </div>
