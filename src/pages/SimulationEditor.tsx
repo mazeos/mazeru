@@ -287,21 +287,10 @@ const SimulationEditor = () => {
               const revenue = converted * product.price;
               node.data.revenue = revenue;
               
-              // Use installments from node data (configured in card)
-              const installments = node.data.installments || 1;
+              // Simple PIF calculation
               const pifPercentage = node.data.pifPercentage || 0;
-              
-              if (installments === 1) {
-                node.data.cashCollected = revenue;
-                node.data.pendingInstallments = 0;
-              } else {
-                const pifSales = converted * (pifPercentage / 100);
-                const installmentSales = converted - pifSales;
-                const firstInstallment = product.price / installments;
-                
-                node.data.cashCollected = (pifSales * product.price) + (installmentSales * firstInstallment);
-                node.data.pendingInstallments = revenue - node.data.cashCollected;
-              }
+              node.data.cashCollected = revenue * (pifPercentage / 100);
+              node.data.pendingInstallments = revenue - node.data.cashCollected;
             }
           }
 
