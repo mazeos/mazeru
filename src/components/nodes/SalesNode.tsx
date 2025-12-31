@@ -42,6 +42,10 @@ export const SalesNode = ({ data, id }: SalesNodeProps) => {
       numValue = Math.min(Math.max(numValue, 0), 100);
     }
     
+    if (field === 'installments') {
+      numValue = Math.min(Math.max(Math.round(numValue), 1), 24);
+    }
+    
     setNodes((nds) =>
       nds.map((node) => {
         if (node.id === id) {
@@ -103,8 +107,8 @@ export const SalesNode = ({ data, id }: SalesNodeProps) => {
   const sales = data.leadsOut || 0;
   const revenue = selectedProduct ? sales * selectedProduct.price : 0;
   
-  // Calculate PIF metrics
-  const installments = selectedProduct?.installments || 1;
+  // Use installments from node data (configured in card)
+  const installments = data.installments || 1;
   const showPifField = installments > 1;
   const pifPercentage = data.pifPercentage || 0;
   
@@ -114,7 +118,6 @@ export const SalesNode = ({ data, id }: SalesNodeProps) => {
     }
     
     if (installments === 1) {
-      // Todo es PIF si solo hay 1 cuota
       return { cashCollected: revenue, pendingInstallments: 0 };
     }
     
@@ -221,6 +224,22 @@ export const SalesNode = ({ data, id }: SalesNodeProps) => {
               />
               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground text-xs">%</span>
             </div>
+          </div>
+
+          <div>
+            <span className="text-[10px] text-muted-foreground block mb-1">Cuotas</span>
+            <Input
+              type="number"
+              step="1"
+              min="1"
+              max="24"
+              placeholder="1"
+              value={installments}
+              onChange={(e) => handleInputChange('installments', e.target.value)}
+              onDoubleClick={(e) => e.stopPropagation()}
+              onKeyDown={(e) => e.stopPropagation()}
+              className="h-8 text-sm text-center font-medium"
+            />
           </div>
 
           {showPifField && (

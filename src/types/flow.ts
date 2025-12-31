@@ -59,9 +59,10 @@ export interface FunnelNodeData {
   leadsNotConverted?: number;
   productId?: string;
   revenue?: number;
-  pifPercentage?: number;      // Porcentaje de Pay in Full (0-100)
-  cashCollected?: number;      // Dinero cobrado de inmediato
-  pendingInstallments?: number; // Cuotas pendientes por cobrar
+  installments?: number;         // Número de cuotas configurado en la tarjeta
+  pifPercentage?: number;        // Porcentaje de Pay in Full (0-100)
+  cashCollected?: number;        // Dinero cobrado de inmediato
+  pendingInstallments?: number;  // Cuotas pendientes por cobrar
 }
 
 export type NodeData = TrafficNodeData | FunnelNodeData;
