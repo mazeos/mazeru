@@ -287,8 +287,8 @@ const SimulationEditor = () => {
               const revenue = converted * product.price;
               node.data.revenue = revenue;
               
-              // Calculate PIF metrics
-              const installments = product.installments || 1;
+              // Use installments from node data (configured in card)
+              const installments = node.data.installments || 1;
               const pifPercentage = node.data.pifPercentage || 0;
               
               if (installments === 1) {
