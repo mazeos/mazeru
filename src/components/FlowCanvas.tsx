@@ -460,10 +460,14 @@ export const FlowCanvas = ({
 
       if (!type) return;
 
-      const position = {
-        x: event.clientX - 250,
-        y: event.clientY - 100,
-      };
+      // Use ReactFlow's screenToFlowPosition for accurate positioning
+      const reactFlowInstance = (window as any).reactFlowInstance;
+      const position = reactFlowInstance
+        ? reactFlowInstance.screenToFlowPosition({
+            x: event.clientX,
+            y: event.clientY,
+          })
+        : { x: event.clientX - 250, y: event.clientY - 100 };
 
       // Get default values based on traffic source type
       const getTrafficDefaults = (sourceType: string) => {
