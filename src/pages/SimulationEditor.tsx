@@ -76,6 +76,7 @@ const SimulationEditor = () => {
           refundRate: p.acquisition_cost || 0,
           cost: p.cost,
           churnRate: p.churn_rate || 0,
+          installments: p.installments || 1,
           client_id: p.client_id,
           user_id: p.user_id,
           created_at: p.created_at
@@ -279,11 +280,28 @@ const SimulationEditor = () => {
           node.data.leadsOut = converted;
           node.data.leadsNotConverted = notConverted;
 
-          // Calculate revenue for sale nodes (sale, closer, checkout)
+          // Calculate revenue and PIF metrics for sale nodes (sale, closer, checkout)
           if ((node.data.elementType === 'sale' || node.data.elementType === 'closer' || node.data.elementType === 'checkout') && node.data.productId) {
             const product = products.find(p => p.id === node.data.productId);
             if (product) {
-              node.data.revenue = converted * product.price;
+              const revenue = converted * product.price;
+              node.data.revenue = revenue;
+              
+              // Calculate PIF metrics
+              const installments = product.installments || 1;
+              const pifPercentage = node.data.pifPercentage || 0;
+              
+              if (installments === 1) {
+                node.data.cashCollected = revenue;
+                node.data.pendingInstallments = 0;
+              } else {
+                const pifSales = converted * (pifPercentage / 100);
+                const installmentSales = converted - pifSales;
+                const firstInstallment = product.price / installments;
+                
+                node.data.cashCollected = (pifSales * product.price) + (installmentSales * firstInstallment);
+                node.data.pendingInstallments = revenue - node.data.cashCollected;
+              }
             }
           }
 
