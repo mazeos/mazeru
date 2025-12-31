@@ -107,29 +107,10 @@ export const SalesNode = ({ data, id }: SalesNodeProps) => {
   const sales = data.leadsOut || 0;
   const revenue = selectedProduct ? sales * selectedProduct.price : 0;
   
-  // Use installments from node data (configured in card)
-  const installments = data.installments || 1;
-  const showPifField = installments > 1;
+  // Simple PIF calculation
   const pifPercentage = data.pifPercentage || 0;
-  
-  const { cashCollected, pendingInstallments } = useMemo(() => {
-    if (!selectedProduct || sales === 0) {
-      return { cashCollected: 0, pendingInstallments: 0 };
-    }
-    
-    if (installments === 1) {
-      return { cashCollected: revenue, pendingInstallments: 0 };
-    }
-    
-    const pifSales = sales * (pifPercentage / 100);
-    const installmentSales = sales - pifSales;
-    const firstInstallment = selectedProduct.price / installments;
-    
-    const cash = (pifSales * selectedProduct.price) + (installmentSales * firstInstallment);
-    const pending = revenue - cash;
-    
-    return { cashCollected: cash, pendingInstallments: pending };
-  }, [selectedProduct, sales, revenue, installments, pifPercentage]);
+  const cashCollected = revenue * (pifPercentage / 100);
+  const pendingInstallments = revenue - cashCollected;
 
   const isCloser = data.elementType === 'closer';
   const Icon = isCloser ? Target : ShoppingCart;
@@ -166,18 +147,14 @@ export const SalesNode = ({ data, id }: SalesNodeProps) => {
             <DollarSign className="h-3 w-3" />
             ${formatNumber(revenue, 2)}
           </Badge>
-          {showPifField && (
-            <>
-              <Badge variant="outline" className="gap-1 text-[10px] border-green-500 text-green-600">
-                <Banknote className="h-3 w-3" />
-                ${formatNumber(cashCollected, 2)}
-              </Badge>
-              <Badge variant="outline" className="gap-1 text-[10px] border-amber-500 text-amber-600">
-                <Clock className="h-3 w-3" />
-                ${formatNumber(pendingInstallments, 2)}
-              </Badge>
-            </>
-          )}
+          <Badge variant="outline" className="gap-1 text-[10px] border-green-500 text-green-600">
+            <Banknote className="h-3 w-3" />
+            ${formatNumber(cashCollected, 2)}
+          </Badge>
+          <Badge variant="outline" className="gap-1 text-[10px] border-amber-500 text-amber-600">
+            <Clock className="h-3 w-3" />
+            ${formatNumber(pendingInstallments, 2)}
+          </Badge>
           <Badge variant="metric-success" className="gap-1 text-[10px]">
             <CheckCircle2 className="h-3 w-3" />
             {formatNumber(sales)}
@@ -227,41 +204,23 @@ export const SalesNode = ({ data, id }: SalesNodeProps) => {
           </div>
 
           <div>
-            <span className="text-[10px] text-muted-foreground block mb-1">Cuotas</span>
-            <Input
-              type="number"
-              step="1"
-              min="1"
-              max="24"
-              placeholder="1"
-              value={installments}
-              onChange={(e) => handleInputChange('installments', e.target.value)}
-              onDoubleClick={(e) => e.stopPropagation()}
-              onKeyDown={(e) => e.stopPropagation()}
-              className="h-8 text-sm text-center font-medium"
-            />
-          </div>
-
-          {showPifField && (
-            <div>
-              <span className="text-[10px] text-muted-foreground block mb-1">Pay in Full (PIF)</span>
-              <div className="relative">
-                <Input
-                  type="number"
-                  step="1"
-                  min="0"
-                  max="100"
-                  placeholder="0"
-                  value={pifPercentage}
-                  onChange={(e) => handleInputChange('pifPercentage', e.target.value)}
-                  onDoubleClick={(e) => e.stopPropagation()}
-                  onKeyDown={(e) => e.stopPropagation()}
-                  className="h-8 text-sm text-center font-medium pr-8"
-                />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground text-xs">%</span>
-              </div>
+            <span className="text-[10px] text-muted-foreground block mb-1">PIF %</span>
+            <div className="relative">
+              <Input
+                type="number"
+                step="1"
+                min="0"
+                max="100"
+                placeholder="0"
+                value={pifPercentage}
+                onChange={(e) => handleInputChange('pifPercentage', e.target.value)}
+                onDoubleClick={(e) => e.stopPropagation()}
+                onKeyDown={(e) => e.stopPropagation()}
+                className="h-8 text-sm text-center font-medium pr-8"
+              />
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground text-xs">%</span>
             </div>
-          )}
+          </div>
         </div>
 
         {/* Footer with conversion indicators */}
