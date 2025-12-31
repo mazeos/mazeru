@@ -170,6 +170,7 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
     });
 
     const roas = totalInvestment > 0 ? (totalRevenue / totalInvestment) : 0;
+    const roasCashCollected = totalInvestment > 0 ? (totalCashCollected / totalInvestment) : 0;
     const cpa = totalSales > 0 ? (totalInvestment / totalSales) : 0;
     const conversionRate = totalLeads > 0 ? ((totalSales / totalLeads) * 100) : 0;
     const netProfit = totalRevenue - totalInvestment - totalFixedExpenses;
@@ -186,6 +187,7 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
       totalFixedExpenses: totalFixedExpenses.toFixed(2),
       netProfit: netProfit.toFixed(2),
       roas: roas.toFixed(2),
+      roasCashCollected: roasCashCollected.toFixed(2),
       cpa: cpa.toFixed(2),
       conversionRate: conversionRate.toFixed(2),
     };
@@ -846,6 +848,36 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
                         decimals={2}
                         prefix="$"
                         className="text-lg font-bold text-green-500"
+                      />
+                    </div>
+                  </div>
+                  
+                  {/* ROAS metrics */}
+                  <div className="space-y-2 pt-2 border-t border-border/50">
+                    <div className="flex justify-between text-sm">
+                      <span className="text-primary flex items-center gap-1">
+                        <TrendingUp className="h-3 w-3" />
+                        ROAS
+                      </span>
+                      <AnimatedNumber 
+                        key={`${animationKey}-roas`}
+                        value={parseFloat(results.roas)}
+                        decimals={2}
+                        suffix="x"
+                        className="font-semibold text-primary"
+                      />
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <span className="text-green-600 flex items-center gap-1">
+                        <DollarSign className="h-3 w-3" />
+                        ROAS Cash Collected
+                      </span>
+                      <AnimatedNumber 
+                        key={`${animationKey}-roas-cash`}
+                        value={parseFloat(results.roasCashCollected)}
+                        decimals={2}
+                        suffix="x"
+                        className="font-semibold text-green-600"
                       />
                     </div>
                   </div>
