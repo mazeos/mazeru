@@ -852,6 +852,36 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
                     </div>
                   </div>
                   
+                  {/* ROAS metrics */}
+                  <div className="space-y-2 pt-2 border-t border-border/50">
+                    <div className="flex justify-between text-sm">
+                      <span className="text-primary flex items-center gap-1">
+                        <TrendingUp className="h-3 w-3" />
+                        ROAS
+                      </span>
+                      <AnimatedNumber 
+                        key={`${animationKey}-roas`}
+                        value={parseFloat(results.roas)}
+                        decimals={2}
+                        suffix="x"
+                        className="font-semibold text-primary"
+                      />
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <span className="text-green-600 flex items-center gap-1">
+                        <DollarSign className="h-3 w-3" />
+                        ROAS Cash Collected
+                      </span>
+                      <AnimatedNumber 
+                        key={`${animationKey}-roas-cash`}
+                        value={parseFloat(results.roasCashCollected)}
+                        decimals={2}
+                        suffix="x"
+                        className="font-semibold text-green-600"
+                      />
+                    </div>
+                  </div>
+                  
                   {/* Cash Collected metrics - only show if there are pending installments */}
                   {parseFloat(results.totalPendingInstallments) > 0 && (
                     <div className="space-y-2 pt-2 border-t border-border/50">
