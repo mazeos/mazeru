@@ -1,5 +1,5 @@
 import { Node, Edge } from 'reactflow';
-import { ChevronDown, DollarSign, Users, TrendingUp, ShoppingCart, Zap } from 'lucide-react';
+import { ChevronDown, DollarSign, Users, TrendingUp, ShoppingCart, Zap, Download, FileText, FileDown } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { Button } from './ui/button';
 import { Play } from 'lucide-react';
@@ -9,6 +9,13 @@ import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recha
 import { supabase } from '@/integrations/supabase/client';
 import { FixedExpense } from '@/types/expense';
 import { Checkbox } from './ui/checkbox';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from './ui/dropdown-menu';
+import { toast } from 'sonner';
 
 interface SimulationResultsProps {
   nodes: Node[];
@@ -259,14 +266,133 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
   console.log('- productRevenues:', Object.keys(productRevenues).length);
   console.log('- productRevenues data:', productRevenues);
 
+  // Generate Markdown report
+  const generateMarkdownReport = () => {
+    const date = new Date().toLocaleDateString('es-ES', { 
+      year: 'numeric', 
+      month: 'long', 
+      day: 'numeric' 
+    });
+    
+    let markdown = `# Reporte de Simulación\n\n`;
+    markdown += `**Fecha:** ${date}\n\n`;
+    markdown += `---\n\n`;
+    
+    // Summary metrics
+    markdown += `## Resumen General\n\n`;
+    markdown += `| Métrica | Valor |\n`;
+    markdown += `|---------|-------|\n`;
+    markdown += `| Total Leads | ${results.totalLeads} |\n`;
+    markdown += `| Total Ventas | ${results.totalSales} |\n`;
+    markdown += `| Tasa de Conversión | ${results.conversionRate}% |\n`;
+    markdown += `| Total Inversión (Adspend) | $${results.totalInvestment} |\n`;
+    markdown += `| Facturación Total | $${results.totalRevenue} |\n`;
+    markdown += `| Cash Collected | $${results.totalCashCollected} |\n`;
+    markdown += `| Cuotas Pendientes | $${results.totalPendingInstallments} |\n`;
+    markdown += `| ROAS | ${results.roas}x |\n`;
+    markdown += `| ROAS Cash Collected | ${results.roasCashCollected}x |\n`;
+    markdown += `| CPA (Costo por Adquisición) | $${results.cpa} |\n`;
+    markdown += `| Costos Fijos Mensuales | $${results.totalFixedExpenses} |\n`;
+    markdown += `| Ganancia Neta | $${results.netProfit} |\n\n`;
+    
+    // Traffic sources
+    if (trafficNodes.length > 0) {
+      markdown += `## Fuentes de Tráfico\n\n`;
+      markdown += `| Fuente | Leads | CPM | Impresiones | Inversión |\n`;
+      markdown += `|--------|-------|-----|-------------|----------|\n`;
+      trafficNodes.forEach(node => {
+        const data = node.data;
+        const isAds = data.sourceType === 'meta-ads' || data.sourceType === 'google-ads';
+        const investment = isAds && data.cpm && data.impressions 
+          ? ((data.impressions * data.cpm) / 1000).toFixed(2) 
+          : '-';
+        markdown += `| ${data.label || 'Sin nombre'} | ${data.leads || 0} | $${data.cpm || '-'} | ${data.impressions || '-'} | $${investment} |\n`;
+      });
+      markdown += `\n`;
+    }
+    
+    // Products
+    if (Object.keys(productRevenues).length > 0) {
+      markdown += `## Rendimiento por Producto\n\n`;
+      markdown += `| Producto | Ventas | Precio | Facturación | Costo Entrega | Margen |\n`;
+      markdown += `|----------|--------|--------|-------------|---------------|--------|\n`;
+      Object.entries(productRevenues).forEach(([id, data]) => {
+        markdown += `| ${data.name} | ${data.sales} | $${formatNumber(data.price, 2)} | $${formatNumber(data.revenue, 2)} | $${formatNumber(data.deliveryCost, 2)} | $${formatNumber(data.margin, 2)} |\n`;
+      });
+      markdown += `\n`;
+    }
+    
+    // Fixed expenses
+    const recurringExpenses = fixedExpenses.filter(e => e.expense_type === 'recurring' && selectedExpenses.has(e.id));
+    if (recurringExpenses.length > 0) {
+      markdown += `## Costos Fijos Mensuales\n\n`;
+      markdown += `| Nombre | Categoría | Monto |\n`;
+      markdown += `|--------|-----------|-------|\n`;
+      recurringExpenses.forEach(expense => {
+        let monthlyAmount = expense.amount;
+        if (expense.recurrence_frequency === 'quarterly') monthlyAmount = expense.amount / 3;
+        else if (expense.recurrence_frequency === 'semi_annual') monthlyAmount = expense.amount / 6;
+        else if (expense.recurrence_frequency === 'annual') monthlyAmount = expense.amount / 12;
+        markdown += `| ${expense.name} | ${expense.category} | $${formatNumber(monthlyAmount, 2)} |\n`;
+      });
+      markdown += `\n`;
+    }
+    
+    markdown += `---\n\n`;
+    markdown += `*Reporte generado automáticamente*\n`;
+    
+    return markdown;
+  };
+
+  const handleExportMarkdown = () => {
+    const markdown = generateMarkdownReport();
+    const blob = new Blob([markdown], { type: 'text/markdown' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `reporte-simulacion-${new Date().toISOString().split('T')[0]}.md`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast.success('Reporte Markdown descargado');
+  };
+
+  const handleExportPDF = () => {
+    window.print();
+    toast.success('Usa la opción "Guardar como PDF" en el diálogo de impresión');
+  };
+
   return (
-    <div className="h-full flex flex-col bg-muted/30">
+    <div className="h-full flex flex-col bg-muted/30 print:bg-white">
       {/* Header */}
-      <div className="p-4 border-b border-border bg-card">
-        <h2 className="text-lg font-bold">Resultados</h2>
-        <p className="text-xs text-muted-foreground">
-          {hasData ? 'Métricas de simulación' : 'Agrega elementos y simula'}
-        </p>
+      <div className="p-4 border-b border-border bg-card flex items-center justify-between print:hidden">
+        <div>
+          <h2 className="text-lg font-bold">Resultados</h2>
+          <p className="text-xs text-muted-foreground">
+            {hasData ? 'Métricas de simulación' : 'Agrega elementos y simula'}
+          </p>
+        </div>
+        {hasData && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm" className="gap-2">
+                <Download className="h-4 w-4" />
+                Exportar
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={handleExportMarkdown} className="gap-2 cursor-pointer">
+                <FileText className="h-4 w-4" />
+                Exportar Markdown
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={handleExportPDF} className="gap-2 cursor-pointer">
+                <FileDown className="h-4 w-4" />
+                Exportar PDF
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
       </div>
 
       {/* Scrollable content */}
