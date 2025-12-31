@@ -684,6 +684,21 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
                       />
                     </div>
                   </div>
+
+                  {/* Total Adspend */}
+                  <div className="flex justify-between text-sm pt-2 border-t border-border/50">
+                    <span className="text-red-500 flex items-center gap-1">
+                      <DollarSign className="h-3 w-3" />
+                      Total Adspend
+                    </span>
+                    <AnimatedNumber 
+                      key={`${animationKey}-total-adspend`}
+                      value={parseFloat(results.totalInvestment)}
+                      decimals={2}
+                      prefix="$"
+                      className="font-semibold text-red-500"
+                    />
+                  </div>
                   
                   {/* ROAS metrics */}
                   <div className="space-y-2 pt-2 border-t border-border/50">
