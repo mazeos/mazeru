@@ -5,8 +5,8 @@ import { Badge } from '../ui/badge';
 import { FunnelNodeData } from '@/types/flow';
 import { Product } from '@/types/product';
 import { formatNumber } from '@/lib/utils';
-import { DollarSign, Users, CheckCircle2, ShoppingCart, Target, ArrowRight, ArrowDown } from 'lucide-react';
-import { useState } from 'react';
+import { DollarSign, Users, CheckCircle2, ShoppingCart, Target, ArrowRight, ArrowDown, Banknote, Clock } from 'lucide-react';
+import { useState, useMemo } from 'react';
 import { TaskTemplateDialog } from '../tasks/TaskTemplateDialog';
 import { NodeTaskBadge } from '../tasks/NodeTaskBadge';
 import { NodeNameEditor } from './NodeNameEditor';
@@ -38,7 +38,7 @@ export const SalesNode = ({ data, id }: SalesNodeProps) => {
   const handleInputChange = (field: keyof FunnelNodeData, value: string) => {
     let numValue = parseFloat(value) || 0;
     
-    if (field === 'conversionRate') {
+    if (field === 'conversionRate' || field === 'pifPercentage') {
       numValue = Math.min(Math.max(numValue, 0), 100);
     }
     
@@ -102,6 +102,31 @@ export const SalesNode = ({ data, id }: SalesNodeProps) => {
   const selectedProduct = data.products?.find(p => p.id === data.productId);
   const sales = data.leadsOut || 0;
   const revenue = selectedProduct ? sales * selectedProduct.price : 0;
+  
+  // Calculate PIF metrics
+  const installments = selectedProduct?.installments || 1;
+  const showPifField = installments > 1;
+  const pifPercentage = data.pifPercentage || 0;
+  
+  const { cashCollected, pendingInstallments } = useMemo(() => {
+    if (!selectedProduct || sales === 0) {
+      return { cashCollected: 0, pendingInstallments: 0 };
+    }
+    
+    if (installments === 1) {
+      // Todo es PIF si solo hay 1 cuota
+      return { cashCollected: revenue, pendingInstallments: 0 };
+    }
+    
+    const pifSales = sales * (pifPercentage / 100);
+    const installmentSales = sales - pifSales;
+    const firstInstallment = selectedProduct.price / installments;
+    
+    const cash = (pifSales * selectedProduct.price) + (installmentSales * firstInstallment);
+    const pending = revenue - cash;
+    
+    return { cashCollected: cash, pendingInstallments: pending };
+  }, [selectedProduct, sales, revenue, installments, pifPercentage]);
 
   const isCloser = data.elementType === 'closer';
   const Icon = isCloser ? Target : ShoppingCart;
@@ -138,6 +163,18 @@ export const SalesNode = ({ data, id }: SalesNodeProps) => {
             <DollarSign className="h-3 w-3" />
             ${formatNumber(revenue, 2)}
           </Badge>
+          {showPifField && (
+            <>
+              <Badge variant="outline" className="gap-1 text-[10px] border-green-500 text-green-600">
+                <Banknote className="h-3 w-3" />
+                ${formatNumber(cashCollected, 2)}
+              </Badge>
+              <Badge variant="outline" className="gap-1 text-[10px] border-amber-500 text-amber-600">
+                <Clock className="h-3 w-3" />
+                ${formatNumber(pendingInstallments, 2)}
+              </Badge>
+            </>
+          )}
           <Badge variant="metric-success" className="gap-1 text-[10px]">
             <CheckCircle2 className="h-3 w-3" />
             {formatNumber(sales)}
@@ -160,6 +197,7 @@ export const SalesNode = ({ data, id }: SalesNodeProps) => {
                 {data.products?.map((product) => (
                   <SelectItem key={product.id} value={product.id} className="text-xs">
                     {product.name} - ${formatNumber(product.price, 2)}
+                    {product.installments && product.installments > 1 && ` (${product.installments} cuotas)`}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -184,6 +222,27 @@ export const SalesNode = ({ data, id }: SalesNodeProps) => {
               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground text-xs">%</span>
             </div>
           </div>
+
+          {showPifField && (
+            <div>
+              <span className="text-[10px] text-muted-foreground block mb-1">Pay in Full (PIF)</span>
+              <div className="relative">
+                <Input
+                  type="number"
+                  step="1"
+                  min="0"
+                  max="100"
+                  placeholder="0"
+                  value={pifPercentage}
+                  onChange={(e) => handleInputChange('pifPercentage', e.target.value)}
+                  onDoubleClick={(e) => e.stopPropagation()}
+                  onKeyDown={(e) => e.stopPropagation()}
+                  className="h-8 text-sm text-center font-medium pr-8"
+                />
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground text-xs">%</span>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Footer with conversion indicators */}

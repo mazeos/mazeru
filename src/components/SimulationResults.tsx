@@ -112,6 +112,8 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
     let totalLeads = 0;
     let totalRevenue = 0;
     let totalSales = 0;
+    let totalCashCollected = 0;
+    let totalPendingInstallments = 0;
 
     const trafficNodes = nodes.filter(n => n.data.type === 'traffic');
     
@@ -129,7 +131,7 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
       totalLeads += data.leads || 0;
     });
 
-    // Calculate sales and revenue from sale nodes (sale, closer, checkout)
+    // Calculate sales, revenue, and PIF metrics from sale nodes (sale, closer, checkout)
     const saleNodes = nodes.filter(n => 
       n.data.type === 'funnel' && 
       (n.data.elementType === 'sale' || n.data.elementType === 'closer' || n.data.elementType === 'checkout')
@@ -137,6 +139,8 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
     saleNodes.forEach(node => {
       totalSales += node.data.leadsOut || 0;
       totalRevenue += node.data.revenue || 0;
+      totalCashCollected += node.data.cashCollected || 0;
+      totalPendingInstallments += node.data.pendingInstallments || 0;
     });
 
     // Calculate monthly fixed expenses (only selected ones)
@@ -169,12 +173,16 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
     const cpa = totalSales > 0 ? (totalInvestment / totalSales) : 0;
     const conversionRate = totalLeads > 0 ? ((totalSales / totalLeads) * 100) : 0;
     const netProfit = totalRevenue - totalInvestment - totalFixedExpenses;
+    const cashRatio = totalRevenue > 0 ? ((totalCashCollected / totalRevenue) * 100) : 0;
 
     return {
       totalInvestment: totalInvestment.toFixed(2),
       totalLeads,
       totalSales,
       totalRevenue: totalRevenue.toFixed(2),
+      totalCashCollected: totalCashCollected.toFixed(2),
+      totalPendingInstallments: totalPendingInstallments.toFixed(2),
+      cashRatio: cashRatio.toFixed(1),
       totalFixedExpenses: totalFixedExpenses.toFixed(2),
       netProfit: netProfit.toFixed(2),
       roas: roas.toFixed(2),
@@ -841,6 +849,42 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
                       />
                     </div>
                   </div>
+                  
+                  {/* Cash Collected metrics - only show if there are pending installments */}
+                  {parseFloat(results.totalPendingInstallments) > 0 && (
+                    <div className="space-y-2 pt-2 border-t border-border/50">
+                      <div className="flex justify-between text-sm">
+                        <span className="text-green-600 flex items-center gap-1">
+                          <DollarSign className="h-3 w-3" />
+                          Cash Collected
+                        </span>
+                        <AnimatedNumber 
+                          key={`${animationKey}-cash-collected`}
+                          value={parseFloat(results.totalCashCollected)}
+                          decimals={2}
+                          prefix="$"
+                          className="font-semibold text-green-600"
+                        />
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-amber-500 flex items-center gap-1">
+                          <Users className="h-3 w-3" />
+                          Cuotas Pendientes
+                        </span>
+                        <AnimatedNumber 
+                          key={`${animationKey}-pending-installments`}
+                          value={parseFloat(results.totalPendingInstallments)}
+                          decimals={2}
+                          prefix="$"
+                          className="font-semibold text-amber-500"
+                        />
+                      </div>
+                      <div className="flex justify-between text-xs pt-1 border-t border-border/30">
+                        <span className="text-muted-foreground">Ratio Cash/Facturación</span>
+                        <span className="font-semibold">{results.cashRatio}%</span>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
