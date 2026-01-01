@@ -33,7 +33,7 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
         name: product.name || '',
         price: product.price || 0,
         priceType: product.priceType || 'one-time' as ProductType,
-        refundRate: product.refundRate || 0,
+        
         cost: product.cost || 0,
         churnRate: product.churnRate || 0,
       };
@@ -42,7 +42,7 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
       name: '',
       price: 0,
       priceType: 'one-time' as ProductType,
-      refundRate: 0,
+      
       cost: 0,
       churnRate: 0,
     };
@@ -105,7 +105,7 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
       name: formData.name,
       price: formData.price,
       priceType: formData.priceType || 'one-time',
-      refundRate: formData.refundRate || 0,
+      refundRate: 0,
       cost: formData.cost || 0,
       churnRate: formData.churnRate || 0,
     };
@@ -187,18 +187,6 @@ export const ProductDialog = ({ open, onClose, onSave, product }: ProductDialogP
             </Select>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="refundRate">Costo por Adquisición ($)</Label>
-            <Input
-              id="refundRate"
-              type="number"
-              step="0.01"
-              value={formData.refundRate === 0 ? '' : formData.refundRate}
-              onChange={(e) => setFormData(prev => ({ ...prev, refundRate: e.target.value === '' ? 0 : parseFloat(e.target.value) }))}
-              placeholder="0"
-              min="0"
-            />
-          </div>
 
           <div className="space-y-2">
             <Label htmlFor="cost">Costo del Producto ($)</Label>
