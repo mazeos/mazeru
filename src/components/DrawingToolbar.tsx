@@ -1,8 +1,8 @@
-import { Pencil, Eraser, MousePointer2, Trash2 } from 'lucide-react';
+import { Pencil, Eraser, MousePointer2, Trash2, Move } from 'lucide-react';
 import { Button } from './ui/button';
 import { Separator } from './ui/separator';
 
-export type DrawingTool = 'select' | 'draw' | 'erase' | 'laser';
+export type DrawingTool = 'select' | 'draw' | 'erase' | 'laser' | 'move';
 
 interface DrawingToolbarProps {
   activeTool: DrawingTool;
@@ -21,6 +21,17 @@ export const DrawingToolbar = ({
 
   return (
     <div className="absolute top-4 right-4 z-50 bg-card border border-border rounded-lg shadow-lg p-2 flex items-center gap-2 pointer-events-auto">
+      <Button
+        variant={activeTool === 'move' ? 'default' : 'ghost'}
+        size="icon"
+        onClick={() => onToolChange('move')}
+        title="Mover/Navegar (permite hacer pan en el canvas)"
+      >
+        <Move className="h-4 w-4" />
+      </Button>
+
+      <Separator orientation="vertical" className="h-6" />
+      
       <Button
         variant={activeTool === 'draw' ? 'default' : 'ghost'}
         size="icon"
