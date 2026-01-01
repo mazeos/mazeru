@@ -310,6 +310,37 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
       });
       markdown += `\n`;
     }
+
+    // Funnel elements
+    if (funnelNodes.length > 0) {
+      markdown += `## Elementos del Embudo\n\n`;
+      markdown += `| Elemento | Tipo | Leads Entrada | Leads Salida | Conversión |\n`;
+      markdown += `|----------|------|---------------|--------------|------------|\n`;
+      funnelNodes.forEach(node => {
+        const data = node.data;
+        const leadsIn = data.leadsIn || 0;
+        const leadsOut = data.leadsOut || 0;
+        const conversion = leadsIn > 0 ? ((leadsOut / leadsIn) * 100).toFixed(1) : '0';
+        markdown += `| ${data.label || 'Sin nombre'} | ${data.elementType} | ${leadsIn} | ${leadsOut} | ${conversion}% |\n`;
+      });
+      markdown += `\n`;
+    }
+
+    // Sale elements
+    if (saleNodes.length > 0) {
+      markdown += `## Puntos de Venta\n\n`;
+      markdown += `| Elemento | Tipo | Leads Entrada | Ventas | Conversión | Facturación |\n`;
+      markdown += `|----------|------|---------------|--------|------------|-------------|\n`;
+      saleNodes.forEach(node => {
+        const data = node.data;
+        const leadsIn = data.leadsIn || 0;
+        const leadsOut = data.leadsOut || 0;
+        const revenue = data.revenue || 0;
+        const conversion = leadsIn > 0 ? ((leadsOut / leadsIn) * 100).toFixed(1) : '0';
+        markdown += `| ${data.label || 'Sin nombre'} | ${data.elementType} | ${leadsIn} | ${leadsOut} | ${conversion}% | $${formatNumber(revenue, 2)} |\n`;
+      });
+      markdown += `\n`;
+    }
     
     // Products
     if (Object.keys(productRevenues).length > 0) {
@@ -481,6 +512,83 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
         <td>${data.cpm ? '$' + formatNumber(data.cpm, 2) : '-'}</td>
         <td>${data.impressions ? formatNumber(data.impressions, 0) : '-'}</td>
         <td>${investment !== '-' ? '$' + investment : '-'}</td>
+      </tr>`;
+      });
+      html += `
+    </tbody>
+  </table>`;
+    }
+
+    // Funnel elements
+    if (funnelNodes.length > 0) {
+      html += `
+  <h2>Elementos del Embudo</h2>
+  <table>
+    <thead>
+      <tr><th>Elemento</th><th>Tipo</th><th>Leads Entrada</th><th>Leads Salida</th><th>Conversión</th></tr>
+    </thead>
+    <tbody>`;
+      funnelNodes.forEach(node => {
+        const data = node.data;
+        const leadsIn = data.leadsIn || 0;
+        const leadsOut = data.leadsOut || 0;
+        const conversion = leadsIn > 0 ? ((leadsOut / leadsIn) * 100).toFixed(1) : '0';
+        const elementTypeLabels: Record<string, string> = {
+          'landing': 'Landing Page',
+          'vsl': 'VSL',
+          'webinar': 'Webinar',
+          'call': 'Llamada',
+          'whatsapp': 'WhatsApp',
+          'email': 'Email',
+          'form': 'Formulario',
+          'quiz': 'Quiz',
+          'booking': 'Booking',
+          'application': 'Aplicación',
+          'content': 'Contenido',
+          'community': 'Comunidad'
+        };
+        html += `
+      <tr>
+        <td>${data.label || 'Sin nombre'}</td>
+        <td>${elementTypeLabels[data.elementType] || data.elementType}</td>
+        <td>${formatNumber(leadsIn, 0)}</td>
+        <td>${formatNumber(leadsOut, 0)}</td>
+        <td>${conversion}%</td>
+      </tr>`;
+      });
+      html += `
+    </tbody>
+  </table>`;
+    }
+
+    // Sale elements
+    if (saleNodes.length > 0) {
+      html += `
+  <h2>Puntos de Venta</h2>
+  <table>
+    <thead>
+      <tr><th>Elemento</th><th>Tipo</th><th>Leads Entrada</th><th>Ventas</th><th>Conversión</th><th>Facturación</th></tr>
+    </thead>
+    <tbody>`;
+      saleNodes.forEach(node => {
+        const data = node.data;
+        const leadsIn = data.leadsIn || 0;
+        const leadsOut = data.leadsOut || 0;
+        const revenue = data.revenue || 0;
+        const conversion = leadsIn > 0 ? ((leadsOut / leadsIn) * 100).toFixed(1) : '0';
+        const elementTypeLabels: Record<string, string> = {
+          'sale': 'Venta',
+          'closer': 'Closer',
+          'checkout': 'Checkout'
+        };
+        html += `
+      <tr>
+        <td>${data.label || 'Sin nombre'}</td>
+        <td>${elementTypeLabels[data.elementType] || data.elementType}</td>
+        <td>${formatNumber(leadsIn, 0)}</td>
+        <td>${formatNumber(leadsOut, 0)}</td>
+        <td>${conversion}%</td>
+        <td>$${formatNumber(revenue, 2)}</td>
       </tr>`;
       });
       html += `
