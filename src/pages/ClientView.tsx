@@ -2,18 +2,16 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
-import { Plus, ArrowLeft, Package, FileText, Target, Receipt } from 'lucide-react';
+import { Plus, ArrowLeft, Package, FileText, Receipt } from 'lucide-react';
 import { SimulationCard } from '@/components/SimulationCard';
 import { SimulationDialog } from '@/components/SimulationDialog';
 import { ProductsManager } from '@/components/ProductsManager';
-import { GoalCard } from '@/components/GoalCard';
-import { GoalDialog } from '@/components/GoalDialog';
 import { FixedExpenseCard } from '@/components/FixedExpenseCard';
 import { FixedExpenseDialog } from '@/components/FixedExpenseDialog';
 import { toast } from 'sonner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Product } from '@/types/product';
-import { Goal } from '@/types/goal';
+
 import { FixedExpense } from '@/types/expense';
 
 interface Simulation {
@@ -38,32 +36,30 @@ const ClientView = () => {
   const [client, setClient] = useState<Client | null>(null);
   const [simulations, setSimulations] = useState<Simulation[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
-  const [goals, setGoals] = useState<Goal[]>([]);
+  
   const [expenses, setExpenses] = useState<FixedExpense[]>([]);
   const [loading, setLoading] = useState(true);
   const [simulationDialogOpen, setSimulationDialogOpen] = useState(false);
   const [productsManagerOpen, setProductsManagerOpen] = useState(false);
-  const [goalDialogOpen, setGoalDialogOpen] = useState(false);
+  
   const [expenseDialogOpen, setExpenseDialogOpen] = useState(false);
-  const [editingGoal, setEditingGoal] = useState<Goal | undefined>(undefined);
+  
   const [editingExpense, setEditingExpense] = useState<FixedExpense | undefined>(undefined);
 
   const fetchClientData = async () => {
     if (!clientId) return;
 
     try {
-      const [clientRes, simulationsRes, productsRes, goalsRes, expensesRes] = await Promise.all([
+      const [clientRes, simulationsRes, productsRes, expensesRes] = await Promise.all([
         supabase.from('clients').select('*').eq('id', clientId).single(),
         supabase.from('simulations').select('*').eq('client_id', clientId).order('updated_at', { ascending: false }),
         supabase.from('products').select('*').eq('client_id', clientId).order('created_at', { ascending: false }),
-        supabase.from('goals').select('*').eq('client_id', clientId).order('created_at', { ascending: false }),
         supabase.from('fixed_expenses').select('*').eq('client_id', clientId).order('created_at', { ascending: false })
       ]);
 
       if (clientRes.error) throw clientRes.error;
       if (simulationsRes.error) throw simulationsRes.error;
       if (productsRes.error) throw productsRes.error;
-      if (goalsRes.error) throw goalsRes.error;
       if (expensesRes.error) throw expensesRes.error;
 
       setClient(clientRes.data);
@@ -83,27 +79,6 @@ const ClientView = () => {
         created_at: p.created_at
       }));
       setProducts(mappedProducts);
-
-      // Map DB fields to Goal interface
-      const mappedGoals: Goal[] = goalsRes.data.map(g => ({
-        id: g.id,
-        client_id: g.client_id,
-        product_id: g.product_id,
-        upsell_product_id: g.upsell_product_id,
-        upsell_conversion_rate: g.upsell_conversion_rate,
-        user_id: g.user_id,
-        name: g.name,
-        targetAcquisitionCost: g.target_acquisition_cost,
-        targetServiceCost: g.target_service_cost,
-        projectionMonths: g.projection_months,
-        targetClients: g.target_clients,
-        calculatedLtv: g.calculated_ltv,
-        calculatedCac: g.calculated_cac,
-        cacLtvRatio: g.cac_ltv_ratio,
-        created_at: g.created_at,
-        updated_at: g.updated_at
-      }));
-      setGoals(mappedGoals);
 
       // Map DB fields to FixedExpense interface
       const mappedExpenses: FixedExpense[] = expensesRes.data.map(e => ({
@@ -191,84 +166,6 @@ const ClientView = () => {
     } catch (error: any) {
       toast.error('Error: ' + error.message);
     }
-  };
-
-  const handleSaveGoal = async (goalData: Goal) => {
-    try {
-      const user = (await supabase.auth.getUser()).data.user;
-      if (!user) throw new Error('No user');
-
-      if (editingGoal) {
-        // Update existing goal
-        const { error } = await supabase
-          .from('goals')
-          .update({
-            name: goalData.name,
-            product_id: goalData.product_id,
-            upsell_product_id: goalData.upsell_product_id,
-            upsell_conversion_rate: goalData.upsell_conversion_rate,
-            target_acquisition_cost: goalData.targetAcquisitionCost,
-            target_service_cost: goalData.targetServiceCost,
-            projection_months: goalData.projectionMonths,
-            target_clients: goalData.targetClients,
-            calculated_ltv: goalData.calculatedLtv,
-            calculated_cac: goalData.calculatedCac,
-            cac_ltv_ratio: goalData.cacLtvRatio,
-          })
-          .eq('id', editingGoal.id);
-
-        if (error) throw error;
-        toast.success('Meta actualizada');
-      } else {
-        // Create new goal
-        const { error } = await supabase
-          .from('goals')
-          .insert([{
-            client_id: clientId,
-            product_id: goalData.product_id,
-            upsell_product_id: goalData.upsell_product_id,
-            upsell_conversion_rate: goalData.upsell_conversion_rate,
-            user_id: user.id,
-            name: goalData.name,
-            target_acquisition_cost: goalData.targetAcquisitionCost,
-            target_service_cost: goalData.targetServiceCost,
-            projection_months: goalData.projectionMonths,
-            target_clients: goalData.targetClients,
-            calculated_ltv: goalData.calculatedLtv,
-            calculated_cac: goalData.calculatedCac,
-            cac_ltv_ratio: goalData.cacLtvRatio,
-          }]);
-
-        if (error) throw error;
-        toast.success('Meta creada');
-      }
-
-      setGoalDialogOpen(false);
-      setEditingGoal(undefined);
-      fetchClientData();
-    } catch (error: any) {
-      toast.error('Error: ' + error.message);
-    }
-  };
-
-  const handleDeleteGoal = async (id: string) => {
-    try {
-      const { error } = await supabase
-        .from('goals')
-        .delete()
-        .eq('id', id);
-
-      if (error) throw error;
-      toast.success('Meta eliminada');
-      fetchClientData();
-    } catch (error: any) {
-      toast.error('Error: ' + error.message);
-    }
-  };
-
-  const handleEditGoal = (goal: Goal) => {
-    setEditingGoal(goal);
-    setGoalDialogOpen(true);
   };
 
   const handleSaveExpense = async (expenseData: Partial<FixedExpense>) => {
@@ -393,10 +290,6 @@ const ClientView = () => {
               <Package className="h-4 w-4 mr-2" />
               Productos ({products.length})
             </TabsTrigger>
-            <TabsTrigger value="goals">
-              <Target className="h-4 w-4 mr-2" />
-              Metas ({goals.length})
-            </TabsTrigger>
             <TabsTrigger value="expenses">
               <Receipt className="h-4 w-4 mr-2" />
               Gastos Fijos ({expenses.length})
@@ -478,47 +371,6 @@ const ClientView = () => {
             )}
           </TabsContent>
 
-          <TabsContent value="goals" className="mt-6">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-bold">Metas del Cliente</h2>
-              <Button onClick={() => {
-                setEditingGoal(undefined);
-                setGoalDialogOpen(true);
-              }}>
-                <Plus className="h-4 w-4 mr-2" />
-                Nueva Meta
-              </Button>
-            </div>
-
-            {goals.length === 0 ? (
-              <div className="text-center py-12 border border-dashed border-border rounded-lg">
-                <Target className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                <h3 className="text-lg font-semibold mb-2">No hay metas</h3>
-                <p className="text-muted-foreground mb-4">
-                  Crea metas para hacer seguimiento al CAC/LTV y proyecciones
-                </p>
-                <Button onClick={() => {
-                  setEditingGoal(undefined);
-                  setGoalDialogOpen(true);
-                }}>
-                  <Plus className="h-4 w-4 mr-2" />
-                  Agregar Meta
-                </Button>
-              </div>
-            ) : (
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {goals.map((goal) => (
-                  <GoalCard
-                    key={goal.id}
-                    goal={goal}
-                    product={products.find(p => p.id === goal.product_id)}
-                    onEdit={handleEditGoal}
-                    onDelete={handleDeleteGoal}
-                  />
-                ))}
-              </div>
-            )}
-          </TabsContent>
 
           <TabsContent value="expenses" className="mt-6">
             <div className="flex items-center justify-between mb-6">
@@ -581,16 +433,6 @@ const ClientView = () => {
         clientId={clientId!}
       />
 
-      <GoalDialog
-        open={goalDialogOpen}
-        onClose={() => {
-          setGoalDialogOpen(false);
-          setEditingGoal(undefined);
-        }}
-        onSave={handleSaveGoal}
-        goal={editingGoal}
-        products={products}
-      />
 
       <FixedExpenseDialog
         open={expenseDialogOpen}
