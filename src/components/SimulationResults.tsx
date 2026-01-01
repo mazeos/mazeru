@@ -359,8 +359,207 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
   };
 
   const handleExportPDF = () => {
-    window.print();
-    toast.success('Usa la opción "Guardar como PDF" en el diálogo de impresión');
+    const date = new Date().toLocaleDateString('es-ES', { 
+      year: 'numeric', 
+      month: 'long', 
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+
+    const recurringExpenses = fixedExpenses.filter(e => e.expense_type === 'recurring' && selectedExpenses.has(e.id));
+
+    let html = `
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Reporte de Simulación</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { 
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+      padding: 40px; 
+      color: #1a1a1a;
+      line-height: 1.5;
+    }
+    h1 { 
+      text-align: center; 
+      color: #1e3a5f; 
+      font-size: 24px; 
+      margin-bottom: 8px;
+    }
+    .date { 
+      text-align: center; 
+      color: #666; 
+      font-size: 12px; 
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid #3b82f6;
+    }
+    h2 { 
+      color: #1e3a5f; 
+      font-size: 16px; 
+      margin: 25px 0 12px 0;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    table { 
+      width: 100%; 
+      border-collapse: collapse; 
+      margin-bottom: 20px;
+      font-size: 12px;
+    }
+    th, td { 
+      border: 1px solid #d1d5db; 
+      padding: 10px 12px; 
+      text-align: left; 
+    }
+    th { 
+      background: #f3f4f6; 
+      font-weight: 600; 
+      color: #374151;
+    }
+    tr:nth-child(even) td { background: #fafafa; }
+    .positive { color: #059669; font-weight: 600; }
+    .negative { color: #dc2626; font-weight: 600; }
+    .metric-value { font-weight: 600; }
+    .footer { 
+      margin-top: 40px; 
+      text-align: center; 
+      font-size: 10px; 
+      color: #9ca3af;
+      padding-top: 15px;
+      border-top: 1px solid #e5e7eb;
+    }
+  </style>
+</head>
+<body>
+  <h1>Reporte de Simulación</h1>
+  <p class="date">Generado el ${date}</p>
+
+  <h2>Resumen General</h2>
+  <table>
+    <thead>
+      <tr><th>Métrica</th><th>Valor</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Total Leads</td><td class="metric-value">${formatNumber(results.totalLeads, 0)}</td></tr>
+      <tr><td>Total Ventas</td><td class="metric-value">${formatNumber(results.totalSales, 0)}</td></tr>
+      <tr><td>Tasa de Conversión</td><td class="metric-value">${results.conversionRate}%</td></tr>
+      <tr><td>Total Inversión (Adspend)</td><td class="metric-value">$${formatNumber(parseFloat(results.totalInvestment), 2)}</td></tr>
+      <tr><td>Facturación Total</td><td class="metric-value">$${formatNumber(parseFloat(results.totalRevenue), 2)}</td></tr>
+      <tr><td>Cash Collected</td><td class="metric-value">$${formatNumber(parseFloat(results.totalCashCollected), 2)}</td></tr>
+      <tr><td>Cuotas Pendientes (PIF)</td><td class="metric-value">$${formatNumber(parseFloat(results.totalPendingInstallments), 2)}</td></tr>
+      <tr><td>ROAS</td><td class="metric-value">${results.roas}x</td></tr>
+      <tr><td>ROAS Cash Collected</td><td class="metric-value">${results.roasCashCollected}x</td></tr>
+      <tr><td>CPA (Costo por Adquisición)</td><td class="metric-value">$${formatNumber(parseFloat(results.cpa), 2)}</td></tr>
+      <tr><td>Costos Fijos Mensuales</td><td class="metric-value">$${formatNumber(parseFloat(results.totalFixedExpenses), 2)}</td></tr>
+      <tr><td>Ganancia Neta</td><td class="${parseFloat(results.netProfit) >= 0 ? 'positive' : 'negative'}">${parseFloat(results.netProfit) >= 0 ? '+' : ''}$${formatNumber(parseFloat(results.netProfit), 2)}</td></tr>
+    </tbody>
+  </table>`;
+
+    // Traffic sources
+    if (trafficNodes.length > 0) {
+      html += `
+  <h2>Fuentes de Tráfico</h2>
+  <table>
+    <thead>
+      <tr><th>Fuente</th><th>Leads</th><th>CPM</th><th>Impresiones</th><th>Inversión</th></tr>
+    </thead>
+    <tbody>`;
+      trafficNodes.forEach(node => {
+        const data = node.data;
+        const isAds = data.sourceType === 'meta-ads' || data.sourceType === 'google-ads';
+        const investment = isAds && data.cpm && data.impressions 
+          ? formatNumber((data.impressions * data.cpm) / 1000, 2)
+          : '-';
+        html += `
+      <tr>
+        <td>${data.label || 'Sin nombre'}</td>
+        <td>${formatNumber(data.leads || 0, 0)}</td>
+        <td>${data.cpm ? '$' + formatNumber(data.cpm, 2) : '-'}</td>
+        <td>${data.impressions ? formatNumber(data.impressions, 0) : '-'}</td>
+        <td>${investment !== '-' ? '$' + investment : '-'}</td>
+      </tr>`;
+      });
+      html += `
+    </tbody>
+  </table>`;
+    }
+
+    // Products
+    if (Object.keys(productRevenues).length > 0) {
+      html += `
+  <h2>Rendimiento por Producto</h2>
+  <table>
+    <thead>
+      <tr><th>Producto</th><th>Ventas</th><th>Precio</th><th>Facturación</th><th>Costo Entrega</th><th>Margen</th></tr>
+    </thead>
+    <tbody>`;
+      Object.entries(productRevenues).forEach(([id, data]) => {
+        html += `
+      <tr>
+        <td>${data.name}</td>
+        <td>${formatNumber(data.sales, 0)}</td>
+        <td>$${formatNumber(data.price, 2)}</td>
+        <td>$${formatNumber(data.revenue, 2)}</td>
+        <td>$${formatNumber(data.deliveryCost, 2)}</td>
+        <td class="${data.margin >= 0 ? 'positive' : 'negative'}">$${formatNumber(data.margin, 2)}</td>
+      </tr>`;
+      });
+      html += `
+    </tbody>
+  </table>`;
+    }
+
+    // Fixed expenses
+    if (recurringExpenses.length > 0) {
+      html += `
+  <h2>Costos Fijos Mensuales</h2>
+  <table>
+    <thead>
+      <tr><th>Nombre</th><th>Categoría</th><th>Frecuencia</th><th>Monto Mensual</th></tr>
+    </thead>
+    <tbody>`;
+      recurringExpenses.forEach(expense => {
+        let monthlyAmount = expense.amount;
+        const freqLabels: Record<string, string> = {
+          'monthly': 'Mensual',
+          'quarterly': 'Trimestral',
+          'semi_annual': 'Semestral',
+          'annual': 'Anual'
+        };
+        if (expense.recurrence_frequency === 'quarterly') monthlyAmount = expense.amount / 3;
+        else if (expense.recurrence_frequency === 'semi_annual') monthlyAmount = expense.amount / 6;
+        else if (expense.recurrence_frequency === 'annual') monthlyAmount = expense.amount / 12;
+        html += `
+      <tr>
+        <td>${expense.name}</td>
+        <td>${expense.category}</td>
+        <td>${freqLabels[expense.recurrence_frequency || 'monthly'] || expense.recurrence_frequency}</td>
+        <td>$${formatNumber(monthlyAmount, 2)}</td>
+      </tr>`;
+      });
+      html += `
+    </tbody>
+  </table>`;
+    }
+
+    html += `
+  <p class="footer">Reporte generado automáticamente • Simulación de Marketing</p>
+</body>
+</html>`;
+
+    const printWindow = window.open('', '_blank');
+    if (printWindow) {
+      printWindow.document.write(html);
+      printWindow.document.close();
+      printWindow.onload = () => {
+        printWindow.print();
+      };
+    }
+    toast.success('Documento listo para imprimir como PDF');
   };
 
   return (
