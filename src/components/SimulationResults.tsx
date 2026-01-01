@@ -364,8 +364,22 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
   };
 
   return (
-    <div className="h-full flex flex-col bg-muted/30 print:bg-white">
-      {/* Header */}
+    <div className="h-full flex flex-col bg-muted/30 print:bg-white print-container" data-print-container>
+      {/* Print-only Header */}
+      <div className="hidden print:block print-report-header">
+        <h1>Reporte de Simulación</h1>
+        <p className="print-date">
+          Generado el {new Date().toLocaleDateString('es-ES', { 
+            year: 'numeric', 
+            month: 'long', 
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          })}
+        </p>
+      </div>
+
+      {/* Screen Header - Hidden in print */}
       <div className="p-4 border-b border-border bg-card flex items-center justify-between print:hidden">
         <div>
           <h2 className="text-lg font-bold">Resultados</h2>
@@ -396,7 +410,7 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
       </div>
 
       {/* Scrollable content */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-3">
+      <div className="flex-1 overflow-y-auto p-4 space-y-3 print:overflow-visible print:p-0">
         {hasData && (
           <>
             {/* Traffic Sources Section */}
@@ -941,8 +955,13 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
         )}
       </div>
 
-      {/* Fixed Simulate Button */}
-      <div className="p-4 border-t border-border bg-card">
+      {/* Print-only Footer */}
+      <div className="hidden print:block print-footer">
+        <p>Reporte generado automáticamente • Simulación de Marketing</p>
+      </div>
+
+      {/* Fixed Simulate Button - Hidden in print */}
+      <div className="p-4 border-t border-border bg-card print:hidden">
         <Button 
           onClick={handleSimulate} 
           className="w-full gap-2 relative overflow-hidden group"

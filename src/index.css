@@ -145,3 +145,300 @@ All colors MUST be HSL.
     @apply bg-background text-foreground;
   }
 }
+
+/* Print styles for PDF export */
+@media print {
+  /* Reset and base styles */
+  *,
+  *::before,
+  *::after {
+    background: white !important;
+    color: #1a1a1a !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  html, body {
+    width: 210mm;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    font-size: 11pt;
+    line-height: 1.4;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  /* Hide non-printable elements */
+  .print\\:hidden,
+  nav,
+  button:not(.print-keep),
+  .sidebar,
+  [data-sidebar],
+  .no-print,
+  .react-flow,
+  .react-flow__panel,
+  .react-flow__controls,
+  .react-flow__minimap,
+  .react-flow__background,
+  .react-flow__edge,
+  .react-flow__node,
+  header:not(.print-header),
+  footer:not(.print-footer),
+  [role="dialog"],
+  [role="menu"],
+  .dropdown-menu,
+  .toast,
+  .sonner-toast {
+    display: none !important;
+  }
+
+  /* Show print-only elements */
+  .print\\:block {
+    display: block !important;
+  }
+
+  .print\\:flex {
+    display: flex !important;
+  }
+
+  /* Main container takes full width */
+  .print-container,
+  [data-print-container] {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 15mm 20mm !important;
+  }
+
+  /* Report header styling */
+  .print-report-header {
+    text-align: center;
+    margin-bottom: 20pt;
+    padding-bottom: 15pt;
+    border-bottom: 2pt solid #3b82f6;
+  }
+
+  .print-report-header h1 {
+    font-size: 22pt !important;
+    font-weight: bold !important;
+    color: #1e3a5f !important;
+    margin-bottom: 8pt;
+  }
+
+  .print-report-header .print-date {
+    font-size: 10pt;
+    color: #666 !important;
+  }
+
+  /* Section styling */
+  .print-section {
+    margin-bottom: 16pt;
+    page-break-inside: avoid;
+  }
+
+  .print-section-header {
+    font-size: 13pt !important;
+    font-weight: 600 !important;
+    color: #1e3a5f !important;
+    border-bottom: 1pt solid #e5e7eb;
+    padding-bottom: 6pt;
+    margin-bottom: 10pt;
+  }
+
+  /* Card styling for print */
+  .bg-card,
+  [class*="rounded-lg border"] {
+    border: 1pt solid #d1d5db !important;
+    border-radius: 4pt !important;
+    margin-bottom: 12pt;
+    page-break-inside: avoid;
+  }
+
+  /* Metric cards */
+  .print-metric {
+    display: inline-block;
+    width: 48%;
+    margin: 1%;
+    padding: 8pt;
+    border: 1pt solid #e5e7eb;
+    border-radius: 4pt;
+    vertical-align: top;
+  }
+
+  .print-metric-label {
+    font-size: 9pt;
+    color: #6b7280 !important;
+    margin-bottom: 4pt;
+  }
+
+  .print-metric-value {
+    font-size: 14pt;
+    font-weight: bold;
+    color: #111827 !important;
+  }
+
+  /* Table styling */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9pt;
+    margin: 8pt 0;
+  }
+
+  th, td {
+    border: 1pt solid #d1d5db;
+    padding: 6pt 8pt;
+    text-align: left;
+  }
+
+  th {
+    background-color: #f3f4f6 !important;
+    font-weight: 600;
+    color: #374151 !important;
+  }
+
+  tr:nth-child(even) td {
+    background-color: #fafafa !important;
+  }
+
+  /* Color indicators for print */
+  .text-green-500,
+  .text-green-600,
+  [class*="text-green"] {
+    color: #059669 !important;
+  }
+
+  .text-red-500,
+  .text-red-600,
+  [class*="text-red"] {
+    color: #dc2626 !important;
+  }
+
+  .text-yellow-500,
+  [class*="text-yellow"] {
+    color: #d97706 !important;
+  }
+
+  .text-primary,
+  [class*="text-primary"] {
+    color: #2563eb !important;
+  }
+
+  .text-purple-500,
+  [class*="text-purple"] {
+    color: #7c3aed !important;
+  }
+
+  /* Summary section special styling */
+  .print-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10pt;
+    margin-bottom: 15pt;
+  }
+
+  .print-summary-card {
+    border: 1pt solid #e5e7eb;
+    border-radius: 4pt;
+    padding: 10pt;
+    text-align: center;
+  }
+
+  .print-summary-card.highlight {
+    border-color: #3b82f6;
+    border-width: 2pt;
+  }
+
+  .print-summary-card.success {
+    border-color: #10b981;
+    border-width: 2pt;
+  }
+
+  /* Footer */
+  .print-footer {
+    position: fixed;
+    bottom: 10mm;
+    left: 20mm;
+    right: 20mm;
+    text-align: center;
+    font-size: 8pt;
+    color: #9ca3af !important;
+    border-top: 1pt solid #e5e7eb;
+    padding-top: 8pt;
+  }
+
+  /* Page breaks */
+  .page-break-before {
+    page-break-before: always;
+  }
+
+  .page-break-after {
+    page-break-after: always;
+  }
+
+  .avoid-break {
+    page-break-inside: avoid;
+  }
+
+  /* Hide scrollbars and overflow */
+  * {
+    overflow: visible !important;
+  }
+
+  /* Expand all sections */
+  [data-state="closed"] {
+    display: block !important;
+  }
+
+  /* Charts - hide for print */
+  .recharts-wrapper,
+  .recharts-surface,
+  svg.recharts-surface {
+    display: none !important;
+  }
+
+  /* Specific simulation results adjustments */
+  .flex-1.overflow-y-auto {
+    overflow: visible !important;
+    height: auto !important;
+  }
+
+  /* Make containers full width */
+  .h-full.flex.flex-col {
+    height: auto !important;
+  }
+
+  /* Better spacing for printed items */
+  .space-y-3 > * + * {
+    margin-top: 8pt;
+  }
+
+  .space-y-2 > * + * {
+    margin-top: 6pt;
+  }
+
+  /* Section headers */
+  .font-semibold.text-sm {
+    font-size: 11pt !important;
+    font-weight: 600 !important;
+  }
+
+  /* Value text */
+  .font-bold,
+  .font-semibold {
+    color: #111827 !important;
+  }
+
+  /* Badges */
+  [class*="bg-"][class*="/10"] {
+    background-color: transparent !important;
+    border: 1pt solid currentColor;
+    padding: 2pt 6pt;
+  }
+
+  /* Remove animations */
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
