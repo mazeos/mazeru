@@ -638,7 +638,7 @@ export const FlowCanvas = ({
         <div key="drawing-layer" className="absolute inset-0 z-10 pointer-events-none">
           <canvas
             ref={drawingCanvasRef}
-            className="w-full h-full pointer-events-auto"
+            className={`w-full h-full ${activeTool === 'move' ? 'pointer-events-none' : 'pointer-events-auto'}`}
           />
           <DrawingToolbar
             activeTool={activeTool}
