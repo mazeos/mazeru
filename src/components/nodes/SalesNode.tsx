@@ -107,8 +107,8 @@ export const SalesNode = ({ data, id }: SalesNodeProps) => {
   const sales = data.leadsOut || 0;
   const revenue = selectedProduct ? sales * selectedProduct.price : 0;
   
-  // Simple PIF calculation
-  const pifPercentage = data.pifPercentage || 0;
+  // PIF calculation - if pifPercentage is not set or is 0, assume 100% is collected upfront
+  const pifPercentage = data.pifPercentage ?? 100;
   const cashCollected = revenue * (pifPercentage / 100);
   const pendingInstallments = revenue - cashCollected;
 
