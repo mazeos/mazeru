@@ -1,6 +1,6 @@
 import { Handle, Position, NodeProps, useReactFlow } from 'reactflow';
 import { Badge } from '../ui/badge';
-import { ConditionalNodeData } from '@/types/flow';
+import { ConditionalNodeData, ConditionalOption } from '@/types/flow';
 import { formatNumber } from '@/lib/utils';
 import { NodeTaskBadge } from '../tasks/NodeTaskBadge';
 import { useState } from 'react';
@@ -73,25 +73,23 @@ export const ConditionalNode = ({ data, id }: NodeProps<ConditionalNodeData>) =>
     setShowConfigDialog(true);
   };
 
-  // Calculate handle positions based on number of options
+  // Calculate handle positions based on number of options - DYNAMIC for any count
   const getHandlePositions = () => {
     const options = data.options || [];
-    const count = Math.max(options.length, 2);
+    const optionCount = Math.max(options.length, 2);
     
-    // Distribute handles on the right side of the diamond
-    const positions: { top: string; option: typeof options[0] }[] = [];
+    const positions: { top: string; option: ConditionalOption | undefined }[] = [];
     
-    if (count === 2) {
-      positions.push({ top: '25%', option: options[0] });
-      positions.push({ top: '75%', option: options[1] });
-    } else if (count === 3) {
-      positions.push({ top: '20%', option: options[0] });
-      positions.push({ top: '50%', option: options[1] });
-      positions.push({ top: '80%', option: options[2] });
-    } else if (count >= 4) {
-      options.forEach((opt, i) => {
-        const top = 15 + (i * (70 / (count - 1)));
-        positions.push({ top: `${top}%`, option: opt });
+    // Generate positions dynamically for ANY number of options
+    for (let i = 0; i < optionCount; i++) {
+      // Distribute uniformly between 15% and 85% of height
+      const topPercent = optionCount === 1 
+        ? 50 
+        : 15 + (i * (70 / (optionCount - 1)));
+      
+      positions.push({ 
+        top: `${topPercent}%`, 
+        option: options[i]
       });
     }
     
@@ -99,11 +97,12 @@ export const ConditionalNode = ({ data, id }: NodeProps<ConditionalNodeData>) =>
   };
 
   const handlePositions = getHandlePositions();
+  const containerHeight = Math.max(180, 60 + (handlePositions.length * 30));
 
   return (
     <>
-      {/* Diamond container with extended width for labels */}
-      <div className="relative w-[240px] h-[180px]">
+      {/* Diamond container with extended width for labels - dynamic height */}
+      <div className="relative w-[240px]" style={{ height: `${containerHeight}px` }}>
         {/* Diamond shape - centered in the left portion */}
         <div 
           className="absolute bg-card border-2 border-conditional shadow-lg cursor-pointer transition-all hover:shadow-xl hover:border-conditional/80"
