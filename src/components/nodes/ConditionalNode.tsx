@@ -182,29 +182,35 @@ export const ConditionalNode = ({ data, id }: NodeProps<ConditionalNodeData>) =>
           style={{ top: '50%', left: '0', transform: 'translateY(-50%)' }}
         />
 
-        {/* Output Handles with visible labels - Right side */}
+        {/* Output Handles - Absolutely positioned */}
         {handlePositions.map((pos, index) => (
-          <div 
-            key={pos.option?.id || index}
-            className="absolute flex items-center gap-1.5"
+          <Handle 
+            key={`handle-${pos.option?.id || index}`}
+            type="source" 
+            position={Position.Right}
+            id={`option-${pos.option?.id || index}`}
+            className="!bg-conditional !w-3 !h-3 hover:!w-4 hover:!h-4 transition-all"
             style={{ 
               top: pos.top, 
               right: '0',
+            }}
+          />
+        ))}
+
+        {/* Labels next to handles */}
+        {handlePositions.map((pos, index) => (
+          <div 
+            key={`label-${pos.option?.id || index}`}
+            className="absolute flex items-center pointer-events-none"
+            style={{ 
+              top: pos.top, 
+              right: '16px',
               transform: 'translateY(-50%)',
             }}
           >
             <span className="text-[10px] font-medium text-conditional whitespace-nowrap bg-background/80 px-1 rounded">
               {pos.option?.label || `Opción ${index + 1}`} ({pos.option?.percentage || 50}%)
             </span>
-            <div className="relative w-3 h-3">
-              <Handle 
-                type="source" 
-                position={Position.Right}
-                id={`option-${pos.option?.id || index}`}
-                className="!bg-conditional !w-3 !h-3 hover:!w-4 hover:!h-4 transition-all"
-                style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)' }}
-              />
-            </div>
           </div>
         ))}
       </div>
