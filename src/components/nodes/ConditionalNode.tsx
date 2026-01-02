@@ -74,15 +74,15 @@ export const ConditionalNode = ({ data, id }: NodeProps<ConditionalNodeData>) =>
   };
 
   // Calculate handle positions based on number of options - DYNAMIC for any count
+  // IMPORTANT: Index 0 is at TOP, higher indices go DOWN
   const getHandlePositions = () => {
     const options = data.options || [];
     const optionCount = Math.max(options.length, 2);
     
-    console.log(`[ConditionalNode ${id}] Options count: ${options.length}, optionCount: ${optionCount}`, options);
-    
-    const positions: { top: string; option: ConditionalOption | undefined }[] = [];
+    const positions: { top: string; option: ConditionalOption | undefined; index: number }[] = [];
     
     // Generate positions dynamically for ANY number of options
+    // Index 0 = top position (15%), last index = bottom position (85%)
     for (let i = 0; i < optionCount; i++) {
       // Distribute uniformly between 15% and 85% of height
       const topPercent = optionCount === 1 
@@ -91,18 +91,16 @@ export const ConditionalNode = ({ data, id }: NodeProps<ConditionalNodeData>) =>
       
       positions.push({ 
         top: `${topPercent}%`, 
-        option: options[i]
+        option: options[i],
+        index: i
       });
     }
     
-    console.log(`[ConditionalNode ${id}] Handle positions:`, positions);
     return positions;
   };
 
   const handlePositions = getHandlePositions();
   const containerHeight = Math.max(180, 60 + (handlePositions.length * 30));
-  
-  console.log(`[ConditionalNode ${id}] containerHeight: ${containerHeight}, handlePositions.length: ${handlePositions.length}`);
 
   return (
     <>
