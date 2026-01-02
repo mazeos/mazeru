@@ -332,8 +332,9 @@ const SimulationEditor = () => {
               const revenue = converted * product.price;
               node.data.revenue = revenue;
               
-              // Simple PIF calculation
-              const pifPercentage = node.data.pifPercentage || 0;
+              // PIF calculation - subscriptions always 100% cash collected, otherwise use pifPercentage or default to 100%
+              const isSubscription = product.priceType === 'subscription';
+              const pifPercentage = isSubscription ? 100 : (node.data.pifPercentage ?? 100);
               node.data.cashCollected = revenue * (pifPercentage / 100);
               node.data.pendingInstallments = revenue - node.data.cashCollected;
             }
