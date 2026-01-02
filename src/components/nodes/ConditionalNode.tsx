@@ -196,12 +196,15 @@ export const ConditionalNode = ({ data, id }: NodeProps<ConditionalNodeData>) =>
             <span className="text-[10px] font-medium text-conditional whitespace-nowrap bg-background/80 px-1 rounded">
               {pos.option?.label || `Opción ${index + 1}`} ({pos.option?.percentage || 50}%)
             </span>
-            <Handle 
-              type="source" 
-              position={Position.Right}
-              id={`option-${pos.option?.id || index}`}
-              className="!bg-conditional !w-3 !h-3 hover:!w-4 hover:!h-4 transition-all !relative !transform-none !top-auto !right-auto"
-            />
+            <div className="relative w-3 h-3">
+              <Handle 
+                type="source" 
+                position={Position.Right}
+                id={`option-${pos.option?.id || index}`}
+                className="!bg-conditional !w-3 !h-3 hover:!w-4 hover:!h-4 transition-all"
+                style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)' }}
+              />
+            </div>
           </div>
         ))}
       </div>
