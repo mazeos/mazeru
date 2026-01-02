@@ -18,7 +18,7 @@ export type FunnelElementType =
   | 'instagram-dm'
   | 'whatsapp'
   | 'calendar'
-  | 'show-up-rate'
+  
   | 'whatsapp-opener'
   | 'instagram-opener'
   | 'vsl-calendar'

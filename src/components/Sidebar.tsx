@@ -81,7 +81,7 @@ const marketingElements: ElementConfig[] = [
   { type: 'funnel', subtype: 'instagram-dm', label: 'DM Instagram', icon: Instagram, color: 'text-secondary' },
   { type: 'funnel', subtype: 'whatsapp', label: 'WhatsApp', icon: MessageCircle, color: 'text-secondary' },
   { type: 'funnel', subtype: 'calendar', label: 'Página de Calendario', icon: Calendar, color: 'text-secondary' },
-  { type: 'funnel', subtype: 'show-up-rate', label: 'Show Up Rate', icon: UserCheck, color: 'text-secondary' },
+  
   { type: 'funnel', subtype: 'whatsapp-opener', label: 'Mensaje Apertura WhatsApp', icon: Send, color: 'text-secondary' },
   { type: 'funnel', subtype: 'instagram-opener', label: 'Mensaje Apertura Instagram', icon: Mail, color: 'text-secondary' },
   { type: 'funnel', subtype: 'vsl-calendar', label: 'VSL + Calendario', icon: PlayCircle, color: 'text-secondary' },

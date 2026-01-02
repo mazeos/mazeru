@@ -41,7 +41,7 @@ const iconMap = {
   'instagram-dm': MessageCircle,
   'whatsapp': Phone,
   'calendar': CalendarIcon,
-  'show-up-rate': UserCheck,
+  
   'whatsapp-opener': Send,
   'instagram-opener': Mail,
   'vsl-calendar': PlayCircle,
