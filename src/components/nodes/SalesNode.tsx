@@ -107,14 +107,14 @@ export const SalesNode = ({ data, id }: SalesNodeProps) => {
   const sales = data.leadsOut || 0;
   const revenue = selectedProduct ? sales * selectedProduct.price : 0;
   
-  // PIF calculation - if pifPercentage is not set or is 0, assume 100% is collected upfront
-  const pifPercentage = data.pifPercentage ?? 100;
-  const cashCollected = revenue * (pifPercentage / 100);
-  const pendingInstallments = revenue - cashCollected;
-
   const isCloser = data.elementType === 'closer';
   const isCheckout = data.elementType === 'checkout';
   const isSubscription = selectedProduct?.priceType === 'subscription';
+  
+  // PIF calculation - subscriptions always 100% cash collected, otherwise use pifPercentage
+  const pifPercentage = isSubscription ? 100 : (data.pifPercentage ?? 100);
+  const cashCollected = revenue * (pifPercentage / 100);
+  const pendingInstallments = revenue - cashCollected;
   const showPendingInstallments = !isSubscription && pendingInstallments > 0;
   const showPifField = !(isCheckout && isSubscription);
   const Icon = isCloser ? Target : ShoppingCart;
