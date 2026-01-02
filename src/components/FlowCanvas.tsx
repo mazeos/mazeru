@@ -390,9 +390,37 @@ export const FlowCanvas = ({
     (params: Connection) => {
       const sourceNode = nodes.find(n => n.id === params.source);
       const isTrafficSource = sourceNode?.data.type === 'traffic';
+      const isConditional = sourceNode?.data.type === 'conditional';
       const isConverted = params.sourceHandle === 'converted';
       const isNotConverted = params.sourceHandle === 'not-converted';
       const isFollowUp = params.targetHandle === 'follow-up';
+
+      // Get conditional option label if applicable
+      let conditionalLabel = '';
+      if (isConditional && params.sourceHandle?.startsWith('option-')) {
+        const optionId = params.sourceHandle.replace('option-', '');
+        const options = (sourceNode?.data as ConditionalNodeData).options || [];
+        const option = options.find(opt => opt.id === optionId);
+        if (option) {
+          conditionalLabel = `${option.label} (${option.percentage}%)`;
+        }
+      }
+
+      // Determine edge color
+      const edgeColor = isConditional
+        ? 'rgb(245, 158, 11)' // amber-500
+        : isFollowUp
+          ? 'rgb(168, 85, 247)'
+          : isTrafficSource 
+            ? 'hsl(var(--primary))' 
+            : isConverted 
+              ? 'rgb(34, 197, 94)' 
+              : isNotConverted
+                ? 'rgb(239, 68, 68)'
+                : 'hsl(var(--primary))';
+
+      // Determine edge label
+      const edgeLabel = conditionalLabel || (isFollowUp ? 'Seguimiento' : isTrafficSource ? '' : isConverted ? 'Convertidos' : isNotConverted ? 'No convertidos' : '');
 
       const newEdge = {
         ...params,
@@ -400,40 +428,18 @@ export const FlowCanvas = ({
         animated: isFollowUp,
         style: { 
           strokeWidth: 3,
-          stroke: isFollowUp
-            ? 'rgb(168, 85, 247)'
-            : isTrafficSource 
-              ? 'hsl(var(--primary))' 
-              : isConverted 
-                ? 'rgb(34, 197, 94)' 
-                : isNotConverted
-                  ? 'rgb(239, 68, 68)'
-                  : 'hsl(var(--primary))',
+          stroke: edgeColor,
           strokeDasharray: isFollowUp ? '5,5' : undefined,
         },
         markerEnd: {
           type: MarkerType.ArrowClosed,
-          color: isFollowUp
-            ? 'rgb(168, 85, 247)'
-            : isTrafficSource 
-              ? 'hsl(var(--primary))' 
-              : isConverted 
-                ? 'rgb(34, 197, 94)' 
-                : isNotConverted
-                  ? 'rgb(239, 68, 68)'
-                  : 'hsl(var(--primary))',
+          color: edgeColor,
           width: 20,
           height: 20,
         },
-        label: isFollowUp ? 'Seguimiento' : isTrafficSource ? '' : isConverted ? 'Convertidos' : isNotConverted ? 'No convertidos' : '',
+        label: edgeLabel,
         labelStyle: { 
-          fill: isFollowUp 
-            ? 'rgb(168, 85, 247)'
-            : isConverted 
-              ? 'rgb(34, 197, 94)' 
-              : isNotConverted 
-                ? 'rgb(239, 68, 68)' 
-                : 'hsl(var(--primary))',
+          fill: edgeColor,
           fontWeight: 600,
           fontSize: 12,
         },
