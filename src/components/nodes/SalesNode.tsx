@@ -113,6 +113,9 @@ export const SalesNode = ({ data, id }: SalesNodeProps) => {
   const pendingInstallments = revenue - cashCollected;
 
   const isCloser = data.elementType === 'closer';
+  const isCheckout = data.elementType === 'checkout';
+  const isSubscription = selectedProduct?.priceType === 'subscription';
+  const showPifField = !(isCheckout && isSubscription);
   const Icon = isCloser ? Target : ShoppingCart;
 
   return (
@@ -208,24 +211,26 @@ export const SalesNode = ({ data, id }: SalesNodeProps) => {
             </div>
           </div>
 
-          <div>
-            <span className="text-[10px] text-muted-foreground block mb-1">PIF %</span>
-            <div className="relative">
-              <Input
-                type="number"
-                step="1"
-                min="0"
-                max="100"
-                placeholder="0"
-                value={pifPercentage}
-                onChange={(e) => handleInputChange('pifPercentage', e.target.value)}
-                onDoubleClick={(e) => e.stopPropagation()}
-                onKeyDown={(e) => e.stopPropagation()}
-                className="h-8 text-sm text-center font-medium pr-8"
-              />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground text-xs">%</span>
+          {showPifField && (
+            <div>
+              <span className="text-[10px] text-muted-foreground block mb-1">PIF %</span>
+              <div className="relative">
+                <Input
+                  type="number"
+                  step="1"
+                  min="0"
+                  max="100"
+                  placeholder="0"
+                  value={pifPercentage}
+                  onChange={(e) => handleInputChange('pifPercentage', e.target.value)}
+                  onDoubleClick={(e) => e.stopPropagation()}
+                  onKeyDown={(e) => e.stopPropagation()}
+                  className="h-8 text-sm text-center font-medium pr-8"
+                />
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground text-xs">%</span>
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
         {/* Footer with conversion indicators */}
