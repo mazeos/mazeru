@@ -122,13 +122,13 @@ export const ConditionalNode = ({ data, id }: NodeProps<ConditionalNodeData>) =>
         {(data.customName || data.question) && !isEditingName && (
           <div 
             className="absolute flex items-center gap-1 pointer-events-auto cursor-pointer"
-            style={{ top: '5%', left: '15%', width: '90px', justifyContent: 'center' }}
+            style={{ top: '5%', left: '50%', transform: 'translateX(-50%)' }}
             onDoubleClick={handleDoubleClickHeader}
           >
-            <span className="text-[10px] font-medium text-foreground whitespace-nowrap bg-background/80 px-1.5 py-0.5 rounded max-w-[120px] truncate">
+            <span className="text-[10px] font-medium text-foreground whitespace-nowrap bg-background/80 px-1.5 py-0.5 rounded">
               {data.customName || data.question}
             </span>
-            <Pencil className="h-2.5 w-2.5 text-muted-foreground" />
+            <Pencil className="h-2.5 w-2.5 text-muted-foreground flex-shrink-0" />
           </div>
         )}
 
