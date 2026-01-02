@@ -222,7 +222,7 @@ const SimulationEditor = () => {
       }
     });
 
-    // Calculate incoming leads for each funnel node by summing all sources
+    // Calculate incoming leads for each node by summing all sources
     const calculateIncomingLeads = () => {
       simEdges.forEach(edge => {
         const sourceNode = nodeMap.get(edge.source);
@@ -230,11 +230,15 @@ const SimulationEditor = () => {
         
         if (!sourceNode || !targetNode) return;
         
-        if (sourceNode.data.type === 'traffic' && targetNode.data.type === 'funnel') {
-          // Sum leads from traffic sources
+        const sourceType = sourceNode.data.type;
+        const targetType = targetNode.data.type;
+        
+        // Traffic -> Funnel or Conditional
+        if (sourceType === 'traffic' && (targetType === 'funnel' || targetType === 'conditional')) {
           targetNode.data.leadsIn = (targetNode.data.leadsIn || 0) + (sourceNode.data.leads || 0);
-        } else if (sourceNode.data.type === 'funnel' && targetNode.data.type === 'funnel') {
-          // Sum leads from funnel nodes based on handle type
+        }
+        // Funnel -> Funnel or Conditional
+        else if (sourceType === 'funnel' && (targetType === 'funnel' || targetType === 'conditional')) {
           let leadsToAdd = 0;
           if (edge.sourceHandle === 'converted') {
             leadsToAdd = sourceNode.data.leadsOut || 0;
@@ -245,10 +249,24 @@ const SimulationEditor = () => {
           }
           targetNode.data.leadsIn = (targetNode.data.leadsIn || 0) + leadsToAdd;
         }
+        // Conditional -> Funnel or Conditional
+        else if (sourceType === 'conditional' && (targetType === 'funnel' || targetType === 'conditional')) {
+          // Get the option ID from the sourceHandle (format: option-{id})
+          if (edge.sourceHandle?.startsWith('option-')) {
+            const optionId = edge.sourceHandle.replace('option-', '');
+            const options = sourceNode.data.options || [];
+            const option = options.find((opt: any) => opt.id === optionId);
+            
+            if (option && sourceNode.data.leadsIn > 0) {
+              const leadsForOption = Math.round((sourceNode.data.leadsIn * option.percentage) / 100);
+              targetNode.data.leadsIn = (targetNode.data.leadsIn || 0) + leadsForOption;
+            }
+          }
+        }
       });
     };
 
-    // Process funnel nodes in levels to ensure proper propagation
+    // Process nodes in levels to ensure proper propagation
     const processedNodes = new Set<string>();
     let hasChanges = true;
     let iterations = 0;
@@ -260,7 +278,7 @@ const SimulationEditor = () => {
 
       // Reset incoming leads for this iteration
       nodeMap.forEach((node) => {
-        if (node.data.type === 'funnel') {
+        if (node.data.type === 'funnel' || node.data.type === 'conditional') {
           node.data.leadsIn = 0;
         }
       });
@@ -299,6 +317,13 @@ const SimulationEditor = () => {
             hasChanges = true;
           }
 
+          processedNodes.add(nodeId);
+        }
+        
+        // Process conditional nodes - they pass through leads based on options
+        if (node.data.type === 'conditional' && node.data.leadsIn > 0) {
+          // Conditional nodes don't transform leads, they just distribute them
+          // The distribution happens in calculateIncomingLeads based on percentages
           processedNodes.add(nodeId);
         }
       });
