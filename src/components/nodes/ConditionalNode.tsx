@@ -107,103 +107,111 @@ export const ConditionalNode = ({ data, id }: NodeProps<ConditionalNodeData>) =>
 
   return (
     <>
-      {/* Diamond container */}
-      <div className="relative w-[180px] h-[180px]">
-        {/* Diamond shape */}
-        <div 
-          className="absolute inset-0 bg-card border-2 border-conditional shadow-lg cursor-pointer transition-all hover:shadow-xl hover:border-conditional/80"
-          style={{
-            transform: 'rotate(45deg)',
-            transformOrigin: 'center center',
-            top: '25%',
-            left: '25%',
-            width: '50%',
-            height: '50%',
-            borderRadius: '8px',
-          }}
+      {/* Vertical layout container */}
+      <div className="flex flex-col items-center gap-2">
+        {/* Name editor popup */}
+        <NodeNameEditor
+          customName={data.customName}
+          onSave={handleCustomNameSave}
+          isEditing={isEditingName}
+          onEditingChange={setIsEditingName}
         />
-        
-        {/* Content (counter-rotated to stay readable) */}
-        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-10">
-          <NodeNameEditor
-            customName={data.customName}
-            onSave={handleCustomNameSave}
-            isEditing={isEditingName}
-            onEditingChange={setIsEditingName}
-          />
-          
-          {/* Header - doble clic para editar nombre */}
-          <div 
-            className="flex flex-col items-center gap-1 pointer-events-auto cursor-pointer"
-            onDoubleClick={handleDoubleClickHeader}
-          >
-            <Icon className="h-6 w-6 text-conditional" />
-            <span className="text-xs font-semibold text-center px-2 max-w-[140px] truncate">
-              {data.customName || data.label}
-            </span>
-            <NodeTaskBadge
-              nodeId={id}
-              simulationId={data.simulationId || ''}
-              onClick={() => setShowTaskDialog(true)}
-            />
-          </div>
 
-          {/* Question preview - doble clic para configurar */}
-          <div 
-            className="mt-1 pointer-events-auto cursor-pointer"
-            onDoubleClick={handleDoubleClickContent}
-          >
-            <p className="text-[10px] text-muted-foreground text-center px-2 max-w-[140px] line-clamp-2">
-              {data.question || 'Doble clic para configurar'}
-            </p>
-          </div>
-
-          {/* Leads indicator */}
-          <Badge variant="metric-primary" className="mt-1 gap-1 text-[10px] pointer-events-none">
-            <Users className="h-3 w-3" />
-            {formatNumber(data.leadsIn || 0)}
-          </Badge>
+        {/* Top section - Name (outside diamond) */}
+        <div 
+          className="flex items-center gap-1 cursor-pointer hover:opacity-80 transition-opacity"
+          onDoubleClick={handleDoubleClickHeader}
+        >
+          <span className="text-sm font-semibold text-center max-w-[160px] truncate">
+            {data.customName || data.label}
+          </span>
         </div>
 
-        {/* Input Handle - Left point of diamond */}
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Handle 
-                type="target" 
-                position={Position.Left}
-                id="input"
-                className="!bg-primary !w-3 !h-3 hover:!w-4 hover:!h-4 transition-all !-left-1.5"
-                style={{ top: '50%', transform: 'translateY(-50%)' }}
-              />
-            </TooltipTrigger>
-            <TooltipContent side="left">
-              <p className="text-xs">Entrada</p>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
+        {/* Diamond container */}
+        <div className="relative w-[120px] h-[120px]">
+          {/* Diamond shape */}
+          <div 
+            className="absolute bg-card border-2 border-conditional shadow-lg cursor-pointer transition-all hover:shadow-xl hover:border-conditional/80"
+            style={{
+              transform: 'rotate(45deg)',
+              transformOrigin: 'center center',
+              top: '25%',
+              left: '25%',
+              width: '50%',
+              height: '50%',
+              borderRadius: '6px',
+            }}
+            onDoubleClick={handleDoubleClickContent}
+          />
+          
+          {/* Content (centered over diamond) */}
+          <div 
+            className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-10"
+          >
+            <div 
+              className="flex flex-col items-center gap-1 pointer-events-auto cursor-pointer"
+              onDoubleClick={handleDoubleClickContent}
+            >
+              <Icon className="h-5 w-5 text-conditional" />
+              <p className="text-[9px] text-muted-foreground text-center px-2 max-w-[100px] line-clamp-2">
+                {data.question || 'Doble clic para configurar'}
+              </p>
+            </div>
+          </div>
 
-        {/* Output Handles - Right side, one per option */}
-        {handlePositions.map((pos, index) => (
-          <TooltipProvider key={pos.option?.id || index}>
+          {/* Input Handle - Left */}
+          <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
                 <Handle 
-                  type="source" 
-                  position={Position.Right}
-                  id={`option-${pos.option?.id || index}`}
-                  className="!bg-conditional !w-3 !h-3 hover:!w-4 hover:!h-4 transition-all !-right-1.5"
-                  style={{ top: pos.top, transform: 'translateY(-50%)' }}
+                  type="target" 
+                  position={Position.Left}
+                  id="input"
+                  className="!bg-primary !w-3 !h-3 hover:!w-4 hover:!h-4 transition-all !-left-1.5"
+                  style={{ top: '50%', transform: 'translateY(-50%)' }}
                 />
               </TooltipTrigger>
-              <TooltipContent side="right">
-                <p className="text-xs font-medium">
-                  {pos.option?.label || `Opción ${index + 1}`}: {pos.option?.percentage || 50}%
-                </p>
+              <TooltipContent side="left">
+                <p className="text-xs">Entrada</p>
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
-        ))}
+
+          {/* Output Handles - Right side */}
+          {handlePositions.map((pos, index) => (
+            <TooltipProvider key={pos.option?.id || index}>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Handle 
+                    type="source" 
+                    position={Position.Right}
+                    id={`option-${pos.option?.id || index}`}
+                    className="!bg-conditional !w-3 !h-3 hover:!w-4 hover:!h-4 transition-all !-right-1.5"
+                    style={{ top: pos.top, transform: 'translateY(-50%)' }}
+                  />
+                </TooltipTrigger>
+                <TooltipContent side="right">
+                  <p className="text-xs font-medium">
+                    {pos.option?.label || `Opción ${index + 1}`}: {pos.option?.percentage || 50}%
+                  </p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          ))}
+        </div>
+
+        {/* Bottom section - Badges (outside diamond) */}
+        <div className="flex items-center gap-2">
+          <Badge variant="metric-primary" className="gap-1 text-[10px]">
+            <Users className="h-3 w-3" />
+            {formatNumber(data.leadsIn || 0)}
+          </Badge>
+          <NodeTaskBadge
+            nodeId={id}
+            simulationId={data.simulationId || ''}
+            onClick={() => setShowTaskDialog(true)}
+          />
+        </div>
       </div>
 
       {/* Config Dialog */}
