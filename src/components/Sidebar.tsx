@@ -27,7 +27,11 @@ import {
   ImageIcon,
   PlaySquare,
   Youtube,
-  Repeat
+  Repeat,
+  HelpCircle,
+  GitBranch,
+  Split,
+  Filter
 } from 'lucide-react';
 import {
   Tooltip,
@@ -36,7 +40,7 @@ import {
 } from "@/components/ui/tooltip";
 
 interface ElementConfig {
-  type: 'traffic' | 'funnel';
+  type: 'traffic' | 'funnel' | 'conditional';
   subtype: string;
   label: string;
   icon: any;
@@ -91,6 +95,13 @@ const salesElements: ElementConfig[] = [
   { type: 'funnel', subtype: 'checkout', label: 'Checkout', icon: ShoppingCart, color: 'text-green-500' },
 ];
 
+const conditionalElements: ElementConfig[] = [
+  { type: 'conditional', subtype: 'question', label: 'Pregunta/Decisión', icon: HelpCircle, color: 'text-amber-500' },
+  { type: 'conditional', subtype: 'decision', label: 'Bifurcación', icon: GitBranch, color: 'text-amber-500' },
+  { type: 'conditional', subtype: 'ab-test', label: 'Test A/B', icon: Split, color: 'text-amber-500' },
+  { type: 'conditional', subtype: 'segment', label: 'Segmentación', icon: Filter, color: 'text-amber-500' },
+];
+
 const DraggableElement = ({ config, collapsed }: { config: ElementConfig; collapsed: boolean }) => {
   const onDragStart = (event: React.DragEvent) => {
     event.dataTransfer.setData('application/reactflow', config.type);
@@ -102,7 +113,9 @@ const DraggableElement = ({ config, collapsed }: { config: ElementConfig; collap
   const Icon = config.icon;
   const borderColor = config.type === 'traffic' 
     ? 'border-l-2 border-l-purple-400' 
-    : 'border-l-2 border-l-orange-400';
+    : config.type === 'conditional'
+      ? 'border-l-2 border-l-amber-400'
+      : 'border-l-2 border-l-orange-400';
 
   const element = (
     <Card
@@ -146,6 +159,7 @@ export const Sidebar = ({ products, collapsed }: SidebarProps) => {
     coldOutreach: true,
     marketing: true,
     sales: true,
+    conditionals: true,
   });
 
   const toggleSection = (section: keyof typeof openSections) => {
@@ -296,6 +310,37 @@ export const Sidebar = ({ products, collapsed }: SidebarProps) => {
           {(collapsed || openSections.sales) && (
             <div className={`${collapsed ? 'p-1' : 'p-2 border-t border-border'} space-y-1`}>
               {salesElements.map((config) => (
+                <DraggableElement key={config.subtype} config={config} collapsed={collapsed} />
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* CONDITIONALS SECTION */}
+        {!collapsed && (
+          <div className="bg-amber-500/10 border-l-4 border-amber-500 rounded-r-md p-2 mb-4 mt-8">
+            <div className="flex items-center gap-2">
+              <GitBranch className="h-4 w-4 text-amber-500" />
+              <h2 className="font-bold text-sm text-foreground">CONDICIONALES</h2>
+            </div>
+          </div>
+        )}
+
+        {/* Conditional Elements Section */}
+        <div className="bg-card rounded-lg border border-border">
+          {!collapsed && (
+            <button
+              onClick={() => toggleSection('conditionals')}
+              className="w-full p-3 flex items-center justify-between hover:bg-muted/50 transition-colors rounded-t-lg"
+            >
+              <span className="font-semibold text-sm">Elementos Condicionales</span>
+              <ChevronDown className={`h-4 w-4 transition-transform ${openSections.conditionals ? '' : '-rotate-90'}`} />
+            </button>
+          )}
+          
+          {(collapsed || openSections.conditionals) && (
+            <div className={`${collapsed ? 'p-1' : 'p-2 border-t border-border'} space-y-1`}>
+              {conditionalElements.map((config) => (
                 <DraggableElement key={config.subtype} config={config} collapsed={collapsed} />
               ))}
             </div>

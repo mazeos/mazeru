@@ -20,7 +20,8 @@ import { TrafficNode } from './nodes/TrafficNode';
 import { FunnelNode } from './nodes/FunnelNode';
 import { SaleNode } from './nodes/SaleNode';
 import { SalesNode } from './nodes/SalesNode';
-import { NodeData } from '@/types/flow';
+import { ConditionalNode } from './nodes/ConditionalNode';
+import { NodeData, ConditionalNodeData } from '@/types/flow';
 import { Product } from '@/types/product';
 import { DrawingToolbar, DrawingTool } from './DrawingToolbar';
 import { X, Trash2 } from 'lucide-react';
@@ -142,6 +143,7 @@ const nodeTypes: NodeTypes = {
   sale: SaleNode,
   closer: SalesNode,
   checkout: SalesNode,
+  conditional: ConditionalNode,
 };
 
 const edgeTypes = {
@@ -487,35 +489,59 @@ export const FlowCanvas = ({
       };
 
       const isSalesNode = subtype === 'sale' || subtype === 'closer' || subtype === 'checkout';
+      const isConditionalNode = type === 'conditional';
+      
+      let nodeData: any;
+      let nodeType: string;
+      
+      if (type === 'traffic') {
+        nodeType = 'traffic';
+        nodeData = {
+          type: 'traffic',
+          sourceType: subtype as any,
+          label,
+          simulationId,
+          ...getTrafficDefaults(subtype),
+        };
+      } else if (isConditionalNode) {
+        nodeType = 'conditional';
+        nodeData = {
+          type: 'conditional',
+          conditionalType: subtype as any,
+          label,
+          simulationId,
+          question: '',
+          options: [
+            { id: '1', label: 'Sí', percentage: 50 },
+            { id: '2', label: 'No', percentage: 50 },
+          ],
+        } as ConditionalNodeData;
+      } else if (isSalesNode) {
+        nodeType = subtype;
+        nodeData = {
+          type: 'funnel',
+          elementType: subtype as any,
+          label,
+          simulationId,
+          conversionRate: 0,
+          products,
+        };
+      } else {
+        nodeType = 'funnel';
+        nodeData = {
+          type: 'funnel',
+          elementType: subtype as any,
+          label,
+          simulationId,
+          conversionRate: 0,
+        };
+      }
       
       const newNode: Node = {
         id: `${type}-${Date.now()}`,
-        type: isSalesNode ? subtype : type,
+        type: nodeType,
         position,
-        data: type === 'traffic' 
-          ? {
-              type: 'traffic',
-              sourceType: subtype as any,
-              label,
-              simulationId,
-              ...getTrafficDefaults(subtype),
-            }
-          : isSalesNode
-            ? {
-                type: 'funnel',
-                elementType: subtype as any,
-                label,
-                simulationId,
-                conversionRate: 0,
-                products,
-              }
-            : {
-                type: 'funnel',
-                elementType: subtype as any,
-                label,
-                simulationId,
-                conversionRate: 0,
-              },
+        data: nodeData,
       };
 
       setNodes((nds) => nds.concat(newNode));
