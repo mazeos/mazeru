@@ -398,9 +398,10 @@ export const FlowCanvas = ({
       // Get conditional option label if applicable
       let conditionalLabel = '';
       if (isConditional && params.sourceHandle?.startsWith('option-')) {
-        const optionId = params.sourceHandle.replace('option-', '');
+        const optionIndex = parseInt(params.sourceHandle.replace('option-', ''), 10);
         const options = (sourceNode?.data as ConditionalNodeData).options || [];
-        const option = options.find(opt => opt.id === optionId);
+        // Use index to find option since handles are named option-0, option-1, etc.
+        const option = options[optionIndex];
         if (option) {
           conditionalLabel = `${option.label} (${option.percentage}%)`;
         }
