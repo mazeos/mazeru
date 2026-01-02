@@ -12,7 +12,8 @@ import {
   GitBranch,
   Split,
   Filter,
-  Users
+  Users,
+  Pencil
 } from 'lucide-react';
 
 const iconMap: Record<string, any> = {
@@ -117,22 +118,42 @@ export const ConditionalNode = ({ data, id }: NodeProps<ConditionalNodeData>) =>
           }}
         />
         
-        {/* Content - minimal, only icon inside diamond */}
+        {/* Label above diamond - show customName or question */}
+        {(data.customName || data.question) && !isEditingName && (
+          <div 
+            className="absolute flex items-center gap-1 pointer-events-auto cursor-pointer"
+            style={{ top: '5%', left: '15%', width: '90px', justifyContent: 'center' }}
+            onDoubleClick={handleDoubleClickHeader}
+          >
+            <span className="text-[10px] font-medium text-foreground whitespace-nowrap bg-background/80 px-1.5 py-0.5 rounded max-w-[120px] truncate">
+              {data.customName || data.question}
+            </span>
+            <Pencil className="h-2.5 w-2.5 text-muted-foreground" />
+          </div>
+        )}
+
+        {/* Name editor when editing */}
+        {isEditingName && (
+          <div 
+            className="absolute pointer-events-auto z-20"
+            style={{ top: '5%', left: '0', width: '150px' }}
+          >
+            <NodeNameEditor
+              customName={data.customName}
+              onSave={handleCustomNameSave}
+              isEditing={isEditingName}
+              onEditingChange={setIsEditingName}
+            />
+          </div>
+        )}
+
+        {/* Icon inside diamond */}
         <div 
-          className="absolute flex flex-col items-center justify-center pointer-events-none z-10"
+          className="absolute flex items-center justify-center pointer-events-auto cursor-pointer z-10"
           style={{ top: '25%', left: '15%', width: '90px', height: '90px' }}
           onDoubleClick={handleDoubleClickContent}
         >
-          <NodeNameEditor
-            customName={data.customName}
-            onSave={handleCustomNameSave}
-            isEditing={isEditingName}
-            onEditingChange={setIsEditingName}
-          />
-          
-          <div className="pointer-events-auto cursor-pointer">
-            <Icon className="h-6 w-6 text-conditional" />
-          </div>
+          <Icon className="h-6 w-6 text-conditional" />
         </div>
 
         {/* Leads indicator - below diamond */}
