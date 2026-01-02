@@ -54,8 +54,35 @@ const SimulationEditor = () => {
         // Load flow data
         if (simData.flow_data && typeof simData.flow_data === 'object') {
           const flowData = simData.flow_data as any;
-          setNodes(flowData.nodes || []);
-          setEdges(flowData.edges || []);
+          const loadedNodes = flowData.nodes || [];
+          const loadedEdges = flowData.edges || [];
+          
+          // Fix conditional edge labels to match current option labels
+          const fixedEdges = loadedEdges.map((edge: Edge) => {
+            // Check if this edge comes from a conditional node
+            if (edge.sourceHandle?.startsWith('option-')) {
+              const sourceNode = loadedNodes.find((n: Node) => n.id === edge.source);
+              if (sourceNode?.data?.type === 'conditional') {
+                const optionIndex = parseInt(edge.sourceHandle.replace('option-', ''), 10);
+                const options = sourceNode.data.options || [];
+                const option = options[optionIndex];
+                if (option) {
+                  const correctLabel = `${option.label} (${option.percentage}%)`;
+                  // Update label if different
+                  if (edge.label !== correctLabel) {
+                    return {
+                      ...edge,
+                      label: correctLabel,
+                    };
+                  }
+                }
+              }
+            }
+            return edge;
+          });
+          
+          setNodes(loadedNodes);
+          setEdges(fixedEdges);
         }
         
         setInitialLoadComplete(true);
