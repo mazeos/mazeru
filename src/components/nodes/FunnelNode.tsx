@@ -110,7 +110,6 @@ export const FunnelNode = ({ data, id }: NodeProps<FunnelNodeData>) => {
     <>
       <Card 
         className="w-[240px] bg-card rounded-xl shadow-md border-l-4 border-l-conversion hover:shadow-lg transition-shadow cursor-pointer overflow-hidden"
-        onDoubleClick={handleDoubleClick}
       >
         <NodeNameEditor
           customName={data.customName}
@@ -119,8 +118,11 @@ export const FunnelNode = ({ data, id }: NodeProps<FunnelNodeData>) => {
           onEditingChange={setIsEditingName}
         />
         
-        {/* Header */}
-        <div className="px-3 py-2.5 flex items-center gap-2 border-b border-border">
+        {/* Header - doble clic para editar nombre */}
+        <div 
+          className="px-3 py-2.5 flex items-center gap-2 border-b border-border"
+          onDoubleClick={handleDoubleClick}
+        >
           {Icon && <Icon className="h-5 w-5 text-conversion shrink-0" />}
           <span className="text-sm font-semibold truncate flex-1">
             {data.customName || data.label}
@@ -132,8 +134,11 @@ export const FunnelNode = ({ data, id }: NodeProps<FunnelNodeData>) => {
           />
         </div>
 
-        {/* Metrics */}
-        <div className="px-3 py-2 flex flex-wrap gap-1.5 bg-muted/30">
+        {/* Metrics - doble clic para abrir tareas */}
+        <div 
+          className="px-3 py-2 flex flex-wrap gap-1.5 bg-muted/30"
+          onDoubleClick={() => setShowTaskDialog(true)}
+        >
           <Badge variant="metric-primary" className="gap-1 text-[10px]">
             <Users className="h-3 w-3" />
             {formatNumber(data.leadsIn || 0)}
