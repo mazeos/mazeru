@@ -117,10 +117,11 @@ export const ConditionalNode = ({ data, id }: NodeProps<ConditionalNodeData>) =>
           }}
         />
         
-        {/* Content (counter-rotated to stay readable) */}
+        {/* Content - minimal, only icon inside diamond */}
         <div 
           className="absolute flex flex-col items-center justify-center pointer-events-none z-10"
-          style={{ top: 0, left: 0, width: '150px', height: '100%' }}
+          style={{ top: '25%', left: '15%', width: '90px', height: '90px' }}
+          onDoubleClick={handleDoubleClickContent}
         >
           <NodeNameEditor
             customName={data.customName}
@@ -129,47 +130,21 @@ export const ConditionalNode = ({ data, id }: NodeProps<ConditionalNodeData>) =>
             onEditingChange={setIsEditingName}
           />
           
-          {/* Header - doble clic para editar nombre */}
-          <div 
-            className="flex flex-col items-center gap-1 pointer-events-auto cursor-pointer"
-            onDoubleClick={handleDoubleClickHeader}
-          >
-            <Icon className="h-5 w-5 text-conditional" />
-            <span className="text-[10px] font-semibold text-center px-1 max-w-[100px] truncate">
-              {data.customName || data.label}
-            </span>
+          <div className="pointer-events-auto cursor-pointer">
+            <Icon className="h-6 w-6 text-conditional" />
           </div>
+        </div>
 
-          {/* Question preview - solo si es diferente al customName */}
-          {data.question && data.question !== data.customName && (
-            <div 
-              className="mt-0.5 pointer-events-auto cursor-pointer"
-              onDoubleClick={handleDoubleClickContent}
-            >
-              <p className="text-[9px] text-muted-foreground text-center px-1 max-w-[90px] line-clamp-1">
-                {data.question}
-              </p>
-            </div>
-          )}
-          
-          {/* Mensaje si no hay pregunta configurada */}
-          {!data.question && (
-            <div 
-              className="mt-0.5 pointer-events-auto cursor-pointer"
-              onDoubleClick={handleDoubleClickContent}
-            >
-              <p className="text-[9px] text-muted-foreground/70 text-center px-1 italic">
-                Doble clic para configurar
-              </p>
-            </div>
-          )}
-
-          {/* Leads indicator */}
-          <Badge variant="metric-primary" className="mt-1 gap-1 text-[9px] pointer-events-none">
+        {/* Leads indicator - below diamond */}
+        <div 
+          className="absolute flex items-center gap-1 pointer-events-auto"
+          style={{ bottom: '0', left: '15%', width: '90px', justifyContent: 'center' }}
+          onDoubleClick={handleDoubleClickHeader}
+        >
+          <Badge variant="metric-primary" className="gap-1 text-[9px]">
             <Users className="h-2.5 w-2.5" />
             {formatNumber(data.leadsIn || 0)}
           </Badge>
-          
           <NodeTaskBadge
             nodeId={id}
             simulationId={data.simulationId || ''}
