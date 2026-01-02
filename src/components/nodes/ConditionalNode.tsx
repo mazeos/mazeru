@@ -151,9 +151,9 @@ export const ConditionalNode = ({ data, id }: NodeProps<ConditionalNodeData>) =>
           </div>
         )}
 
-        {/* Icon inside diamond */}
+        {/* Icon inside diamond - lower z-index to not block handles */}
         <div 
-          className="absolute flex items-center justify-center pointer-events-auto cursor-pointer z-10"
+          className="absolute flex items-center justify-center pointer-events-auto cursor-pointer"
           style={{ top: '25%', left: '15%', width: '90px', height: '90px' }}
           onDoubleClick={handleDoubleClickContent}
         >
@@ -182,18 +182,18 @@ export const ConditionalNode = ({ data, id }: NodeProps<ConditionalNodeData>) =>
           type="target" 
           position={Position.Left}
           id="input"
-          className="!bg-primary !w-3 !h-3 hover:!w-4 hover:!h-4 transition-all"
-          style={{ top: '50%', left: '0', transform: 'translateY(-50%)' }}
+          className="!bg-primary !w-3 !h-3 hover:!w-4 hover:!h-4 transition-all !z-50"
+          style={{ top: '50%', left: '0' }}
         />
 
-        {/* Output Handles - Absolutely positioned */}
+        {/* Output Handles - Each option gets its own handle with high z-index */}
         {handlePositions.map((pos, index) => (
           <Handle 
             key={`handle-${index}`}
             type="source" 
             position={Position.Right}
             id={`option-${index}`}
-            className="!bg-conditional !w-3 !h-3 hover:!w-4 hover:!h-4 transition-all"
+            className="!bg-conditional !w-3 !h-3 hover:!w-4 hover:!h-4 transition-all !z-50"
             style={{ 
               top: pos.top, 
               right: '0',
