@@ -115,6 +115,7 @@ export const SalesNode = ({ data, id }: SalesNodeProps) => {
   const isCloser = data.elementType === 'closer';
   const isCheckout = data.elementType === 'checkout';
   const isSubscription = selectedProduct?.priceType === 'subscription';
+  const showPendingInstallments = !isSubscription && pendingInstallments > 0;
   const showPifField = !(isCheckout && isSubscription);
   const Icon = isCloser ? Target : ShoppingCart;
 
@@ -159,10 +160,12 @@ export const SalesNode = ({ data, id }: SalesNodeProps) => {
             <Banknote className="h-3 w-3" />
             ${formatNumber(cashCollected, 2)}
           </Badge>
-          <Badge variant="outline" className="gap-1 text-[10px] border-amber-500 text-amber-600">
-            <Clock className="h-3 w-3" />
-            ${formatNumber(pendingInstallments, 2)}
-          </Badge>
+          {showPendingInstallments && (
+            <Badge variant="outline" className="gap-1 text-[10px] border-amber-500 text-amber-600">
+              <Clock className="h-3 w-3" />
+              ${formatNumber(pendingInstallments, 2)}
+            </Badge>
+          )}
           <Badge variant="metric-success" className="gap-1 text-[10px]">
             <CheckCircle2 className="h-3 w-3" />
             {formatNumber(sales)}
