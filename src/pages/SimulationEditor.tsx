@@ -251,11 +251,11 @@ const SimulationEditor = () => {
         }
         // Conditional -> Funnel or Conditional
         else if (sourceType === 'conditional' && (targetType === 'funnel' || targetType === 'conditional')) {
-          // Get the option ID from the sourceHandle (format: option-{id})
+          // Get the option index from the sourceHandle (format: option-{index})
           if (edge.sourceHandle?.startsWith('option-')) {
-            const optionId = edge.sourceHandle.replace('option-', '');
+            const optionIndex = parseInt(edge.sourceHandle.replace('option-', ''), 10);
             const options = sourceNode.data.options || [];
-            const option = options.find((opt: any) => opt.id === optionId);
+            const option = options[optionIndex];
             
             if (option && sourceNode.data.leadsIn > 0) {
               const leadsForOption = Math.round((sourceNode.data.leadsIn * option.percentage) / 100);

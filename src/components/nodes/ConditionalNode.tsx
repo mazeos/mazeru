@@ -185,10 +185,10 @@ export const ConditionalNode = ({ data, id }: NodeProps<ConditionalNodeData>) =>
         {/* Output Handles - Absolutely positioned */}
         {handlePositions.map((pos, index) => (
           <Handle 
-            key={`handle-${pos.option?.id || index}`}
+            key={`handle-${index}`}
             type="source" 
             position={Position.Right}
-            id={`option-${pos.option?.id || index}`}
+            id={`option-${index}`}
             className="!bg-conditional !w-3 !h-3 hover:!w-4 hover:!h-4 transition-all"
             style={{ 
               top: pos.top, 
@@ -200,7 +200,7 @@ export const ConditionalNode = ({ data, id }: NodeProps<ConditionalNodeData>) =>
         {/* Labels next to handles */}
         {handlePositions.map((pos, index) => (
           <div 
-            key={`label-${pos.option?.id || index}`}
+            key={`label-${index}`}
             className="absolute flex items-center pointer-events-none"
             style={{ 
               top: pos.top, 
