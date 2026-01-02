@@ -78,6 +78,8 @@ export const ConditionalNode = ({ data, id }: NodeProps<ConditionalNodeData>) =>
     const options = data.options || [];
     const optionCount = Math.max(options.length, 2);
     
+    console.log(`[ConditionalNode ${id}] Options count: ${options.length}, optionCount: ${optionCount}`, options);
+    
     const positions: { top: string; option: ConditionalOption | undefined }[] = [];
     
     // Generate positions dynamically for ANY number of options
@@ -93,11 +95,14 @@ export const ConditionalNode = ({ data, id }: NodeProps<ConditionalNodeData>) =>
       });
     }
     
+    console.log(`[ConditionalNode ${id}] Handle positions:`, positions);
     return positions;
   };
 
   const handlePositions = getHandlePositions();
   const containerHeight = Math.max(180, 60 + (handlePositions.length * 30));
+  
+  console.log(`[ConditionalNode ${id}] containerHeight: ${containerHeight}, handlePositions.length: ${handlePositions.length}`);
 
   return (
     <>
