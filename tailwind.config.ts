@@ -59,6 +59,10 @@ export default {
           DEFAULT: "hsl(var(--sale))",
           foreground: "hsl(var(--sale-foreground))",
         },
+        conditional: {
+          DEFAULT: "hsl(var(--conditional))",
+          foreground: "hsl(var(--conditional-foreground))",
+        },
         metric: {
           success: "hsl(var(--metric-success))",
           "success-foreground": "hsl(var(--metric-success-foreground))",

@@ -47,6 +47,9 @@ All colors MUST be HSL.
     --sale: 142 71% 45%;
     --sale-foreground: 0 0% 100%;
     
+    --conditional: 38 92% 50%;
+    --conditional-foreground: 0 0% 100%;
+    
     --gradient-primary: linear-gradient(135deg, hsl(217 91% 60%) 0%, hsl(262 83% 58%) 100%);
     --gradient-success: linear-gradient(135deg, hsl(142 76% 36%) 0%, hsl(142 76% 46%) 100%);
     
@@ -114,6 +117,9 @@ All colors MUST be HSL.
     
     --sale: 142 71% 45%;
     --sale-foreground: 0 0% 100%;
+    
+    --conditional: 38 92% 50%;
+    --conditional-foreground: 0 0% 100%;
     
     --gradient-primary: linear-gradient(135deg, hsl(217 91% 60%) 0%, hsl(262 83% 58%) 100%);
     --gradient-success: linear-gradient(135deg, hsl(142 76% 36%) 0%, hsl(142 76% 46%) 100%);

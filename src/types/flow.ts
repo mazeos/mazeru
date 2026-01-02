@@ -29,6 +29,18 @@ export type FunnelElementType =
   | 'checkout'
   | 'ig-profile';
 
+export type ConditionalElementType =
+  | 'question'
+  | 'decision'
+  | 'ab-test'
+  | 'segment';
+
+export interface ConditionalOption {
+  id: string;
+  label: string;
+  percentage: number;
+}
+
 export interface TrafficNodeData {
   type: 'traffic';
   sourceType: TrafficSourceType;
@@ -65,4 +77,15 @@ export interface FunnelNodeData {
   pendingInstallments?: number;  // Cuotas pendientes por cobrar
 }
 
-export type NodeData = TrafficNodeData | FunnelNodeData;
+export interface ConditionalNodeData {
+  type: 'conditional';
+  conditionalType: ConditionalElementType;
+  label: string;
+  customName?: string;
+  simulationId?: string;
+  question: string;
+  options: ConditionalOption[];
+  leadsIn?: number;
+}
+
+export type NodeData = TrafficNodeData | FunnelNodeData | ConditionalNodeData;
