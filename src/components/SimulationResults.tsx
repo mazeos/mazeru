@@ -203,6 +203,7 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
   const results = calculateResults();
   const trafficNodes = nodes.filter(n => n.data.type === 'traffic');
   const funnelNodes = nodes.filter(n => n.data.type === 'funnel' && n.data.elementType !== 'sale' && n.data.elementType !== 'closer' && n.data.elementType !== 'checkout');
+  const conditionalNodes = nodes.filter(n => n.data.type === 'conditional');
   const saleNodes = nodes.filter(n => 
     n.data.type === 'funnel' && 
     (n.data.elementType === 'sale' || n.data.elementType === 'closer' || n.data.elementType === 'checkout')
@@ -312,18 +313,42 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
     }
 
     // Funnel elements
-    if (funnelNodes.length > 0) {
+    if (funnelNodes.length > 0 || conditionalNodes.length > 0) {
       markdown += `## Elementos del Embudo\n\n`;
-      markdown += `| Elemento | Tipo | Leads Entrada | Leads Salida | Conversión |\n`;
-      markdown += `|----------|------|---------------|--------------|------------|\n`;
-      funnelNodes.forEach(node => {
-        const data = node.data;
-        const leadsIn = data.leadsIn || 0;
-        const leadsOut = data.leadsOut || 0;
-        const conversion = leadsIn > 0 ? ((leadsOut / leadsIn) * 100).toFixed(1) : '0';
-        markdown += `| ${data.label || 'Sin nombre'} | ${data.elementType} | ${leadsIn} | ${leadsOut} | ${conversion}% |\n`;
-      });
-      markdown += `\n`;
+      
+      if (funnelNodes.length > 0) {
+        markdown += `### Conversión\n\n`;
+        markdown += `| Elemento | Tipo | Leads Entrada | Leads Salida | Conversión |\n`;
+        markdown += `|----------|------|---------------|--------------|------------|\n`;
+        funnelNodes.forEach(node => {
+          const data = node.data;
+          const leadsIn = data.leadsIn || 0;
+          const leadsOut = data.leadsOut || 0;
+          const conversion = leadsIn > 0 ? ((leadsOut / leadsIn) * 100).toFixed(1) : '0';
+          markdown += `| ${data.customName || data.label || 'Sin nombre'} | ${data.elementType} | ${leadsIn} | ${leadsOut} | ${conversion}% |\n`;
+        });
+        markdown += `\n`;
+      }
+      
+      if (conditionalNodes.length > 0) {
+        markdown += `### Condicionales\n\n`;
+        conditionalNodes.forEach(node => {
+          const data = node.data;
+          const leadsIn = data.leadsIn || 0;
+          const options = data.options || [];
+          
+          markdown += `**${data.customName || data.label}**\n`;
+          if (data.question) {
+            markdown += `> "${data.question}"\n`;
+          }
+          markdown += `\n- Leads Entrantes: ${leadsIn}\n`;
+          options.forEach((opt: any) => {
+            const leadsForOption = Math.round((leadsIn * opt.percentage) / 100);
+            markdown += `- ${opt.label}: ${leadsForOption} (${opt.percentage}%)\n`;
+          });
+          markdown += `\n`;
+        });
+      }
     }
 
     // Sale elements
@@ -802,15 +827,16 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
                   <span className="font-semibold text-sm">Elementos del Embudo</span>
                 </div>
                 <span className="text-xs bg-primary/10 text-primary px-2 py-1 rounded">
-                  {funnelNodes.length}
+                  {funnelNodes.length + conditionalNodes.length}
                 </span>
               </button>
               
               {openSections.funnel && (
                 <div className="p-3 space-y-3 border-t border-border">
+                  {/* Funnel Nodes */}
                   {funnelNodes.map(node => (
                     <div key={node.id} className="space-y-1">
-                      <p className="text-sm font-medium">{node.data.label}</p>
+                      <p className="text-sm font-medium">{node.data.customName || node.data.label}</p>
                       <div className="flex justify-between text-xs">
                         <span className="text-muted-foreground">Leads Entrantes</span>
                         <span className="font-semibold">{formatNumber(node.data.leadsIn || 0)}</span>
@@ -829,6 +855,42 @@ export const SimulationResults = ({ nodes, edges, onSimulate, currentNodes, curr
                       </div>
                     </div>
                   ))}
+                  
+                  {/* Conditional Nodes */}
+                  {conditionalNodes.length > 0 && (
+                    <>
+                      {funnelNodes.length > 0 && <div className="border-t border-border my-2" />}
+                      <p className="text-xs text-amber-500 font-medium mb-2">Condicionales</p>
+                      {conditionalNodes.map(node => {
+                        const options = node.data.options || [];
+                        const leadsIn = node.data.leadsIn || 0;
+                        
+                        return (
+                          <div key={node.id} className="space-y-1 pl-2 border-l-2 border-amber-500/50">
+                            <p className="text-sm font-medium text-amber-600">{node.data.customName || node.data.label}</p>
+                            {node.data.question && (
+                              <p className="text-xs text-muted-foreground italic">"{node.data.question}"</p>
+                            )}
+                            <div className="flex justify-between text-xs">
+                              <span className="text-muted-foreground">Leads Entrantes</span>
+                              <span className="font-semibold">{formatNumber(leadsIn)}</span>
+                            </div>
+                            {options.map((option: any) => {
+                              const leadsForOption = Math.round((leadsIn * option.percentage) / 100);
+                              return (
+                                <div key={option.id} className="flex justify-between text-xs ml-2">
+                                  <span className="text-amber-500">→ {option.label}</span>
+                                  <span className="font-semibold text-amber-500">
+                                    {formatNumber(leadsForOption)} ({option.percentage}%)
+                                  </span>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        );
+                      })}
+                    </>
+                  )}
                 </div>
               )}
             </div>
