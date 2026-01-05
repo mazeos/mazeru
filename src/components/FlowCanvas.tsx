@@ -26,6 +26,7 @@ import { Product } from '@/types/product';
 import { DrawingToolbar, DrawingTool } from './DrawingToolbar';
 import { X, Trash2 } from 'lucide-react';
 import { Button } from './ui/button';
+import { toast } from 'sonner';
 
 // Custom Edge Component with Delete Button
 const CustomEdge = ({
@@ -189,6 +190,9 @@ export const FlowCanvas = ({
   const undoStackRef = useRef<Array<{ nodes: Node[]; edges: Edge[] }>>([]);
   const MAX_UNDO_HISTORY = 20;
   
+  // Clipboard for copy/paste functionality
+  const clipboardRef = useRef<{ nodes: Node[]; edges: Edge[] } | null>(null);
+  
   // Function to save current state to undo stack
   const saveToUndoStack = useCallback(() => {
     undoStackRef.current.push({ 
@@ -209,6 +213,123 @@ export const FlowCanvas = ({
       setEdges(lastState.edges);
     }
   }, [setNodes, setEdges]);
+
+  // Copy selected nodes to clipboard
+  const handleCopy = useCallback(() => {
+    const selectedNodesList = nodes.filter(node => selectedNodes.includes(node.id));
+    
+    if (selectedNodesList.length === 0) return;
+    
+    // Copy edges between selected nodes
+    const selectedEdges = edges.filter(
+      edge => selectedNodes.includes(edge.source) && selectedNodes.includes(edge.target)
+    );
+    
+    clipboardRef.current = {
+      nodes: JSON.parse(JSON.stringify(selectedNodesList)),
+      edges: JSON.parse(JSON.stringify(selectedEdges)),
+    };
+    
+    toast.success(`${selectedNodesList.length} elemento(s) copiado(s)`);
+  }, [nodes, edges, selectedNodes]);
+
+  // Paste nodes from clipboard
+  const handlePaste = useCallback(() => {
+    if (!clipboardRef.current || clipboardRef.current.nodes.length === 0) return;
+    
+    const { nodes: copiedNodes, edges: copiedEdges } = clipboardRef.current;
+    
+    // Generate new IDs and offset position
+    const idMap: Record<string, string> = {};
+    const offset = { x: 50, y: 50 };
+    
+    const newNodes = copiedNodes.map(node => {
+      const newId = `${node.type}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      idMap[node.id] = newId;
+      
+      return {
+        ...node,
+        id: newId,
+        position: {
+          x: node.position.x + offset.x,
+          y: node.position.y + offset.y,
+        },
+        selected: true,
+      };
+    });
+    
+    // Recreate edges with new IDs
+    const newEdges = copiedEdges.map(edge => ({
+      ...edge,
+      id: `edge-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      source: idMap[edge.source],
+      target: idMap[edge.target],
+    }));
+    
+    saveToUndoStack();
+    
+    // Deselect previous nodes and add new ones
+    setNodes(nds => [
+      ...nds.map(n => ({ ...n, selected: false })),
+      ...newNodes,
+    ]);
+    setEdges(eds => [...eds, ...newEdges]);
+    
+    setSelectedNodes(newNodes.map(n => n.id));
+    
+    toast.success(`${newNodes.length} elemento(s) pegado(s)`);
+  }, [setNodes, setEdges, saveToUndoStack]);
+
+  // Duplicate selected nodes (Ctrl+D)
+  const handleDuplicate = useCallback(() => {
+    const selectedNodesList = nodes.filter(node => selectedNodes.includes(node.id));
+    
+    if (selectedNodesList.length === 0) return;
+    
+    // Copy edges between selected nodes
+    const selectedEdges = edges.filter(
+      edge => selectedNodes.includes(edge.source) && selectedNodes.includes(edge.target)
+    );
+    
+    // Generate new IDs and offset position
+    const idMap: Record<string, string> = {};
+    const offset = { x: 100, y: 100 };
+    
+    const newNodes = selectedNodesList.map(node => {
+      const newId = `${node.type}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      idMap[node.id] = newId;
+      
+      return {
+        ...node,
+        id: newId,
+        position: {
+          x: node.position.x + offset.x,
+          y: node.position.y + offset.y,
+        },
+        selected: true,
+      };
+    });
+    
+    const newEdges = selectedEdges.map(edge => ({
+      ...edge,
+      id: `edge-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      source: idMap[edge.source],
+      target: idMap[edge.target],
+    }));
+    
+    saveToUndoStack();
+    
+    // Deselect previous nodes and add new ones
+    setNodes(nds => [
+      ...nds.map(n => ({ ...n, selected: false })),
+      ...newNodes,
+    ]);
+    setEdges(eds => [...eds, ...newEdges]);
+    
+    setSelectedNodes(newNodes.map(n => n.id));
+    
+    toast.success(`${newNodes.length} elemento(s) duplicado(s)`);
+  }, [nodes, edges, selectedNodes, setNodes, setEdges, saveToUndoStack]);
   
   // Expose undo functions globally for CustomEdge to access
   useEffect(() => {
@@ -569,10 +690,10 @@ export const FlowCanvas = ({
     }
   };
 
-  // Handle keyboard deletion and undo
+  // Handle keyboard deletion, undo, copy, paste, duplicate
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (isDrawingMode) return; // Don't delete/undo when drawing
+      if (isDrawingMode) return; // Don't handle when drawing
       
       // Check if user is typing in an input field
       const activeElement = document.activeElement;
@@ -581,6 +702,27 @@ export const FlowCanvas = ({
                           activeElement?.getAttribute('contenteditable') === 'true';
       
       if (isInputField) return; // Don't interfere with text input
+      
+      // Handle Ctrl+C / Cmd+C for copy
+      if ((event.ctrlKey || event.metaKey) && event.key === 'c') {
+        event.preventDefault();
+        handleCopy();
+        return;
+      }
+      
+      // Handle Ctrl+V / Cmd+V for paste
+      if ((event.ctrlKey || event.metaKey) && event.key === 'v') {
+        event.preventDefault();
+        handlePaste();
+        return;
+      }
+      
+      // Handle Ctrl+D / Cmd+D for duplicate
+      if ((event.ctrlKey || event.metaKey) && event.key === 'd') {
+        event.preventDefault();
+        handleDuplicate();
+        return;
+      }
       
       // Handle Ctrl+Z / Cmd+Z for undo
       if ((event.ctrlKey || event.metaKey) && event.key === 'z') {
@@ -612,7 +754,7 @@ export const FlowCanvas = ({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedNodes, isDrawingMode, setNodes, setEdges, saveToUndoStack, handleUndo]);
+  }, [selectedNodes, isDrawingMode, setNodes, setEdges, saveToUndoStack, handleUndo, handleCopy, handlePaste, handleDuplicate]);
 
   const handleNodesChange = useCallback(
     (changes: any) => {
