@@ -32,8 +32,7 @@ export type FunnelElementType =
 export type ConditionalElementType =
   | 'question'
   | 'decision'
-  | 'ab-test'
-  | 'segment';
+  | 'paths';
 
 export interface ConditionalOption {
   id: string;
@@ -86,6 +85,7 @@ export interface ConditionalNodeData {
   question: string;
   options: ConditionalOption[];
   leadsIn?: number;
+  isDistribution?: boolean; // true for paths (each path can have 0-100%), false for conditionals (must sum to 100%)
 }
 
 export type NodeData = TrafficNodeData | FunnelNodeData | ConditionalNodeData;

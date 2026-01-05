@@ -19,8 +19,7 @@ import {
 const iconMap: Record<string, any> = {
   'question': HelpCircle,
   'decision': GitBranch,
-  'ab-test': Split,
-  'segment': Filter,
+  'paths': Split,
 };
 
 export const ConditionalNode = ({ data, id }: NodeProps<ConditionalNodeData>) => {
@@ -29,6 +28,7 @@ export const ConditionalNode = ({ data, id }: NodeProps<ConditionalNodeData>) =>
   const [showConfigDialog, setShowConfigDialog] = useState(false);
   const [isEditingName, setIsEditingName] = useState(false);
   const Icon = iconMap[data.conditionalType] || HelpCircle;
+  const isPathsNode = data.conditionalType === 'paths';
 
   const handleCustomNameSave = (name: string) => {
     setNodes((nds) =>
@@ -108,7 +108,11 @@ export const ConditionalNode = ({ data, id }: NodeProps<ConditionalNodeData>) =>
       <div className="relative w-[240px]" style={{ height: `${containerHeight}px` }}>
         {/* Diamond shape - centered in the left portion */}
         <div 
-          className="absolute bg-card border-2 border-conditional shadow-lg cursor-pointer transition-all hover:shadow-xl hover:border-conditional/80"
+          className={`absolute bg-card border-2 shadow-lg cursor-pointer transition-all hover:shadow-xl ${
+            isPathsNode 
+              ? 'border-purple-500 hover:border-purple-400' 
+              : 'border-conditional hover:border-conditional/80'
+          }`}
           style={{
             transform: 'rotate(45deg)',
             transformOrigin: 'center center',
@@ -155,7 +159,7 @@ export const ConditionalNode = ({ data, id }: NodeProps<ConditionalNodeData>) =>
           style={{ top: '25%', left: '15%', width: '90px', height: '90px' }}
           onDoubleClick={handleDoubleClickContent}
         >
-          <Icon className="h-6 w-6 text-conditional" />
+          <Icon className={`h-6 w-6 ${isPathsNode ? 'text-purple-500' : 'text-conditional'}`} />
         </div>
 
         {/* Leads indicator - below diamond */}
@@ -191,7 +195,9 @@ export const ConditionalNode = ({ data, id }: NodeProps<ConditionalNodeData>) =>
             type="source" 
             position={Position.Right}
             id={`option-${index}`}
-            className="!bg-conditional !w-3 !h-3 hover:!w-4 hover:!h-4 transition-all !z-50"
+            className={`!w-3 !h-3 hover:!w-4 hover:!h-4 transition-all !z-50 ${
+              isPathsNode ? '!bg-purple-500' : '!bg-conditional'
+            }`}
             style={{ 
               top: pos.top, 
               right: '0',
@@ -210,7 +216,9 @@ export const ConditionalNode = ({ data, id }: NodeProps<ConditionalNodeData>) =>
               transform: 'translateY(-50%)',
             }}
           >
-            <span className="text-[10px] font-medium text-conditional whitespace-nowrap bg-background/80 px-1 rounded">
+            <span className={`text-[10px] font-medium whitespace-nowrap bg-background/80 px-1 rounded ${
+              isPathsNode ? 'text-purple-500' : 'text-conditional'
+            }`}>
               {pos.option?.label || `Opción ${index + 1}`} ({pos.option?.percentage || 50}%)
             </span>
           </div>
@@ -224,6 +232,7 @@ export const ConditionalNode = ({ data, id }: NodeProps<ConditionalNodeData>) =>
         question={data.question}
         options={data.options}
         onSave={handleConfigSave}
+        isDistribution={isPathsNode}
       />
 
       {/* Task Dialog */}

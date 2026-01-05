@@ -512,16 +512,23 @@ export const FlowCanvas = ({
         };
       } else if (isConditionalNode) {
         nodeType = 'conditional';
+        const isPathsType = subtype === 'paths';
         nodeData = {
           type: 'conditional',
           conditionalType: subtype as any,
           label,
           simulationId,
-          question: '',
-          options: [
-            { id: '1', label: 'Sí', percentage: 50 },
-            { id: '2', label: 'No', percentage: 50 },
-          ],
+          question: isPathsType ? 'Distribución' : '',
+          isDistribution: isPathsType,
+          options: isPathsType
+            ? [
+                { id: '1', label: 'Path A', percentage: 100 },
+                { id: '2', label: 'Path B', percentage: 100 },
+              ]
+            : [
+                { id: '1', label: 'Sí', percentage: 50 },
+                { id: '2', label: 'No', percentage: 50 },
+              ],
         } as ConditionalNodeData;
       } else if (isSalesNode) {
         nodeType = subtype;

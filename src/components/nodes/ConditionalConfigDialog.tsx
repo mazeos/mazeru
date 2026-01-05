@@ -12,6 +12,7 @@ interface ConditionalConfigDialogProps {
   question: string;
   options: ConditionalOption[];
   onSave: (question: string, options: ConditionalOption[]) => void;
+  isDistribution?: boolean; // true for Paths (each 0-100%), false for conditionals (must sum 100%)
 }
 
 export const ConditionalConfigDialog = ({
@@ -20,15 +21,23 @@ export const ConditionalConfigDialog = ({
   question: initialQuestion,
   options: initialOptions,
   onSave,
+  isDistribution = false,
 }: ConditionalConfigDialogProps) => {
+  const defaultOptions = isDistribution
+    ? [
+        { id: '1', label: 'Path A', percentage: 100 },
+        { id: '2', label: 'Path B', percentage: 100 },
+      ]
+    : [
+        { id: '1', label: 'Sí', percentage: 50 },
+        { id: '2', label: 'No', percentage: 50 },
+      ];
+  
   const [question, setQuestion] = useState(initialQuestion || '');
   const [options, setOptions] = useState<ConditionalOption[]>(
     initialOptions?.length >= 2 
       ? initialOptions 
-      : [
-          { id: '1', label: 'Sí', percentage: 50 },
-          { id: '2', label: 'No', percentage: 50 },
-        ]
+      : defaultOptions
   );
 
   useEffect(() => {
@@ -37,16 +46,18 @@ export const ConditionalConfigDialog = ({
       setOptions(
         initialOptions?.length >= 2 
           ? initialOptions 
-          : [
-              { id: '1', label: 'Sí', percentage: 50 },
-              { id: '2', label: 'No', percentage: 50 },
-            ]
+          : defaultOptions
       );
     }
   }, [open, initialQuestion, initialOptions]);
 
   const totalPercentage = options.reduce((sum, opt) => sum + opt.percentage, 0);
-  const isValid = Math.abs(totalPercentage - 100) < 0.01 && options.length >= 2;
+  
+  // For distribution (Paths): each option must be 0-100%
+  // For conditionals: total must sum to 100%
+  const isValid = isDistribution
+    ? options.length >= 2 && options.every(opt => opt.percentage >= 0 && opt.percentage <= 100)
+    : Math.abs(totalPercentage - 100) < 0.01 && options.length >= 2;
 
   const handleAddOption = () => {
     if (options.length >= 6) return;
@@ -96,16 +107,20 @@ export const ConditionalConfigDialog = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Configurar Condicional</DialogTitle>
+          <DialogTitle>
+            {isDistribution ? 'Configurar Paths' : 'Configurar Condicional'}
+          </DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4 py-4">
-          {/* Question Input */}
+          {/* Question/Description Input */}
           <div className="space-y-2">
-            <Label htmlFor="question">Pregunta o Criterio</Label>
+            <Label htmlFor="question">
+              {isDistribution ? 'Descripción del Path (opcional)' : 'Pregunta o Criterio'}
+            </Label>
             <Input
               id="question"
-              placeholder="Ej: ¿Tiene presupuesto disponible?"
+              placeholder={isDistribution ? 'Ej: Distribución de canales' : 'Ej: ¿Tiene presupuesto disponible?'}
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
             />
@@ -114,16 +129,18 @@ export const ConditionalConfigDialog = ({
           {/* Options */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <Label>Opciones de Respuesta</Label>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={handleDistributeEvenly}
-                className="text-xs h-7"
-              >
-                Distribuir igual
-              </Button>
+              <Label>{isDistribution ? 'Caminos de Distribución' : 'Opciones de Respuesta'}</Label>
+              {!isDistribution && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleDistributeEvenly}
+                  className="text-xs h-7"
+                >
+                  Distribuir igual
+                </Button>
+              )}
             </div>
 
             <div className="space-y-2 max-h-[240px] overflow-y-auto">
@@ -180,10 +197,15 @@ export const ConditionalConfigDialog = ({
           }`}>
             {!isValid && <AlertCircle className="h-4 w-4" />}
             <span className="text-sm">
-              {isValid 
-                ? '✓ Los porcentajes suman 100%' 
-                : `Los porcentajes deben sumar 100% (actual: ${totalPercentage.toFixed(1)}%)`
-              }
+              {isDistribution ? (
+                isValid 
+                  ? '✓ Cada path tiene un porcentaje válido (0-100%)' 
+                  : 'Cada path debe tener un porcentaje entre 0% y 100%'
+              ) : (
+                isValid 
+                  ? '✓ Los porcentajes suman 100%' 
+                  : `Los porcentajes deben sumar 100% (actual: ${totalPercentage.toFixed(1)}%)`
+              )}
             </span>
           </div>
         </div>
