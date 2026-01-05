@@ -60,12 +60,11 @@ export const ConditionalConfigDialog = ({
     : Math.abs(totalPercentage - 100) < 0.01 && options.length >= 2;
 
   const handleAddOption = () => {
-    if (options.length >= 6) return;
-    
+    // No limit on number of options - allow unlimited paths
     const newOption: ConditionalOption = {
       id: Date.now().toString(),
-      label: `Opción ${options.length + 1}`,
-      percentage: 0,
+      label: isDistribution ? `Path ${String.fromCharCode(65 + options.length)}` : `Opción ${options.length + 1}`,
+      percentage: isDistribution ? 100 : 0,
     };
     setOptions([...options, newOption]);
   };

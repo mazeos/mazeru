@@ -1,9 +1,9 @@
-import { Handle, Position, NodeProps, useReactFlow } from 'reactflow';
+import { Handle, Position, NodeProps, useReactFlow, useUpdateNodeInternals } from 'reactflow';
 import { Badge } from '../ui/badge';
 import { ConditionalNodeData, ConditionalOption } from '@/types/flow';
 import { formatNumber } from '@/lib/utils';
 import { NodeTaskBadge } from '../tasks/NodeTaskBadge';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { TaskTemplateDialog } from '../tasks/TaskTemplateDialog';
 import { NodeNameEditor } from './NodeNameEditor';
 import { ConditionalConfigDialog } from './ConditionalConfigDialog';
@@ -24,11 +24,17 @@ const iconMap: Record<string, any> = {
 
 export const ConditionalNode = ({ data, id }: NodeProps<ConditionalNodeData>) => {
   const { setNodes } = useReactFlow();
+  const updateNodeInternals = useUpdateNodeInternals();
   const [showTaskDialog, setShowTaskDialog] = useState(false);
   const [showConfigDialog, setShowConfigDialog] = useState(false);
   const [isEditingName, setIsEditingName] = useState(false);
   const Icon = iconMap[data.conditionalType] || HelpCircle;
   const isPathsNode = data.conditionalType === 'paths';
+
+  // Force ReactFlow to re-register handles when options change
+  useEffect(() => {
+    updateNodeInternals(id);
+  }, [id, data.options, updateNodeInternals]);
 
   const handleCustomNameSave = (name: string) => {
     setNodes((nds) =>
@@ -102,10 +108,14 @@ export const ConditionalNode = ({ data, id }: NodeProps<ConditionalNodeData>) =>
   const handlePositions = getHandlePositions();
   const containerHeight = Math.max(180, 60 + (handlePositions.length * 30));
 
+  // Generate a unique key based on options to force ReactFlow to re-register handles
+  const optionsKey = (data.options || []).map(o => o.id).join('-');
+
   return (
     <>
       {/* Diamond container with extended width for labels - dynamic height */}
-      <div className="relative w-[240px]" style={{ height: `${containerHeight}px` }}>
+      {/* Key forces re-render when options change, ensuring handles are re-registered */}
+      <div key={optionsKey} className="relative w-[240px]" style={{ height: `${containerHeight}px` }}>
         {/* Diamond shape - centered in the left portion */}
         <div 
           className={`absolute bg-card border-2 shadow-lg cursor-pointer transition-all hover:shadow-xl ${
