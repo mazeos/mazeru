@@ -96,10 +96,9 @@ const salesElements: ElementConfig[] = [
 ];
 
 const conditionalElements: ElementConfig[] = [
-  { type: 'conditional', subtype: 'question', label: 'Pregunta/Decisión', icon: HelpCircle, color: 'text-amber-500' },
-  { type: 'conditional', subtype: 'decision', label: 'Bifurcación', icon: GitBranch, color: 'text-amber-500' },
-  { type: 'conditional', subtype: 'ab-test', label: 'Test A/B', icon: Split, color: 'text-amber-500' },
-  { type: 'conditional', subtype: 'segment', label: 'Segmentación', icon: Filter, color: 'text-amber-500' },
+  { type: 'conditional', subtype: 'question', label: 'Pregunta', icon: HelpCircle, color: 'text-amber-500' },
+  { type: 'conditional', subtype: 'decision', label: 'Decisión', icon: GitBranch, color: 'text-amber-500' },
+  { type: 'conditional', subtype: 'paths', label: 'Paths', icon: Split, color: 'text-purple-500' },
 ];
 
 const DraggableElement = ({ config, collapsed }: { config: ElementConfig; collapsed: boolean }) => {

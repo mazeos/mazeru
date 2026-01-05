@@ -285,6 +285,9 @@ const SimulationEditor = () => {
             const option = options[optionIndex];
             
             if (option && sourceNode.data.leadsIn > 0) {
+              // For both conditionals and paths, calculate leads based on percentage
+              // The difference is in validation: conditionals must sum to 100%, paths can each be 0-100%
+              // But the math is the same: leads = (leadsIn * percentage) / 100
               const leadsForOption = Math.round((sourceNode.data.leadsIn * option.percentage) / 100);
               targetNode.data.leadsIn = (targetNode.data.leadsIn || 0) + leadsForOption;
             }
