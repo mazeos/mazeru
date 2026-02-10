@@ -48,30 +48,30 @@ interface ElementConfig {
 }
 
 const paidTrafficSources: ElementConfig[] = [
-  { type: 'traffic', subtype: 'meta-ads', label: 'Meta Ads', icon: Megaphone, color: 'text-red-500' },
-  { type: 'traffic', subtype: 'google-ads', label: 'Google Ads', icon: Search, color: 'text-red-500' },
+  { type: 'traffic', subtype: 'meta-ads', label: 'Meta Ads', icon: Megaphone, color: 'text-primary' },
+  { type: 'traffic', subtype: 'google-ads', label: 'Google Ads', icon: Search, color: 'text-primary' },
 ];
 
 const organicTrafficSources: ElementConfig[] = [
-  { type: 'traffic', subtype: 'organic', label: 'Orgánico', icon: TrendingUp, color: 'text-green-500' },
-  { type: 'traffic', subtype: 'ig-reel', label: 'IG Reel', icon: Film, color: 'text-green-500' },
-  { type: 'traffic', subtype: 'ig-story', label: 'IG Story', icon: Instagram, color: 'text-green-500' },
-  { type: 'traffic', subtype: 'ig-carousel', label: 'IG Carrusel', icon: ImageIcon, color: 'text-green-500' },
-  { type: 'traffic', subtype: 'tiktok', label: 'TikTok', icon: PlaySquare, color: 'text-green-500' },
-  { type: 'traffic', subtype: 'youtube', label: 'YouTube', icon: Youtube, color: 'text-green-500' },
-  { type: 'traffic', subtype: 'youtube-short', label: 'YouTube Short', icon: PlaySquare, color: 'text-green-500' },
+  { type: 'traffic', subtype: 'organic', label: 'Orgánico', icon: TrendingUp, color: 'text-primary' },
+  { type: 'traffic', subtype: 'ig-reel', label: 'IG Reel', icon: Film, color: 'text-primary' },
+  { type: 'traffic', subtype: 'ig-story', label: 'IG Story', icon: Instagram, color: 'text-primary' },
+  { type: 'traffic', subtype: 'ig-carousel', label: 'IG Carrusel', icon: ImageIcon, color: 'text-primary' },
+  { type: 'traffic', subtype: 'tiktok', label: 'TikTok', icon: PlaySquare, color: 'text-primary' },
+  { type: 'traffic', subtype: 'youtube', label: 'YouTube', icon: Youtube, color: 'text-primary' },
+  { type: 'traffic', subtype: 'youtube-short', label: 'YouTube Short', icon: PlaySquare, color: 'text-primary' },
 ];
 
 const networkingTrafficSources: ElementConfig[] = [
-  { type: 'traffic', subtype: 'word-of-mouth', label: 'Boca a Boca', icon: MessageSquare, color: 'text-blue-500' },
-  { type: 'traffic', subtype: 'referrals', label: 'Referidos', icon: UserPlus, color: 'text-blue-500' },
-  { type: 'traffic', subtype: 'affiliates', label: 'Afiliados', icon: Users, color: 'text-blue-500' },
+  { type: 'traffic', subtype: 'word-of-mouth', label: 'Boca a Boca', icon: MessageSquare, color: 'text-muted-foreground' },
+  { type: 'traffic', subtype: 'referrals', label: 'Referidos', icon: UserPlus, color: 'text-muted-foreground' },
+  { type: 'traffic', subtype: 'affiliates', label: 'Afiliados', icon: Users, color: 'text-muted-foreground' },
 ];
 
 const coldOutreachSources: ElementConfig[] = [
-  { type: 'traffic', subtype: 'cold-calls', label: 'Llamadas en Frío', icon: Phone, color: 'text-cyan-500' },
-  { type: 'traffic', subtype: 'cold-ig-dm', label: 'IG DM en Frío', icon: Instagram, color: 'text-cyan-500' },
-  { type: 'traffic', subtype: 'cold-email', label: 'Email en Frío', icon: Mail, color: 'text-cyan-500' },
+  { type: 'traffic', subtype: 'cold-calls', label: 'Llamadas en Frío', icon: Phone, color: 'text-muted-foreground' },
+  { type: 'traffic', subtype: 'cold-ig-dm', label: 'IG DM en Frío', icon: Instagram, color: 'text-muted-foreground' },
+  { type: 'traffic', subtype: 'cold-email', label: 'Email en Frío', icon: Mail, color: 'text-muted-foreground' },
 ];
 
 const marketingElements: ElementConfig[] = [
@@ -89,16 +89,16 @@ const marketingElements: ElementConfig[] = [
 ];
 
 const salesElements: ElementConfig[] = [
-  { type: 'funnel', subtype: 'setter-whatsapp', label: 'Setter WhatsApp', icon: Phone, color: 'text-green-500' },
-  { type: 'funnel', subtype: 'setter-ig', label: 'Setter IG', icon: Target, color: 'text-green-500' },
-  { type: 'funnel', subtype: 'closer', label: 'Closer', icon: DollarSign, color: 'text-green-500' },
-  { type: 'funnel', subtype: 'checkout', label: 'Checkout', icon: ShoppingCart, color: 'text-green-500' },
+  { type: 'funnel', subtype: 'setter-whatsapp', label: 'Setter WhatsApp', icon: Phone, color: 'text-primary' },
+  { type: 'funnel', subtype: 'setter-ig', label: 'Setter IG', icon: Target, color: 'text-primary' },
+  { type: 'funnel', subtype: 'closer', label: 'Closer', icon: DollarSign, color: 'text-primary' },
+  { type: 'funnel', subtype: 'checkout', label: 'Checkout', icon: ShoppingCart, color: 'text-primary' },
 ];
 
 const conditionalElements: ElementConfig[] = [
-  { type: 'conditional', subtype: 'question', label: 'Pregunta', icon: HelpCircle, color: 'text-amber-500' },
-  { type: 'conditional', subtype: 'decision', label: 'Decisión', icon: GitBranch, color: 'text-amber-500' },
-  { type: 'conditional', subtype: 'paths', label: 'Paths', icon: Split, color: 'text-purple-500' },
+  { type: 'conditional', subtype: 'question', label: 'Pregunta', icon: HelpCircle, color: 'text-muted-foreground' },
+  { type: 'conditional', subtype: 'decision', label: 'Decisión', icon: GitBranch, color: 'text-muted-foreground' },
+  { type: 'conditional', subtype: 'paths', label: 'Paths', icon: Split, color: 'text-muted-foreground' },
 ];
 
 const DraggableElement = ({ config, collapsed }: { config: ElementConfig; collapsed: boolean }) => {
@@ -111,10 +111,10 @@ const DraggableElement = ({ config, collapsed }: { config: ElementConfig; collap
 
   const Icon = config.icon;
   const borderColor = config.type === 'traffic' 
-    ? 'border-l-2 border-l-purple-400' 
+    ? 'border-l-2 border-l-primary' 
     : config.type === 'conditional'
-      ? 'border-l-2 border-l-amber-400'
-      : 'border-l-2 border-l-orange-400';
+      ? 'border-l-2 border-l-muted-foreground'
+      : 'border-l-2 border-l-primary/60';
 
   const element = (
     <Card
@@ -171,9 +171,9 @@ export const Sidebar = ({ products, collapsed }: SidebarProps) => {
         
         {/* TRAFFIC SOURCES SECTION */}
         {!collapsed && (
-          <div className="bg-muted/30 border-l-4 border-purple-500 rounded-r-md p-2 mb-4">
+          <div className="bg-muted/30 border-l-4 border-primary rounded-r-md p-2 mb-4">
             <div className="flex items-center gap-2">
-              <Target className="h-4 w-4 text-purple-500" />
+              <Target className="h-4 w-4 text-primary" />
               <h2 className="font-bold text-sm text-foreground">FUENTES DE TRÁFICO</h2>
             </div>
           </div>
@@ -265,9 +265,9 @@ export const Sidebar = ({ products, collapsed }: SidebarProps) => {
 
         {/* CONVERSION ELEMENTS SECTION */}
         {!collapsed && (
-          <div className="bg-accent/20 border-l-4 border-orange-500 rounded-r-md p-2 mb-4">
+          <div className="bg-accent/20 border-l-4 border-primary/60 rounded-r-md p-2 mb-4">
             <div className="flex items-center gap-2">
-              <Repeat className="h-4 w-4 text-orange-500" />
+              <Repeat className="h-4 w-4 text-primary" />
               <h2 className="font-bold text-sm text-foreground">ELEMENTOS DE CONVERSIÓN</h2>
             </div>
           </div>
@@ -317,9 +317,9 @@ export const Sidebar = ({ products, collapsed }: SidebarProps) => {
 
         {/* CONDITIONALS SECTION */}
         {!collapsed && (
-          <div className="bg-amber-500/10 border-l-4 border-amber-500 rounded-r-md p-2 mb-4 mt-8">
+          <div className="bg-muted/30 border-l-4 border-muted-foreground rounded-r-md p-2 mb-4 mt-8">
             <div className="flex items-center gap-2">
-              <GitBranch className="h-4 w-4 text-amber-500" />
+              <GitBranch className="h-4 w-4 text-muted-foreground" />
               <h2 className="font-bold text-sm text-foreground">CONDICIONALES</h2>
             </div>
           </div>

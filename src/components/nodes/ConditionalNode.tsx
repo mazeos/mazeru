@@ -120,7 +120,7 @@ export const ConditionalNode = ({ data, id }: NodeProps<ConditionalNodeData>) =>
         <div 
           className={`absolute bg-card border-2 shadow-lg cursor-pointer transition-all hover:shadow-xl ${
             isPathsNode 
-              ? 'border-purple-500 hover:border-purple-400' 
+              ? 'border-primary hover:border-primary/80' 
               : 'border-conditional hover:border-conditional/80'
           }`}
           style={{
@@ -169,7 +169,7 @@ export const ConditionalNode = ({ data, id }: NodeProps<ConditionalNodeData>) =>
           style={{ top: '25%', left: '15%', width: '90px', height: '90px' }}
           onDoubleClick={handleDoubleClickContent}
         >
-          <Icon className={`h-6 w-6 ${isPathsNode ? 'text-purple-500' : 'text-conditional'}`} />
+          <Icon className={`h-6 w-6 ${isPathsNode ? 'text-primary' : 'text-conditional'}`} />
         </div>
 
         {/* Leads indicator - below diamond */}
@@ -206,7 +206,7 @@ export const ConditionalNode = ({ data, id }: NodeProps<ConditionalNodeData>) =>
             position={Position.Right}
             id={`option-${index}`}
             className={`!w-3 !h-3 hover:!w-4 hover:!h-4 transition-all !z-50 ${
-              isPathsNode ? '!bg-purple-500' : '!bg-conditional'
+              isPathsNode ? '!bg-primary' : '!bg-conditional'
             }`}
             style={{ 
               top: pos.top, 
@@ -227,7 +227,7 @@ export const ConditionalNode = ({ data, id }: NodeProps<ConditionalNodeData>) =>
             }}
           >
             <span className={`text-[10px] font-medium whitespace-nowrap bg-background/80 px-1 rounded ${
-              isPathsNode ? 'text-purple-500' : 'text-conditional'
+              isPathsNode ? 'text-primary' : 'text-conditional'
             }`}>
               {pos.option?.label || `Opción ${index + 1}`} ({pos.option?.percentage || 50}%)
             </span>
