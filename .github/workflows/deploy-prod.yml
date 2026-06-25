@@ -1,0 +1,12 @@
+name: Deploy a PRODUCCION
+on:
+  push:
+    branches: [main]
+jobs:
+  deploy:
+    uses: mazeos/maze-infra/.github/workflows/deploy.yml@main
+    with:
+      app_dir: /opt/geru-maze
+      branch: main
+      compose_file: docker-compose.deploy.yml
+    secrets: inherit
