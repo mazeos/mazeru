@@ -8,5 +8,5 @@ jobs:
     with:
       app_dir: /opt/geru-maze-dev
       branch: develop
-      compose_file: docker-compose.deploy.yml
+      compose_file: docker-compose.dev.yml
     secrets: inherit
